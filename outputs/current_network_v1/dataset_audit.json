@@ -1,0 +1,58 @@
+{
+  "source": "dataset_real_test_v1.zip",
+  "archive_sha256": "fc392a8d780dea3b9f47cb947681af67bfc7983f8cf4ed4632ab8cf587af23ef",
+  "manifest_sha256": "7493e1f54c5b3beead06de470a08abf1d9d33054d285bed5f43f0705b333f85c",
+  "manifest_rows": 825,
+  "wav_entries": 797,
+  "audited_wav": 797,
+  "audit_counts": {
+    "eligible": 796,
+    "manifest_duplicate": 28,
+    "review": 1
+  },
+  "eligible": 796,
+  "eligible_by_class": {
+    "00_capture_image": 56,
+    "01_capture_cine": 57,
+    "02_increase_depth": 57,
+    "03_decrease_depth": 56,
+    "04_increase_gain": 57,
+    "05_decrease_gain": 57,
+    "06_freeze": 57,
+    "07_toggle_auto_gain": 57,
+    "08_center_guide": 57,
+    "09_color_doppler": 57,
+    "10_power_doppler": 57,
+    "11_needle_enhance": 57,
+    "12_b_mode": 57,
+    "13_m_mode": 57,
+    "14_negative": 0
+  },
+  "eligible_groups": 57,
+  "sample_rates_hz": {
+    "16000": 797
+  },
+  "channels": {
+    "1": 797
+  },
+  "bits_per_sample": {
+    "16": 797
+  },
+  "duration_seconds": {
+    "min": 0.96,
+    "median": 2.46,
+    "max": 13.38
+  },
+  "longer_than_three_seconds": 168,
+  "rms_dbfs": {
+    "min": -87.7114897409154,
+    "median": -20.54833923960053,
+    "max": -10.26265050586721
+  },
+  "files_with_full_scale_samples": 290,
+  "extra_exact_pcm_repeats": 0,
+  "extra_equal_after_boundary_trim": 0,
+  "observed_class_min": 56,
+  "observed_class_max": 57,
+  "label_origin": "Archive manifest. Voice identity and human-reviewed transcripts are unavailable."
+}

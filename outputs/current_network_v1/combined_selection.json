@@ -1,0 +1,6 @@
+{
+  "opt": "baseline",
+  "augmentation": "audio_variation",
+  "feature": "baseline",
+  "architecture": "baseline"
+}

@@ -1,0 +1,8 @@
+{
+  "scope": "same-class clips with similar active duration",
+  "rate_hz": 1000,
+  "threshold": 0.98,
+  "pairs_compared": 4637,
+  "flagged_pairs": [],
+  "manifest_sha256": "7493e1f54c5b3beead06de470a08abf1d9d33054d285bed5f43f0705b333f85c"
+}

@@ -1,0 +1,30 @@
+{
+  "frozen": {
+    "winner": "validation_selected_finetune",
+    "test_split_sha256": "f5f7327a5b95013113b1f704b7a24cd926ab4645d1f3a413f67534c7a0c54bb7",
+    "checkpoints": {
+      "baseline": "d927aabb0cc5b0b41993cf76fcfd8df09bc55681a50503f9fd7ae466c9a60160",
+      "optimizer": "9c81f7bf3bcc807515a6c4f0c5c1614e7bb63526671f80a3e0677605d407c5f3",
+      "noise": "7163f61bf52d7d9647a4a23b23c1fe2a8e1b4bbc5e6459f00139f06b6bc24582",
+      "specaugment": "346c08ecd79ea66e9dcac81ee85bbc24b26529bfc8f3fb7813b67da417b5adaf",
+      "feature_log_mel": "2502098c6eb75155e83249fd5a9c60b4fe8aa0ef28fe42fce85b2e7d0f6cbc3b",
+      "architecture": "957da3b479928a657562ef4279da2aad03084d67cf69ee0fc3656b49c7aa0c3c",
+      "feature_fixed_pcen": "2d3b606be67f5084bf2518984df1580ca619c4c0a78bd0d52132e653a670b865",
+      "feature_energy_crop": "f57924920882a575af2092e452c0de0527e84af6c5c5cfc65fb64f1b76ca65c6",
+      "audio_variation": "ec1fcb2426dc4b797ce78470f6b6453dba8a6e224914ea2761bd0023070b0a03",
+      "feature_log_mel_64": "6850d35f2fdab24e6a86016220781e225dabee8afb0a6d879e5d21ce63112fa8",
+      "architecture_log_mel": "29b6d0ecb57e1a18a7083a3944547faf64b11237be270f419c372f5c08287cec",
+      "log_mel_robust": "b4b628528932b9b7c44f921222321e5c4d4986193b204c06988411c4c7a5e6ca",
+      "log_mel_spatiotemporal": "421e1e2bc86e1cf6f031682459b8d72037e7304eeb597b38c15a8fa0291a5bdd",
+      "log_mel_spatiotemporal_aug": "bf122c38fca745ead97fa360122eb7d782e98e7f64fcedcc748a41efc1076726",
+      "log_mel_compact_long": "bf807ba91d6c4f88492ce0c262ad3a45e78052ad217f46f0e80a018653cad937",
+      "log_mel_temporal_gru": "fa0f21dfc46cee1bc61f9c1130906da61400728270ae63704efdf3839d4f7a2d",
+      "adaptive_pcen_temporal_gru": "0c4814c874d31f78a6792bdf0704ff1fd35e6f347356c4a7269e77211b9510ac",
+      "combined": "1629a0d13ce164389db770427cdd7c0b5c26edf2de7069dc15159218d63e1b2c",
+      "validation_selected_finetune": "0731b395e4bec55aecdc948b5fe653ca7c0201a1be093357c78fb713bac276b2"
+    },
+    "temperature": 0.7864428676037342,
+    "threshold": 0.5
+  },
+  "state": "complete"
+}

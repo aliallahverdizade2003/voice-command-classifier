@@ -1,0 +1,5 @@
+{
+  "source": "adaptive_pcen_temporal_gru",
+  "criterion": "Validation only",
+  "initial_validation_macro_f1": 0.8344358722509984
+}

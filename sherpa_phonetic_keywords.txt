@@ -1,0 +1,36 @@
+K AE1 P CH ER0 IH1 M AH0 JH @00_capture_image
+K AE1 P CH ER0 S IH1 N IY0 @01_capture_cine
+IH2 N K R IY1 S D EH1 P TH @02_increase_depth
+D IH0 K R IY1 S D EH1 P TH @03_decrease_depth
+IH2 N K R IY1 S G EY1 N @04_increase_gain
+D IH0 K R IY1 S G EY1 N @05_decrease_gain
+F R IY1 Z @06_freeze
+T AA1 G AH0 L AO1 T OW0 G EY1 N @07_toggle_auto_gain
+S EH1 N T ER0 G AY1 D @08_center_guide
+K AH1 L ER0 D AA1 P L ER0 @09_color_doppler
+P AW1 ER0 D AA1 P L ER0 @10_power_doppler
+N IY1 D AH0 L EH0 N HH AE1 N S @11_needle_enhance
+B IY1 M OW1 D @12_b_mode
+EH1 M M OW1 D @13_m_mode
+K AE1 P CH ER0 IY1 M EY2 JH @00_capture_image
+K AE1 P CH ER0 IH1 M EY1 JH @00_capture_image
+K AE1 P CH ER0 S IY1 N IY0 @01_capture_cine
+IH0 N K R IY1 S D EH1 P TH @02_increase_depth
+IH0 N K R IY1 S D EH1 P T @02_increase_depth
+IH0 N K R IY1 S D EH1 P @02_increase_depth
+D IH0 K R IY1 S D EH1 P @03_decrease_depth
+D IH0 T R IY1 Z D EH1 P @03_decrease_depth
+EH0 N K R IY1 Z G EY1 N @04_increase_gain
+IH0 N K R IY1 S G AE1 N @04_increase_gain
+IH0 N K R IY1 S G EY1 N @04_increase_gain
+D IH0 K R IY1 Z G EY1 N @05_decrease_gain
+D IH0 K R IY1 S G AE1 N @05_decrease_gain
+T AA1 G AH0 L AA1 T OW0 G EY1 N @07_toggle_auto_gain
+T AA1 G AA0 L AO1 T OW0 G EY1 N @07_toggle_auto_gain
+K AA1 L ER0 D AA1 P L ER0 @09_color_doppler
+K AH1 L ER0 D AA1 P L AH0 R @09_color_doppler
+P AW1 ER0 D AA1 P L AH0 R @10_power_doppler
+N IY1 D AH0 L IH0 N HH AE1 N S @11_needle_enhance
+N IY1 D AH0 L IH0 N HH AE1 N Z @11_needle_enhance
+EH1 M M AW1 D @13_m_mode
+EH1 M M OW1 T @13_m_mode

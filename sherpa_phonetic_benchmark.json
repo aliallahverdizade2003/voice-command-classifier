@@ -1,0 +1,2091 @@
+{
+  "dataset": "dataset_real_test_v1",
+  "manifest_sha256": "7493e1f54c5b3beead06de470a08abf1d9d33054d285bed5f43f0705b333f85c",
+  "split_seed": 42,
+  "split": {
+    "reference": {
+      "clips": 14,
+      "sessions": 1
+    },
+    "dev": {
+      "clips": 307,
+      "sessions": 22
+    },
+    "holdout": {
+      "clips": 475,
+      "sessions": 34
+    }
+  },
+  "development_wrong_rate_cap": 0.02,
+  "selection": {
+    "canonical": {
+      "tag": "canonical-wider",
+      "local": false,
+      "threshold": 0.075,
+      "score": 3.0,
+      "beam": 12
+    },
+    "adapted": {
+      "tag": "local-wider",
+      "local": true,
+      "threshold": 0.075,
+      "score": 3.0,
+      "beam": 12
+    }
+  },
+  "development": [
+    {
+      "profile": {
+        "tag": "canonical-default",
+        "local": false,
+        "threshold": 0.25,
+        "score": 1.0,
+        "beam": 4
+      },
+      "total": 307,
+      "correct": 128,
+      "accuracy": 0.4169381107491857,
+      "balanced_accuracy": 0.4158936301793445,
+      "wrong_command": 0,
+      "wrong_rate": 0.0,
+      "rejected": 179
+    },
+    {
+      "profile": {
+        "tag": "local-default",
+        "local": true,
+        "threshold": 0.25,
+        "score": 1.0,
+        "beam": 4
+      },
+      "total": 307,
+      "correct": 128,
+      "accuracy": 0.4169381107491857,
+      "balanced_accuracy": 0.41651205936920227,
+      "wrong_command": 0,
+      "wrong_rate": 0.0,
+      "rejected": 179
+    },
+    {
+      "profile": {
+        "tag": "canonical-loose",
+        "local": false,
+        "threshold": 0.1,
+        "score": 1.0,
+        "beam": 4
+      },
+      "total": 307,
+      "correct": 136,
+      "accuracy": 0.44299674267100975,
+      "balanced_accuracy": 0.4418676561533704,
+      "wrong_command": 0,
+      "wrong_rate": 0.0,
+      "rejected": 171
+    },
+    {
+      "profile": {
+        "tag": "local-loose",
+        "local": true,
+        "threshold": 0.1,
+        "score": 1.0,
+        "beam": 4
+      },
+      "total": 307,
+      "correct": 137,
+      "accuracy": 0.44625407166123776,
+      "balanced_accuracy": 0.4457328385899814,
+      "wrong_command": 0,
+      "wrong_rate": 0.0,
+      "rejected": 170
+    },
+    {
+      "profile": {
+        "tag": "canonical-boost",
+        "local": false,
+        "threshold": 0.15,
+        "score": 2.5,
+        "beam": 6
+      },
+      "total": 307,
+      "correct": 169,
+      "accuracy": 0.5504885993485342,
+      "balanced_accuracy": 0.5500927643784786,
+      "wrong_command": 2,
+      "wrong_rate": 0.006514657980456026,
+      "rejected": 136
+    },
+    {
+      "profile": {
+        "tag": "local-boost",
+        "local": true,
+        "threshold": 0.15,
+        "score": 2.5,
+        "beam": 6
+      },
+      "total": 307,
+      "correct": 177,
+      "accuracy": 0.5765472312703583,
+      "balanced_accuracy": 0.5763760049474336,
+      "wrong_command": 2,
+      "wrong_rate": 0.006514657980456026,
+      "rejected": 128
+    },
+    {
+      "profile": {
+        "tag": "canonical-wide",
+        "local": false,
+        "threshold": 0.1,
+        "score": 3.5,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 176,
+      "accuracy": 0.5732899022801303,
+      "balanced_accuracy": 0.5731292517006802,
+      "wrong_command": 3,
+      "wrong_rate": 0.009771986970684038,
+      "rejected": 128
+    },
+    {
+      "profile": {
+        "tag": "local-wide",
+        "local": true,
+        "threshold": 0.1,
+        "score": 3.5,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 186,
+      "accuracy": 0.6058631921824105,
+      "balanced_accuracy": 0.6057513914656772,
+      "wrong_command": 3,
+      "wrong_rate": 0.009771986970684038,
+      "rejected": 118
+    },
+    {
+      "profile": {
+        "tag": "canonical-strong",
+        "local": false,
+        "threshold": 0.08,
+        "score": 5.0,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 143,
+      "accuracy": 0.46579804560260585,
+      "balanced_accuracy": 0.46598639455782315,
+      "wrong_command": 4,
+      "wrong_rate": 0.013029315960912053,
+      "rejected": 160
+    },
+    {
+      "profile": {
+        "tag": "local-strong",
+        "local": true,
+        "threshold": 0.08,
+        "score": 5.0,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 153,
+      "accuracy": 0.498371335504886,
+      "balanced_accuracy": 0.49860853432282,
+      "wrong_command": 3,
+      "wrong_rate": 0.009771986970684038,
+      "rejected": 151
+    },
+    {
+      "profile": {
+        "tag": "canonical-conservative",
+        "local": false,
+        "threshold": 0.25,
+        "score": 3.5,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 75,
+      "accuracy": 0.24429967426710097,
+      "balanced_accuracy": 0.2442795299938157,
+      "wrong_command": 2,
+      "wrong_rate": 0.006514657980456026,
+      "rejected": 230
+    },
+    {
+      "profile": {
+        "tag": "local-conservative",
+        "local": true,
+        "threshold": 0.25,
+        "score": 3.5,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 75,
+      "accuracy": 0.24429967426710097,
+      "balanced_accuracy": 0.2441249226963512,
+      "wrong_command": 2,
+      "wrong_rate": 0.006514657980456026,
+      "rejected": 230
+    },
+    {
+      "profile": {
+        "tag": "canonical-mid",
+        "local": false,
+        "threshold": 0.055,
+        "score": 2.7,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 207,
+      "accuracy": 0.6742671009771987,
+      "balanced_accuracy": 0.6739332096474954,
+      "wrong_command": 4,
+      "wrong_rate": 0.013029315960912053,
+      "rejected": 96
+    },
+    {
+      "profile": {
+        "tag": "local-mid",
+        "local": true,
+        "threshold": 0.055,
+        "score": 2.7,
+        "beam": 8
+      },
+      "total": 307,
+      "correct": 213,
+      "accuracy": 0.6938110749185668,
+      "balanced_accuracy": 0.6934137291280148,
+      "wrong_command": 4,
+      "wrong_rate": 0.013029315960912053,
+      "rejected": 90
+    },
+    {
+      "profile": {
+        "tag": "canonical-wider",
+        "local": false,
+        "threshold": 0.075,
+        "score": 3.0,
+        "beam": 12
+      },
+      "total": 307,
+      "correct": 215,
+      "accuracy": 0.7003257328990228,
+      "balanced_accuracy": 0.7003710575139145,
+      "wrong_command": 5,
+      "wrong_rate": 0.016286644951140065,
+      "rejected": 87
+    },
+    {
+      "profile": {
+        "tag": "local-wider",
+        "local": true,
+        "threshold": 0.075,
+        "score": 3.0,
+        "beam": 12
+      },
+      "total": 307,
+      "correct": 228,
+      "accuracy": 0.742671009771987,
+      "balanced_accuracy": 0.7425788497217068,
+      "wrong_command": 4,
+      "wrong_rate": 0.013029315960912053,
+      "rejected": 75
+    },
+    {
+      "profile": {
+        "tag": "local-per-command-2",
+        "local": true,
+        "threshold": 0.25,
+        "score": 1.0,
+        "beam": 8,
+        "per_command": {
+          "00_capture_image": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "01_capture_cine": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "02_increase_depth": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "03_decrease_depth": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "04_increase_gain": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "05_decrease_gain": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "06_freeze": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "07_toggle_auto_gain": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "08_center_guide": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "09_color_doppler": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "10_power_doppler": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "11_needle_enhance": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "12_b_mode": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "13_m_mode": {
+            "threshold": 0.055,
+            "score": 2.7
+          }
+        }
+      },
+      "total": 307,
+      "correct": 211,
+      "accuracy": 0.6872964169381107,
+      "balanced_accuracy": 0.6870748299319729,
+      "wrong_command": 3,
+      "wrong_rate": 0.009771986970684038,
+      "rejected": 93
+    },
+    {
+      "profile": {
+        "tag": "local-per-command-5",
+        "local": true,
+        "threshold": 0.25,
+        "score": 1.0,
+        "beam": 8,
+        "per_command": {
+          "00_capture_image": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "01_capture_cine": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "02_increase_depth": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "03_decrease_depth": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "04_increase_gain": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "05_decrease_gain": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "06_freeze": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "07_toggle_auto_gain": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "08_center_guide": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "09_color_doppler": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "10_power_doppler": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "11_needle_enhance": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "12_b_mode": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "13_m_mode": {
+            "threshold": 0.055,
+            "score": 2.7
+          }
+        }
+      },
+      "total": 307,
+      "correct": 211,
+      "accuracy": 0.6872964169381107,
+      "balanced_accuracy": 0.6870748299319729,
+      "wrong_command": 3,
+      "wrong_rate": 0.009771986970684038,
+      "rejected": 93
+    },
+    {
+      "profile": {
+        "tag": "local-per-command-9",
+        "local": true,
+        "threshold": 0.25,
+        "score": 1.0,
+        "beam": 8,
+        "per_command": {
+          "00_capture_image": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "01_capture_cine": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "02_increase_depth": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "03_decrease_depth": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "04_increase_gain": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "05_decrease_gain": {
+            "threshold": 0.1,
+            "score": 3.5
+          },
+          "06_freeze": {
+            "threshold": 0.08,
+            "score": 5.0
+          },
+          "07_toggle_auto_gain": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "08_center_guide": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "09_color_doppler": {
+            "threshold": 0.25,
+            "score": 3.5
+          },
+          "10_power_doppler": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "11_needle_enhance": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "12_b_mode": {
+            "threshold": 0.055,
+            "score": 2.7
+          },
+          "13_m_mode": {
+            "threshold": 0.055,
+            "score": 2.7
+          }
+        }
+      },
+      "total": 307,
+      "correct": 188,
+      "accuracy": 0.6123778501628665,
+      "balanced_accuracy": 0.6123995052566481,
+      "wrong_command": 1,
+      "wrong_rate": 0.003257328990228013,
+      "rejected": 118
+    }
+  ],
+  "holdout": [
+    {
+      "profile": {
+        "tag": "canonical-default",
+        "local": false,
+        "threshold": 0.25,
+        "score": 1.0,
+        "beam": 4
+      },
+      "metrics": {
+        "total": 475,
+        "correct": 159,
+        "wrong_command": 3,
+        "rejected": 313,
+        "accuracy": 0.33473684210526317,
+        "wrong_rate": 0.00631578947368421,
+        "balanced_accuracy": 0.3349885408708938,
+        "false_activation_rate": null,
+        "processing_rtf": 0.020722844067488828,
+        "per_class": [
+          {
+            "label": "00_capture_image",
+            "total": 34,
+            "correct": 6,
+            "wrong": 0,
+            "rejected": 28,
+            "recall": 0.17647058823529413
+          },
+          {
+            "label": "01_capture_cine",
+            "total": 34,
+            "correct": 0,
+            "wrong": 0,
+            "rejected": 34,
+            "recall": 0.0
+          },
+          {
+            "label": "02_increase_depth",
+            "total": 34,
+            "correct": 15,
+            "wrong": 2,
+            "rejected": 17,
+            "recall": 0.4411764705882353
+          },
+          {
+            "label": "03_decrease_depth",
+            "total": 33,
+            "correct": 15,
+            "wrong": 0,
+            "rejected": 18,
+            "recall": 0.45454545454545453
+          },
+          {
+            "label": "04_increase_gain",
+            "total": 34,
+            "correct": 20,
+            "wrong": 1,
+            "rejected": 13,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "05_decrease_gain",
+            "total": 34,
+            "correct": 17,
+            "wrong": 0,
+            "rejected": 17,
+            "recall": 0.5
+          },
+          {
+            "label": "06_freeze",
+            "total": 34,
+            "correct": 17,
+            "wrong": 0,
+            "rejected": 17,
+            "recall": 0.5
+          },
+          {
+            "label": "07_toggle_auto_gain",
+            "total": 34,
+            "correct": 2,
+            "wrong": 0,
+            "rejected": 32,
+            "recall": 0.058823529411764705
+          },
+          {
+            "label": "08_center_guide",
+            "total": 34,
+            "correct": 28,
+            "wrong": 0,
+            "rejected": 6,
+            "recall": 0.8235294117647058
+          },
+          {
+            "label": "09_color_doppler",
+            "total": 34,
+            "correct": 10,
+            "wrong": 0,
+            "rejected": 24,
+            "recall": 0.29411764705882354
+          },
+          {
+            "label": "10_power_doppler",
+            "total": 34,
+            "correct": 3,
+            "wrong": 0,
+            "rejected": 31,
+            "recall": 0.08823529411764706
+          },
+          {
+            "label": "11_needle_enhance",
+            "total": 34,
+            "correct": 0,
+            "wrong": 0,
+            "rejected": 34,
+            "recall": 0.0
+          },
+          {
+            "label": "12_b_mode",
+            "total": 34,
+            "correct": 16,
+            "wrong": 0,
+            "rejected": 18,
+            "recall": 0.47058823529411764
+          },
+          {
+            "label": "13_m_mode",
+            "total": 34,
+            "correct": 10,
+            "wrong": 0,
+            "rejected": 24,
+            "recall": 0.29411764705882354
+          }
+        ],
+        "confusion_matrix": [
+          {
+            "expected": "00_capture_image",
+            "00_capture_image": 6,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 28
+          },
+          {
+            "expected": "01_capture_cine",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 34
+          },
+          {
+            "expected": "02_increase_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 15,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 2,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 17
+          },
+          {
+            "expected": "03_decrease_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 15,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 18
+          },
+          {
+            "expected": "04_increase_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 20,
+            "05_decrease_gain": 0,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 13
+          },
+          {
+            "expected": "05_decrease_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 17,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 17
+          },
+          {
+            "expected": "06_freeze",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 17,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 17
+          },
+          {
+            "expected": "07_toggle_auto_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 2,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 32
+          },
+          {
+            "expected": "08_center_guide",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 28,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "09_color_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 10,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 24
+          },
+          {
+            "expected": "10_power_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 3,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 31
+          },
+          {
+            "expected": "11_needle_enhance",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 34
+          },
+          {
+            "expected": "12_b_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 16,
+            "13_m_mode": 0,
+            "14_negative": 18
+          },
+          {
+            "expected": "13_m_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 10,
+            "14_negative": 24
+          }
+        ]
+      }
+    },
+    {
+      "profile": {
+        "tag": "canonical-tuned",
+        "local": false,
+        "threshold": 0.075,
+        "score": 3.0,
+        "beam": 12
+      },
+      "metrics": {
+        "total": 475,
+        "correct": 314,
+        "wrong_command": 11,
+        "rejected": 150,
+        "accuracy": 0.6610526315789473,
+        "wrong_rate": 0.023157894736842106,
+        "balanced_accuracy": 0.6613190730837789,
+        "false_activation_rate": null,
+        "processing_rtf": 0.020666337522915048,
+        "per_class": [
+          {
+            "label": "00_capture_image",
+            "total": 34,
+            "correct": 23,
+            "wrong": 0,
+            "rejected": 11,
+            "recall": 0.6764705882352942
+          },
+          {
+            "label": "01_capture_cine",
+            "total": 34,
+            "correct": 4,
+            "wrong": 0,
+            "rejected": 30,
+            "recall": 0.11764705882352941
+          },
+          {
+            "label": "02_increase_depth",
+            "total": 34,
+            "correct": 28,
+            "wrong": 2,
+            "rejected": 4,
+            "recall": 0.8235294117647058
+          },
+          {
+            "label": "03_decrease_depth",
+            "total": 33,
+            "correct": 26,
+            "wrong": 3,
+            "rejected": 4,
+            "recall": 0.7878787878787878
+          },
+          {
+            "label": "04_increase_gain",
+            "total": 34,
+            "correct": 29,
+            "wrong": 2,
+            "rejected": 3,
+            "recall": 0.8529411764705882
+          },
+          {
+            "label": "05_decrease_gain",
+            "total": 34,
+            "correct": 27,
+            "wrong": 0,
+            "rejected": 7,
+            "recall": 0.7941176470588235
+          },
+          {
+            "label": "06_freeze",
+            "total": 34,
+            "correct": 20,
+            "wrong": 0,
+            "rejected": 14,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "07_toggle_auto_gain",
+            "total": 34,
+            "correct": 18,
+            "wrong": 0,
+            "rejected": 16,
+            "recall": 0.5294117647058824
+          },
+          {
+            "label": "08_center_guide",
+            "total": 34,
+            "correct": 34,
+            "wrong": 0,
+            "rejected": 0,
+            "recall": 1.0
+          },
+          {
+            "label": "09_color_doppler",
+            "total": 34,
+            "correct": 27,
+            "wrong": 0,
+            "rejected": 7,
+            "recall": 0.7941176470588235
+          },
+          {
+            "label": "10_power_doppler",
+            "total": 34,
+            "correct": 18,
+            "wrong": 4,
+            "rejected": 12,
+            "recall": 0.5294117647058824
+          },
+          {
+            "label": "11_needle_enhance",
+            "total": 34,
+            "correct": 15,
+            "wrong": 0,
+            "rejected": 19,
+            "recall": 0.4411764705882353
+          },
+          {
+            "label": "12_b_mode",
+            "total": 34,
+            "correct": 20,
+            "wrong": 0,
+            "rejected": 14,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "13_m_mode",
+            "total": 34,
+            "correct": 25,
+            "wrong": 0,
+            "rejected": 9,
+            "recall": 0.7352941176470589
+          }
+        ],
+        "confusion_matrix": [
+          {
+            "expected": "00_capture_image",
+            "00_capture_image": 23,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 11
+          },
+          {
+            "expected": "01_capture_cine",
+            "00_capture_image": 0,
+            "01_capture_cine": 4,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 30
+          },
+          {
+            "expected": "02_increase_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 28,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 2,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 4
+          },
+          {
+            "expected": "03_decrease_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 2,
+            "03_decrease_depth": 26,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 4
+          },
+          {
+            "expected": "04_increase_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 29,
+            "05_decrease_gain": 0,
+            "06_freeze": 2,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 3
+          },
+          {
+            "expected": "05_decrease_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 27,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 7
+          },
+          {
+            "expected": "06_freeze",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 20,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 14
+          },
+          {
+            "expected": "07_toggle_auto_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 18,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 16
+          },
+          {
+            "expected": "08_center_guide",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 34,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 0
+          },
+          {
+            "expected": "09_color_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 27,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 7
+          },
+          {
+            "expected": "10_power_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 4,
+            "10_power_doppler": 18,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 12
+          },
+          {
+            "expected": "11_needle_enhance",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 15,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 19
+          },
+          {
+            "expected": "12_b_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 20,
+            "13_m_mode": 0,
+            "14_negative": 14
+          },
+          {
+            "expected": "13_m_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 25,
+            "14_negative": 9
+          }
+        ]
+      }
+    },
+    {
+      "profile": {
+        "tag": "same-config-with-local-phones",
+        "local": true,
+        "threshold": 0.075,
+        "score": 3.0,
+        "beam": 12
+      },
+      "metrics": {
+        "total": 475,
+        "correct": 318,
+        "wrong_command": 13,
+        "rejected": 144,
+        "accuracy": 0.6694736842105263,
+        "wrong_rate": 0.02736842105263158,
+        "balanced_accuracy": 0.6695314489432136,
+        "false_activation_rate": null,
+        "processing_rtf": 0.02104468806001323,
+        "per_class": [
+          {
+            "label": "00_capture_image",
+            "total": 34,
+            "correct": 23,
+            "wrong": 0,
+            "rejected": 11,
+            "recall": 0.6764705882352942
+          },
+          {
+            "label": "01_capture_cine",
+            "total": 34,
+            "correct": 13,
+            "wrong": 0,
+            "rejected": 21,
+            "recall": 0.38235294117647056
+          },
+          {
+            "label": "02_increase_depth",
+            "total": 34,
+            "correct": 26,
+            "wrong": 1,
+            "rejected": 7,
+            "recall": 0.7647058823529411
+          },
+          {
+            "label": "03_decrease_depth",
+            "total": 33,
+            "correct": 23,
+            "wrong": 4,
+            "rejected": 6,
+            "recall": 0.696969696969697
+          },
+          {
+            "label": "04_increase_gain",
+            "total": 34,
+            "correct": 32,
+            "wrong": 1,
+            "rejected": 1,
+            "recall": 0.9411764705882353
+          },
+          {
+            "label": "05_decrease_gain",
+            "total": 34,
+            "correct": 25,
+            "wrong": 3,
+            "rejected": 6,
+            "recall": 0.7352941176470589
+          },
+          {
+            "label": "06_freeze",
+            "total": 34,
+            "correct": 20,
+            "wrong": 0,
+            "rejected": 14,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "07_toggle_auto_gain",
+            "total": 34,
+            "correct": 16,
+            "wrong": 0,
+            "rejected": 18,
+            "recall": 0.47058823529411764
+          },
+          {
+            "label": "08_center_guide",
+            "total": 34,
+            "correct": 34,
+            "wrong": 0,
+            "rejected": 0,
+            "recall": 1.0
+          },
+          {
+            "label": "09_color_doppler",
+            "total": 34,
+            "correct": 21,
+            "wrong": 0,
+            "rejected": 13,
+            "recall": 0.6176470588235294
+          },
+          {
+            "label": "10_power_doppler",
+            "total": 34,
+            "correct": 13,
+            "wrong": 4,
+            "rejected": 17,
+            "recall": 0.38235294117647056
+          },
+          {
+            "label": "11_needle_enhance",
+            "total": 34,
+            "correct": 28,
+            "wrong": 0,
+            "rejected": 6,
+            "recall": 0.8235294117647058
+          },
+          {
+            "label": "12_b_mode",
+            "total": 34,
+            "correct": 20,
+            "wrong": 0,
+            "rejected": 14,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "13_m_mode",
+            "total": 34,
+            "correct": 24,
+            "wrong": 0,
+            "rejected": 10,
+            "recall": 0.7058823529411765
+          }
+        ],
+        "confusion_matrix": [
+          {
+            "expected": "00_capture_image",
+            "00_capture_image": 23,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 11
+          },
+          {
+            "expected": "01_capture_cine",
+            "00_capture_image": 0,
+            "01_capture_cine": 13,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 21
+          },
+          {
+            "expected": "02_increase_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 26,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 7
+          },
+          {
+            "expected": "03_decrease_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 2,
+            "03_decrease_depth": 23,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 1,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "04_increase_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 32,
+            "05_decrease_gain": 0,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 1
+          },
+          {
+            "expected": "05_decrease_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 3,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 25,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "06_freeze",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 20,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 14
+          },
+          {
+            "expected": "07_toggle_auto_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 16,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 18
+          },
+          {
+            "expected": "08_center_guide",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 34,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 0
+          },
+          {
+            "expected": "09_color_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 21,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 13
+          },
+          {
+            "expected": "10_power_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 4,
+            "10_power_doppler": 13,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 17
+          },
+          {
+            "expected": "11_needle_enhance",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 28,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "12_b_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 20,
+            "13_m_mode": 0,
+            "14_negative": 14
+          },
+          {
+            "expected": "13_m_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 24,
+            "14_negative": 10
+          }
+        ]
+      }
+    },
+    {
+      "profile": {
+        "tag": "local-tuned",
+        "local": true,
+        "threshold": 0.075,
+        "score": 3.0,
+        "beam": 12
+      },
+      "metrics": {
+        "total": 475,
+        "correct": 318,
+        "wrong_command": 13,
+        "rejected": 144,
+        "accuracy": 0.6694736842105263,
+        "wrong_rate": 0.02736842105263158,
+        "balanced_accuracy": 0.6695314489432136,
+        "false_activation_rate": null,
+        "processing_rtf": 0.020916760917039073,
+        "per_class": [
+          {
+            "label": "00_capture_image",
+            "total": 34,
+            "correct": 23,
+            "wrong": 0,
+            "rejected": 11,
+            "recall": 0.6764705882352942
+          },
+          {
+            "label": "01_capture_cine",
+            "total": 34,
+            "correct": 13,
+            "wrong": 0,
+            "rejected": 21,
+            "recall": 0.38235294117647056
+          },
+          {
+            "label": "02_increase_depth",
+            "total": 34,
+            "correct": 26,
+            "wrong": 1,
+            "rejected": 7,
+            "recall": 0.7647058823529411
+          },
+          {
+            "label": "03_decrease_depth",
+            "total": 33,
+            "correct": 23,
+            "wrong": 4,
+            "rejected": 6,
+            "recall": 0.696969696969697
+          },
+          {
+            "label": "04_increase_gain",
+            "total": 34,
+            "correct": 32,
+            "wrong": 1,
+            "rejected": 1,
+            "recall": 0.9411764705882353
+          },
+          {
+            "label": "05_decrease_gain",
+            "total": 34,
+            "correct": 25,
+            "wrong": 3,
+            "rejected": 6,
+            "recall": 0.7352941176470589
+          },
+          {
+            "label": "06_freeze",
+            "total": 34,
+            "correct": 20,
+            "wrong": 0,
+            "rejected": 14,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "07_toggle_auto_gain",
+            "total": 34,
+            "correct": 16,
+            "wrong": 0,
+            "rejected": 18,
+            "recall": 0.47058823529411764
+          },
+          {
+            "label": "08_center_guide",
+            "total": 34,
+            "correct": 34,
+            "wrong": 0,
+            "rejected": 0,
+            "recall": 1.0
+          },
+          {
+            "label": "09_color_doppler",
+            "total": 34,
+            "correct": 21,
+            "wrong": 0,
+            "rejected": 13,
+            "recall": 0.6176470588235294
+          },
+          {
+            "label": "10_power_doppler",
+            "total": 34,
+            "correct": 13,
+            "wrong": 4,
+            "rejected": 17,
+            "recall": 0.38235294117647056
+          },
+          {
+            "label": "11_needle_enhance",
+            "total": 34,
+            "correct": 28,
+            "wrong": 0,
+            "rejected": 6,
+            "recall": 0.8235294117647058
+          },
+          {
+            "label": "12_b_mode",
+            "total": 34,
+            "correct": 20,
+            "wrong": 0,
+            "rejected": 14,
+            "recall": 0.5882352941176471
+          },
+          {
+            "label": "13_m_mode",
+            "total": 34,
+            "correct": 24,
+            "wrong": 0,
+            "rejected": 10,
+            "recall": 0.7058823529411765
+          }
+        ],
+        "confusion_matrix": [
+          {
+            "expected": "00_capture_image",
+            "00_capture_image": 23,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 11
+          },
+          {
+            "expected": "01_capture_cine",
+            "00_capture_image": 0,
+            "01_capture_cine": 13,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 21
+          },
+          {
+            "expected": "02_increase_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 26,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 7
+          },
+          {
+            "expected": "03_decrease_depth",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 2,
+            "03_decrease_depth": 23,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 1,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "04_increase_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 32,
+            "05_decrease_gain": 0,
+            "06_freeze": 1,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 1
+          },
+          {
+            "expected": "05_decrease_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 3,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 25,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "06_freeze",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 20,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 14
+          },
+          {
+            "expected": "07_toggle_auto_gain",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 16,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 18
+          },
+          {
+            "expected": "08_center_guide",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 34,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 0
+          },
+          {
+            "expected": "09_color_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 21,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 13
+          },
+          {
+            "expected": "10_power_doppler",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 4,
+            "10_power_doppler": 13,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 17
+          },
+          {
+            "expected": "11_needle_enhance",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 28,
+            "12_b_mode": 0,
+            "13_m_mode": 0,
+            "14_negative": 6
+          },
+          {
+            "expected": "12_b_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 20,
+            "13_m_mode": 0,
+            "14_negative": 14
+          },
+          {
+            "expected": "13_m_mode",
+            "00_capture_image": 0,
+            "01_capture_cine": 0,
+            "02_increase_depth": 0,
+            "03_decrease_depth": 0,
+            "04_increase_gain": 0,
+            "05_decrease_gain": 0,
+            "06_freeze": 0,
+            "07_toggle_auto_gain": 0,
+            "08_center_guide": 0,
+            "09_color_doppler": 0,
+            "10_power_doppler": 0,
+            "11_needle_enhance": 0,
+            "12_b_mode": 0,
+            "13_m_mode": 24,
+            "14_negative": 10
+          }
+        ]
+      }
+    }
+  ],
+  "paired_changes": {
+    "default_to_local_tuned": {
+      "corrected": 172,
+      "regressed": 13
+    },
+    "canonical_tuned_to_local_phones_same_settings": {
+      "corrected": 27,
+      "regressed": 23
+    }
+  },
+  "model": {
+    "name": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
+    "archive_sha256": "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6",
+    "runtime": "sherpa-onnx==2.0.4"
+  },
+  "notes": [
+    "All 14 user-supplied references matched one archive session by SHA-256. That full session was excluded.",
+    "Settings and pronunciation candidates were frozen before scoring the session-separated historical holdout.",
+    "Speaker identities and negative / non-command recordings were unavailable.",
+    "The adapted profile uses alternative phone sequences and search settings with fixed pretrained ONNX weights."
+  ]
+}

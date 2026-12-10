@@ -1,0 +1,49 @@
+{
+  "base_branch": "feature/sherpa-onnx-keyword-spotting",
+  "icefall_revision": "6e15e85cd0792f89d64907dc31226f3d54ccecea",
+  "recipe": "egs/gigaspeech/KWS",
+  "checkpoint": "exp/pretrained.pt",
+  "checkpoint_sha256": "b9915bc01e96f5b0bef0d6b88d3a0d8086017e4f50711bf3c2be6b1acfb80900",
+  "checkpoint_archive_sha256": "7663723bf85bfba9da8528f6504fe1969a9265032aa095fe7e25215e5003533b",
+  "sample_rate": 16000,
+  "feature_bands": 80,
+  "bpe_units": 500,
+  "architecture": {
+    "encoder_stacks": 6,
+    "layers_per_stack": 1,
+    "encoder_dim": 128,
+    "feedforward_dim": 192,
+    "decoder_dim": 320,
+    "joiner_dim": 320,
+    "causal": true,
+    "chunk_size": 16,
+    "left_context_frames": 64
+  },
+  "training_defaults": {
+    "seed": 42,
+    "learning_rate": 0.0005,
+    "optimizer": "Icefall ScaledAdam",
+    "max_epochs": 12,
+    "dev_loss_patience": 3,
+    "min_delta": 0.0001,
+    "batch_seconds": 30,
+    "freeze_encoder": false,
+    "augmentation": false
+  },
+  "dev_selection_defaults": {
+    "keyword_score": 1.0,
+    "default_threshold": 0.25,
+    "threshold_grid": [
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.45
+    ],
+    "max_dev_clip_false_acceptance_rate": 0.01,
+    "selection": "maximum correct command detection among eligible configurations"
+  },
+  "model_training_executed_on_project_audio": false
+}

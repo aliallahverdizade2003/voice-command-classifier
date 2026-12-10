@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش پژوهشی تشخیص فرمان با Zipformer</title>
+<style>
+:root {color-scheme:light;--text:#16263b;--muted:#415267;--line:#d6e0ea;--accent:#124b7a}
+body {margin:0;background:#f3f6fa;color:var(--text);font:1rem/1.9 Tahoma,Arial,sans-serif}
+main {max-width:65rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header,section {background:white;border:1px solid var(--line);border-radius:.7rem;padding:clamp(1rem,3vw,2rem);margin-block:1rem}
+header {border-top:.35rem solid var(--accent)}
+h1,h2,h3 {line-height:1.55}
+h1 {font-size:clamp(1.6rem,4vw,2.4rem);margin-block:.4rem}
+h2 {font-size:1.25rem;margin-top:0} h3 {font-size:1.05rem}
+p {margin:.7rem 0} a {color:var(--accent)} code {direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.scroll {overflow-x:auto;margin:1rem 0} table {width:100%;border-collapse:collapse;min-width:36rem}
+td,th {padding:.65rem .6rem;border-bottom:1px solid var(--line);text-align:start}
+thead {background:#edf4fa} tbody tr:nth-child(even) {background:#f8fafc}
+.bar {display:grid;grid-template-columns: minmax(9rem,1.3fr) 2fr 5rem;gap:.65rem;align-items:center}
+meter {width:100%;height:1.1rem;direction:ltr}
+.note {border-inline-start:.3rem solid #6d570f;background:#fff8df;padding:.7rem 1rem}
+small {color:var(--muted)} li {margin-block:.35rem}
+@media print {body{background:white} main{padding:0} section{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>ارزیابی و ریزتنظیم Zipformer برای فرمان‌های اولتراسوند</h1>
+<p>مقایسهٔ بازتولیدشدهٔ مدل‌های آماده، ممیزی دادهٔ تاریخی و آزمون فنی مسیر آموزش و خروجی ONNX.</p>
+<p class="note">ریزنظیم با صدای کاربران و کالیبراسیون واقعی هنوز اجرا نشده‌اند. پوشهٔ آموزشی <code>Ultrasound_Voice_Dataset</code> و نمونه‌های منفی مستقل در محیط کار در دسترس نبودند. اعداد زیر عملکرد روی ۷۹۶ فایل فرمان را نشان می‌دهند.</p>
+</header>
+
+<section><h2>مدل اولیه و منشأ عدد ۳۶٫۵۶٪</h2>
+<p>مدل شاخهٔ <code>main</code> یک Zipformer دوزبانه با آواهای انگلیسی است. نتیجهٔ ۲۹۱ از ۷۹۶ با همان صوت کامل، آستانهٔ ۰٫۲۵ و وزن کلیدواژهٔ ۱ بازتولید شد. مدل شاخهٔ مبنا در <code>other_commands.ipynb</code> نسخهٔ انگلیسی GigaSpeech با ۵۰۰ واحد BPE است. آن شاخه برای مقایسه با CNN، فایل‌های کوتاه را به‌صورت متقارن تا سه ثانیه پد و فایل‌های بلند را از ابتدا برش می‌زند. GigaSpeech در این مطالعه روی WAVهای مجموعهٔ تاریخی اجرا شد. مجموعهٔ اعتبارسنجی Google Drive در شاخهٔ قبلی در دسترس نبود.</p>
+<p>مدل قبلی CNN، انرژی ۴۰‌باندی Mel را از صوت تک‌کانالهٔ ۱۶ کیلوهرتز می‌گیرد. Adaptive PCEN با GRU دوسویه ضرایب نرمال‌سازی هر باند و فریم را می‌دهد. سه بلوک کانولوشن خروجی را به ۱۵ کلاس می‌رسانند. تقسیم ۸۰/۲۰ نسخهٔ قبلی بر پایهٔ فایل و طبقه بود. برای مقایسهٔ معتبر CNN به چک‌پوینت و شواهد استقلال دادهٔ آزمون نیاز داریم.</p>
+<div class="scroll"><table aria-label="عملکرد مدل‌های آماده"><thead><tr><th scope="col">مدل</th><th scope="col">درست از ۷۹۶</th><th scope="col">دقت</th><th scope="col">دقت متوازن</th><th scope="col">F1 ماکرو</th><th scope="col">بدون تشخیص</th><th scope="col">فرمان اشتباه</th></tr></thead><tbody><tr><td><bdi>دوزبانه · فایل کامل</bdi></td><td><bdi>291</bdi></td><td><bdi>36.56٪</bdi></td><td><bdi>36.54٪</bdi></td><td><bdi>48.51٪</bdi></td><td><bdi>502</bdi></td><td><bdi>3</bdi></td></tr><tr><td><bdi>GigaSpeech · سه ثانیه</bdi></td><td><bdi>268</bdi></td><td><bdi>33.67٪</bdi></td><td><bdi>33.70٪</bdi></td><td><bdi>46.03٪</bdi></td><td><bdi>520</bdi></td><td><bdi>8</bdi></td></tr><tr><td><bdi>GigaSpeech · فایل کامل</bdi></td><td><bdi>317</bdi></td><td><bdi>39.82٪</bdi></td><td><bdi>39.85٪</bdi></td><td><bdi>51.18٪</bdi></td><td><bdi>474</bdi></td><td><bdi>5</bdi></td></tr></tbody></table></div>
+<div aria-label="دقت مدل‌ها روی مجموعهٔ تاریخی"><div class="bar"><span><bdi>دوزبانه · فایل کامل</bdi></span><meter min="0" max="1" value="0.3655778894472362">0.3655778894472362</meter><strong><bdi>36.56٪</bdi></strong></div><div class="bar"><span><bdi>GigaSpeech · سه ثانیه</bdi></span><meter min="0" max="1" value="0.33668341708542715">0.33668341708542715</meter><strong><bdi>33.67٪</bdi></strong></div><div class="bar"><span><bdi>GigaSpeech · فایل کامل</bdi></span><meter min="0" max="1" value="0.39824120603015073">0.39824120603015073</meter><strong><bdi>39.82٪</bdi></strong></div></div>
+<p><small>Balanced Accuracy و Macro F1 از ۱۴ کلاس دارای نمونه محاسبه شده‌اند. FAR، نرخ فعال‌سازی کاذب ساعتی و رفتار مدل در نویز یا مکالمه از این مجموعه به دست نمی‌آیند.</small></p>
+</section>
+
+<section><h2>داده و اثر پیش‌پردازش</h2>
+<p>۸۲۵ ردیف در مانیفست اولیه ثبت شده است. ۷۹۶ نمونه در امتیاز نهایی وارد شدند، ۲۸ تکرار دقیق حذف شدند و یک نمونهٔ تقریباً بی‌صدا برای بازبینی کنار گذاشته شد. ۵۷ گروه ضبط وجود دارد. شناسهٔ گروه نشان‌دهندهٔ پوشهٔ ضبط است و هویت گوینده مشخص نیست. برچسب‌ها از نام فایل استخراج شده‌اند. فایل‌های آزمون WAV تک‌کانالهٔ ۱۶ کیلوهرتز هستند و ۵۶ تا ۵۷ نمونه برای هر فرمان دارند.</p>
+<div class="scroll"><table aria-label="اثر پیش‌پردازش"><thead><tr><th scope="col">مدت فایل</th><th scope="col">نمونه</th><th scope="col">درست با ورودی ثابت</th><th scope="col">درست با فایل کامل</th></tr></thead><tbody><tr><td><bdi>تا سه ثانیه</bdi></td><td><bdi>628</bdi></td><td><bdi>222</bdi></td><td><bdi>266</bdi></td></tr><tr><td><bdi>بیش از سه ثانیه</bdi></td><td><bdi>168</bdi></td><td><bdi>46</bdi></td><td><bdi>51</bdi></td></tr></tbody></table></div>
+<p>ورودی کامل برای GigaSpeech در مجموع ۴۹ تشخیص درست بیشتر داشت. ۴۴ مورد از بهبود خالص در گروه فایل‌های کوتاه‌تر یا مساوی سه ثانیه دیده شد. تغییر پدینگ زمانی در فایل‌های کوتاه هم بخشی از آزمایش است. این مقایسه علت دقیق بهبود را به یکی از عملیات پدینگ یا برش محدود نمی‌کند.</p>
+<p>برای مطالعهٔ جدید، کد فایل اصلی را دست نمی‌زند. داده به‌صورت محلی ممیزی می‌شود و تقسیم ۷۰/۱۵/۱۵ با Seed 42 و بر اساس گوینده یا جلسه انجام می‌گیرد. بررسی هش فایل، موج و نسخهٔ حذف سکوت مرزی برخی هم‌پوشانی‌ها را کشف می‌کند. نسخه‌های بازفشرده یا تغییرسرعت‌یافته ممکن است به فراداده یا بازبینی شنیداری نیاز داشته باشند.</p>
+</section>
+
+<section><h2>تحلیل خطا به تفکیک فرمان</h2>
+<div class="scroll"><table aria-label="نتایج هر فرمان"><thead><tr><th scope="col">فرمان</th><th scope="col">نمونه</th><th scope="col">درست دوزبانه</th><th scope="col">درست GigaSpeech سه ثانیه</th><th scope="col">درست GigaSpeech کامل</th><th scope="col">Recall GigaSpeech کامل</th></tr></thead><tbody><tr><td><bdi>Capture Image</bdi></td><td><bdi>56</bdi></td><td><bdi>8</bdi></td><td><bdi>21</bdi></td><td><bdi>21</bdi></td><td><bdi>37.50٪</bdi></td></tr><tr><td><bdi>Capture Cine</bdi></td><td><bdi>57</bdi></td><td><bdi>5</bdi></td><td><bdi>7</bdi></td><td><bdi>8</bdi></td><td><bdi>14.04٪</bdi></td></tr><tr><td><bdi>Increase Depth</bdi></td><td><bdi>57</bdi></td><td><bdi>28</bdi></td><td><bdi>28</bdi></td><td><bdi>36</bdi></td><td><bdi>63.16٪</bdi></td></tr><tr><td><bdi>Decrease Depth</bdi></td><td><bdi>56</bdi></td><td><bdi>26</bdi></td><td><bdi>30</bdi></td><td><bdi>34</bdi></td><td><bdi>60.71٪</bdi></td></tr><tr><td><bdi>Increase Gain</bdi></td><td><bdi>57</bdi></td><td><bdi>37</bdi></td><td><bdi>38</bdi></td><td><bdi>42</bdi></td><td><bdi>73.68٪</bdi></td></tr><tr><td><bdi>Decrease Gain</bdi></td><td><bdi>57</bdi></td><td><bdi>32</bdi></td><td><bdi>34</bdi></td><td><bdi>41</bdi></td><td><bdi>71.93٪</bdi></td></tr><tr><td><bdi>Freeze</bdi></td><td><bdi>57</bdi></td><td><bdi>29</bdi></td><td><bdi>20</bdi></td><td><bdi>40</bdi></td><td><bdi>70.18٪</bdi></td></tr><tr><td><bdi>Toggle Auto Gain</bdi></td><td><bdi>57</bdi></td><td><bdi>3</bdi></td><td><bdi>5</bdi></td><td><bdi>6</bdi></td><td><bdi>10.53٪</bdi></td></tr><tr><td><bdi>Center Guide</bdi></td><td><bdi>57</bdi></td><td><bdi>48</bdi></td><td><bdi>37</bdi></td><td><bdi>39</bdi></td><td><bdi>68.42٪</bdi></td></tr><tr><td><bdi>Color Doppler</bdi></td><td><bdi>57</bdi></td><td><bdi>22</bdi></td><td><bdi>17</bdi></td><td><bdi>15</bdi></td><td><bdi>26.32٪</bdi></td></tr><tr><td><bdi>Power Doppler</bdi></td><td><bdi>57</bdi></td><td><bdi>6</bdi></td><td><bdi>2</bdi></td><td><bdi>1</bdi></td><td><bdi>1.75٪</bdi></td></tr><tr><td><bdi>Needle Enhance</bdi></td><td><bdi>57</bdi></td><td><bdi>0</bdi></td><td><bdi>11</bdi></td><td><bdi>12</bdi></td><td><bdi>21.05٪</bdi></td></tr><tr><td><bdi>B Mode</bdi></td><td><bdi>57</bdi></td><td><bdi>25</bdi></td><td><bdi>3</bdi></td><td><bdi>1</bdi></td><td><bdi>1.75٪</bdi></td></tr><tr><td><bdi>M Mode</bdi></td><td><bdi>57</bdi></td><td><bdi>22</bdi></td><td><bdi>15</bdi></td><td><bdi>21</bdi></td><td><bdi>36.84٪</bdi></td></tr></tbody></table></div>
+<p>در GigaSpeech با صدای کامل، <bdi>Power Doppler</bdi> و <bdi>B Mode</bdi> هر کدام ۱ از ۵۷، <bdi>Toggle Auto Gain</bdi> ۶ از ۵۷ و <bdi>Capture Cine</bdi> ۸ از ۵۷ پاسخ درست داشتند. در دو نمونه <bdi>Decrease Gain</bdi> به <bdi>Increase Gain</bdi> نگاشت شد. سه خطای دیگر به برچسب <bdi>Freeze</bdi> منتهی شدند. در نسخهٔ دوزبانه <bdi>Needle Enhance</bdi> صفر بود و در GigaSpeech کامل ۱۲ مورد درست ثبت شد. اشتراک واژهٔ <bdi>Gain</bdi>، توکن‌بندی واژه‌های کوتاه و تلفظ‌های ناآشنا فرضیه‌هایی برای بررسی شنیداری روی Dev هستند.</p>
+<p>فایل <a href="sherpa_zipformer_benchmark.json">نتایج تجمیعی و ماتریس درهم‌ریختگی</a> مقدارهای هر کلاس، خطاهای جفتی و معیارهای کلی را دارد.</p>
+</section>
+
+<section><h2>چک‌پوینت و مسیر آموزش</h2>
+<p>انتشار رسمی KWS برای GigaSpeech یک <code>exp/pretrained.pt</code> قابل‌آموزش دارد. Zipformer Transducer علّی است، شش پشته با یک لایه در هر پشته، عرض encoder برابر ۱۲۸، عرض decoder و joiner برابر ۳۲۰ و ورودی Fbank ۸۰‌بُعدی دارد. فایل BPE و جدول توکن آن با بستهٔ ONNX رسمی مطابق‌اند. این تطابق برای مدل دوزبانه برقرار نیست و وزن‌های دو مدل قابل جایگزینی مستقیم نیستند.</p>
+<p>نوت‌بوک از مدل و تابع زیان رسمی Icefall، <bdi>ScaledAdam</bdi>، نرخ شروع <code>0.0005</code>، حداکثر ۱۲ دور و توقف زودهنگام پس از ۳ دور بدون کاهش کافی loss توسعه استفاده می‌کند. برای تغییر نرخ یادگیری، ثابت کردن encoder یا مقایسهٔ Augmentation، هر تنظیم در یک آزمایش مستقل ثبت می‌شود. از یک تنظیم ثابت برای Test استفاده می‌شود. منفیِ گفتاری فقط با رونویسی معتبر وارد زیان RNN-T می‌شود؛ همهٔ منفی‌های معتبر می‌توانند در ارزیابی و کالیبراسیون شرکت کنند.</p>
+<p>تقویت داده فقط روی Train انجام می‌شود و گزینه‌های Gain، سرعت، نویز سفید یا صورتی با SNR کنترل‌شده، شبیه‌سازی سادهٔ انعکاس و SpecAugment دارد. برای نتیجه‌گیری دربارهٔ تعمیم، هر کدام را روی یک تقسیم مشترک جداگانه اندازه بگیر. انعکاس ساده معادل اندازه‌گیری پاسخ ضربهٔ اتاق یا شبیه‌سازی معتبر میکروفون بیمارستان نیست.</p>
+<h3>کنترل فنی خروجی</h3>
+<p>روی ۹۰ فایل مصنوعی Flite در ۶ گروه، یک دور آزمایشی روی CPU اجرا شد. تقسیم ۶۰/۱۵/۱۵ فایل بود. وزن‌ها ذخیره شدند، ابزار رسمی سه فایل ONNX را صادر کرد و مدل در sherpa-onnx بارگذاری شد. روی ۳ ورودی مصنوعی توسعه، توکن با بیشترین امتیاز در بررسی PyTorch و ONNX یکسان بود و بیشینهٔ اختلاف مطلق لاجیت joiner حدود <bdi>1.05e-05</bdi> بود. این بررسی فنی جایگزین مقایسهٔ عملکرد روی صدای کاربران نیست.</p>
+</section>
+
+<section><h2>کالیبراسیون و مراحل باقی‌مانده</h2>
+<p>نوت‌بوک آستانه‌های سراسری، تلفظ‌های جایگزین BPE و آستانهٔ اختصاصی هر فرمان را فقط روی Dev مقایسه می‌کند. تنظیم منتخب باید سقف آزمایشی FAR سطح فایل را رعایت کند. برای پروفایل ثابت‌شده، هش مانیفست و مدل ثبت می‌شود. نمونه‌های منفی پیوستهٔ بازبینی‌شده لازم‌اند تا نرخ ساعتی هم اندازه‌گیری شود.</p>
+<ul>
+<li>بهترین نسخهٔ آزمایش تاریخی ۳۹٫۸۲٪ دقت داشت. هیچ‌یک از اجرای‌های تاریخی به ۹۰٪ نرسید.</li>
+<li>مدل ریزتنظیم‌شده روی دادهٔ پروژه، نمودار loss پروژه، Dev و Test جدید هنوز نتیجه‌ای ندارند. نمودارهای اجراهای بعدی با دادهٔ واقعی به‌صورت خودکار ذخیره می‌شوند.</li>
+<li>اثر ریزتنظیم، تنظیم آستانه، Freeze encoder و هر روش افزایش داده بر عملکرد و پذیرش اشتباه هنوز اندازه‌گیری نشده است.</li>
+<li>RTF ثبت‌شدهٔ GigaSpeech کامل در این اجرای CPU حدود <bdi>0.020</bdi> بود. زمان پردازش دسته‌ای فایل کوتاه، تأخیر انتهابه‌انتهای میکروفون، مرورگر یا دستگاه را اندازه نمی‌گیرد.</li>
+</ul>
+</section>
+
+<section><h2>اجرا در Google Colab و منابع</h2>
+<ol>
+<li><a href="other_commands_sherpa_finetuned.ipynb">نوت‌بوک مستقل</a> را در Colab باز یا آپلود کن. ZIP تست ثابت را از شاخهٔ اصلی بگیر و مسیر <code>BASELINE_ZIP</code> را بررسی کن.</li>
+<li>برای تکرار اعداد تاریخی، سلول‌های پیش‌فرض را اجرا کن. برای مطالعهٔ جدید Drive را وصل کن و مسیر دیتاست آموزش و CSV فراداده را وارد کن.</li>
+<li>ممیزی و تقسیم مستقل را اجرا کن. برای آموزش GPU انتخاب کن و وابستگی‌های PyTorch و k2 را مطابق بخش ۷ نصب کن. سپس مدل منتخب را فقط با Dev تنظیم و در انتها Test را اجرا کن.</li>
+</ol>
+<p><a href="sherpa_zipformer_experiment_config.json">تنظیمات آزمایش</a> · <a href="https://github.com/k2-fsa/icefall/tree/6e15e85cd0792f89d64907dc31226f3d54ccecea/egs/gigaspeech/KWS">دستور رسمی Icefall GigaSpeech KWS</a> · <a href="https://github.com/pkufool/keyword-spotting-models/releases/tag/v0.11">انتشار وزن‌های PyTorch</a> · <a href="https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models">مدل‌های رسمی ONNX</a> · <a href="https://k2-fsa.github.io/sherpa/onnx/kws/index.html">مستندات sherpa-onnx KWS</a></p>
+</section>
+</main></body></html>

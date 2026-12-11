@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آزمون فرمان صوتی</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/ui.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div>
+        <p class="product"><span class="online-dot"></span> اجرای محلی</p>
+        <h1>آزمون فرمان صوتی</h1>
+      </div>
+      <p class="version" id="version"></p>
+    </header>
+
+    <main>
+      <div class="workspace">
+        <section class="panel control" aria-labelledby="record-heading">
+          <h2 id="record-heading">ضبط فرمان</h2>
+          <div class="record-zone">
+            <span class="mic" aria-hidden="true"><i></i></span>
+            <button type="button" class="record" id="record" disabled>شروع ضبط</button>
+            <p class="instruction" id="instructions">پس از گفتن فرمان، دوباره همین دکمه را بزن.</p>
+            <progress id="level" max="1" value="0" hidden aria-label="سطح صدای میکروفون"></progress>
+            <span id="timer" class="timer" dir="ltr" hidden></span>
+          </div>
+          <p class="message" id="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel result" aria-labelledby="result-heading" aria-live="polite">
+          <h2 id="result-heading">نتیجهٔ تشخیص</h2>
+          <p id="prediction" class="prediction">هنوز ضبطی ثبت نشده</p>
+          <p id="confidence" class="confidence"></p>
+          <div id="feedback" class="feedback" hidden>
+            <p>تشخیص درست بود؟</p>
+            <div class="buttons" id="feedback-buttons">
+              <button type="button" id="correct" class="positive">بله، درست بود</button>
+              <button type="button" id="incorrect" class="secondary">نه، اشتباه بود</button>
+            </div>
+            <form id="correction" hidden>
+              <label for="actual">فرمان واقعی (اختیاری)</label>
+              <select id="actual"></select>
+              <button type="submit" class="secondary">ثبت بازخورد</button>
+            </form>
+          </div>
+          <p id="feedback-message" class="feedback-message" hidden></p>
+        </section>
+      </div>
+
+      <section class="summary" aria-label="آمار آزمون‌های مدل فعلی">
+        <article class="stat"><span>کل آزمون‌ها</span><strong id="total">۰</strong></article>
+        <article class="stat"><span>درست</span><strong id="right">۰</strong></article>
+        <article class="stat"><span>اشتباه</span><strong id="wrong">۰</strong></article>
+        <article class="stat accuracy"><span>دقت از پاسخ‌های ثبت‌شده</span><strong id="accuracy">—</strong></article>
+      </section>
+
+      <section class="panel history" aria-labelledby="history-heading">
+        <h2 id="history-heading">آزمون‌های اخیر</h2>
+        <p id="empty-history" class="muted">نتیجه و بازخورد آزمون‌ها اینجا ثبت می‌شوند.</p>
+        <div class="table-wrap" id="history-wrap" hidden>
+          <table>
+            <thead><tr><th>زمان</th><th>تشخیص</th><th>فرمان واقعی</th><th>بازخورد</th></tr></thead>
+            <tbody id="history-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

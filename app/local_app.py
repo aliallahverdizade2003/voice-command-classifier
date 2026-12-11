@@ -1,0 +1,312 @@
+"""Local microphone test bench for the project's selected CNN."""
+import argparse
+from datetime import datetime, timezone
+from functools import partial
+import hashlib
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import sqlite3
+import sys
+import threading
+from urllib.parse import urlsplit
+import webbrowser
+
+import numpy as np
+import torch
+import torchaudio
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent
+PACKAGED = (HERE / "model/network.py").is_file()
+MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v1"
+MODULE_DIR = MODEL_DIR if PACKAGED else PROJECT / "methods/current-network"
+sys.path.insert(0, str(MODULE_DIR))
+from dataset import LABELS, NEGATIVE, RATE
+from network import Experiment, UltrasoundAdaptivePCENModel, fixed_waveform, mel_transform
+
+
+MAX_SECONDS = 60
+MAX_RATE = 96000
+WEB_FILES = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/ui.js": ("ui.js", "text/javascript; charset=utf-8"),
+    "/capture.js": ("capture.js", "text/javascript; charset=utf-8"),
+    "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+}
+
+
+class ApiError(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def json_digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def data_path():
+    if path := os.environ.get("VOICE_APP_DATA_DIR"):
+        return Path(path)
+    if sys.platform == "win32" and (local_data := os.environ.get("LOCALAPPDATA")):
+        return Path(local_data) / "VoiceCommandLab"
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Application Support/VoiceCommandLab"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "voice-command-lab"
+
+
+class Predictor:
+    def __init__(self, directory):
+        checkpoint = directory / "best_model.pth"
+        settings = directory / "best_config.json"
+        if not checkpoint.is_file() or not settings.is_file():
+            raise FileNotFoundError("best_model.pth and best_config.json are required.")
+        self.checkpoint_hash = json_digest(checkpoint)
+        self.settings_hash = json_digest(settings)
+        meta = HERE / "release.json"
+        self.version = "source"
+        model_digest = self.checkpoint_hash + self.settings_hash
+        for filename in ("network.py", "dataset.py"):
+            model_digest += json_digest(MODULE_DIR / filename)
+        self.model_id = hashlib.sha256(model_digest.encode()).hexdigest()[:16]
+        if PACKAGED:
+            heading = json.loads(meta.read_text(encoding="utf-8"))
+            actual = {
+                "checkpoint_sha256": self.checkpoint_hash, "settings_sha256": self.settings_hash,
+                "source_sha256": {name: json_digest(MODULE_DIR / name) for name in ("dataset.py", "network.py")},
+            }
+            if any(heading[key] != value for key, value in actual.items()):
+                raise ValueError("The installed model files failed their package checksum.")
+            self.version = heading["version"]
+        model_state = torch.load(checkpoint, weights_only=True, map_location="cpu")
+        if tuple(model_state["class_names"]) != LABELS or model_state["sample_rate"] != RATE:
+            raise ValueError("The checkpoint format or class order differs from the app.")
+        config_doc = json.loads(settings.read_text(encoding="utf-8"))
+        checkpoint_config = model_state["config"]
+        saved_config = config_doc["architecture_and_training"]
+        self.config = Experiment(**{**checkpoint_config, "channels": tuple(checkpoint_config["channels"])})
+        configured = Experiment(**{**saved_config, "channels": tuple(saved_config["channels"])})
+        if self.config != configured:
+            raise ValueError("The selected checkpoint and configuration refer to different experiments.")
+        if model_state["duration"] != 3.0:
+            raise ValueError("The app expects the model's three-second waveform preprocessing.")
+        policy = config_doc["calibration"]
+        self.temperature, self.threshold = float(policy["temperature"]), float(policy["threshold"])
+        if not np.isfinite(self.temperature) or self.temperature <= 0 or not 0 <= self.threshold <= 1:
+            raise ValueError("The calibration settings are invalid.")
+        self.net = UltrasoundAdaptivePCENModel(self.config)
+        self.net.load_state_dict(model_state["model_state_dict"], strict=True)
+        self.net.eval()
+        self.mel = mel_transform(self.config)
+        self._lock = threading.Lock()
+
+    @torch.inference_mode()
+    def predict(self, pcm, samples_per_second):
+        x = torch.from_numpy(np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768)
+        duration = len(x) / samples_per_second
+        if samples_per_second != RATE:
+            x = torchaudio.functional.resample(x, samples_per_second, RATE)
+        if x.abs().max().item() < .005:
+            return dict(command=None, candidate=None, confidence=None, uncertain=True,
+                        reason="quiet", duration=duration)
+        with self._lock:
+            segment = fixed_waveform(x, self.config.crop)
+            probabilities = (self.net(self.mel(segment)[None])[0] / self.temperature).softmax(0)
+            score, candidate = probabilities.max(0)
+        confidence = float(score)
+        if not np.isfinite(confidence):
+            raise ValueError("The model returned a non-finite probability.")
+        label = LABELS[int(candidate)]
+        uncertain = label == NEGATIVE or confidence < self.threshold
+        return dict(command=None if uncertain else label, candidate=label, confidence=confidence,
+                    uncertain=uncertain, reason="low_confidence" if uncertain else None, duration=duration)
+
+
+def open_stats(path):
+    db = sqlite3.connect(path)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def initialize_stats(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open_stats(path) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS trials (
+            id INTEGER PRIMARY KEY,
+            time TEXT NOT NULL,
+            model TEXT NOT NULL,
+            release TEXT NOT NULL,
+            prediction TEXT NOT NULL,
+            correct INTEGER,
+            actual TEXT
+        )""")
+        db.execute("CREATE INDEX IF NOT EXISTS trials_model_idx ON trials(model, id)")
+
+
+def state(path, predictor):
+    with open_stats(path) as db:
+        stats = dict(db.execute("""SELECT count(*) AS total,
+            count(correct) AS answered,
+            coalesce(sum(correct), 0) AS correct
+            FROM trials WHERE model = ?""", (predictor.model_id,)).fetchone())
+        recents = db.execute("""SELECT id, time, prediction, correct, actual, release
+            FROM trials WHERE model = ? ORDER BY id DESC LIMIT 12""", (predictor.model_id,)).fetchall()
+
+    history = [{**dict(row), "prediction": json.loads(row["prediction"])} for row in recents]
+    stats["incorrect"] = stats["answered"] - stats["correct"]
+    stats["accuracy"] = stats["correct"] / stats["answered"] if stats["answered"] else None
+    pending = next((r for r in history if r["correct"] is None), None)
+    return dict(model=predictor.config.name, model_id=predictor.model_id, version=predictor.version,
+                labels=LABELS, stats=stats, history=history, pending=pending)
+
+
+def add_prediction(path, predictor, result):
+    with open_stats(path) as db:
+        db.execute("BEGIN IMMEDIATE")
+        pending = db.execute("SELECT id FROM trials WHERE model = ? AND correct IS NULL",
+                             (predictor.model_id,)).fetchone()
+        if pending:
+            raise ApiError(HTTPStatus.CONFLICT, "ابتدا بازخورد آزمون قبلی را ثبت کن.")
+        trial = db.execute("""INSERT INTO trials (time, model, release, prediction)
+            VALUES (?, ?, ?, ?)""",
+                           (datetime.now(timezone.utc).isoformat(), predictor.model_id,
+                            predictor.version, json.dumps(result)))
+        return trial.lastrowid
+
+
+def record_feedback(path, predictor, payload):
+    if not isinstance(payload, dict):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "اطلاعات بازخورد معتبر نیست.")
+    trial, correct, actual = payload.get("id"), payload.get("correct"), payload.get("actual")
+    if type(trial) is not int or type(correct) is not bool or (actual is not None and actual not in LABELS):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "اطلاعات بازخورد معتبر نیست.")
+    with open_stats(path) as db:
+        saved = db.execute("""UPDATE trials SET correct = ?, actual = ?
+            WHERE id = ? AND model = ? AND correct IS NULL""",
+                           (int(correct), actual if not correct else None, trial, predictor.model_id))
+        if not saved.rowcount:
+            raise ApiError(HTTPStatus.CONFLICT, "این آزمون قبلاً بررسی شده یا پیدا نشد.")
+
+
+class LocalHandler(BaseHTTPRequestHandler):
+    def __init__(self, *args, predictor, database, **kwargs):
+        self.predictor, self.database = predictor, database
+        super().__init__(*args, **kwargs)
+
+    def send(self, code, payload, kind="application/json; charset=utf-8"):
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def send_json(self, payload, status=HTTPStatus.OK):
+        self.send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+    def check_origin(self, post=False):
+        hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+        if self.headers.get("Host") not in hosts:
+            raise ApiError(HTTPStatus.FORBIDDEN, "اپ را از آدرس محلی خودش باز کن.")
+        origin = self.headers.get("Origin")
+        if post and origin != "http://" + self.headers["Host"]:
+            raise ApiError(HTTPStatus.FORBIDDEN, "درخواست باید از صفحهٔ همین اپ باشد.")
+
+    def body(self, kind, maximum):
+        if self.headers.get_content_type() != kind:
+            raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "فرمت درخواست پشتیبانی نمی‌شود.")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as exc:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "حجم درخواست معتبر نیست.") from exc
+        if length <= 0 or length > maximum:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "حجم درخواست معتبر نیست.")
+        body = self.rfile.read(length)
+        if len(body) != length:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "ورودی کامل دریافت نشد.")
+        return body
+
+    def do_GET(self):
+        try:
+            self.check_origin()
+            path = urlsplit(self.path).path
+            if path == "/api/state":
+                self.send_json(state(self.database, self.predictor))
+            elif path in WEB_FILES:
+                name, kind = WEB_FILES[path]
+                self.send(HTTPStatus.OK, (HERE / name).read_bytes(), kind)
+            else:
+                raise ApiError(HTTPStatus.NOT_FOUND, "صفحه پیدا نشد.")
+        except ApiError as exc:
+            self.send_json({"error": str(exc)}, exc.status)
+
+    def do_POST(self):
+        try:
+            self.check_origin(post=True)
+            match urlsplit(self.path).path:
+                case "/api/predict":
+                    try:
+                        rate = int(self.headers.get("X-Sample-Rate", "0"))
+                    except ValueError:
+                        rate = 0
+                    if not 8000 <= rate <= MAX_RATE:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "نرخ نمونه‌برداری میکروفون معتبر نیست.")
+                    pcm = self.body("application/octet-stream", MAX_SECONDS * rate * 2)
+                    if len(pcm) % 2:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "دادهٔ صوتی ناقص است.")
+                    result = self.predictor.predict(pcm, rate)
+                    add_prediction(self.database, self.predictor, result)
+                case "/api/feedback":
+                    try:
+                        payload = json.loads(self.body("application/json", 4096))
+                    except (UnicodeError, json.JSONDecodeError) as exc:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "بازخورد نامعتبر است.") from exc
+                    record_feedback(self.database, self.predictor, payload)
+                case _:
+                    raise ApiError(HTTPStatus.NOT_FOUND, "صفحه پیدا نشد.")
+            self.send_json(state(self.database, self.predictor))
+        except ApiError as exc:
+            self.send_json({"error": str(exc)}, exc.status)
+        except (RuntimeError, ValueError, sqlite3.Error) as exc:
+            self.log_error("%s", exc)
+            self.send_json({"error": "خطا در تشخیص یا ثبت نتیجه. دوباره تلاش کن."},
+                           HTTPStatus.INTERNAL_SERVER_ERROR)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765, help="Local port, or 0 for a free port")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    torch.set_num_threads(2)
+    predictor = Predictor(MODEL_DIR)
+    if args.self_test:
+        n = np.arange(24000)
+        test_audio = (2000 * np.sin(2 * np.pi * 500 * n / 24000)).astype("<i2").tobytes()
+        output = predictor.predict(test_audio, 24000)
+        assert output["candidate"] in LABELS and np.isfinite(output["confidence"])
+        assert predictor.predict(bytes(RATE * 2), RATE)["uncertain"]
+        print("Loaded and exercised model", predictor.model_id, predictor.version)
+        return
+    database = data_path() / "trials.sqlite3"
+    initialize_stats(database)
+    handler = partial(LocalHandler, predictor=predictor, database=database)
+    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        url = f"http://127.0.0.1:{server.server_port}/"
+        print(f"Open {url} | Stop: Ctrl+C", flush=True)
+        if not args.no_browser:
+            threading.Timer(.25, webbrowser.open, args=(url,)).start()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

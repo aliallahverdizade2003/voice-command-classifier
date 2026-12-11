@@ -1,0 +1,89 @@
+name: Publish voice command app
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "!app/voice-command-app.zip"
+      - "methods/current-network/network.py"
+      - "methods/current-network/dataset.py"
+      - "outputs/current_network_v1/best_model.pth"
+      - "outputs/current_network_v1/best_config.json"
+      - ".github/workflows/publish-voice-app.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-voice-command-app-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and verify the downloadable bundle
+        env:
+          APP_VERSION: voice-app-v1.0.${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/voice-command-app.zip"
+          python app/build_package.py --version "$APP_VERSION" --output "$bundle"
+          python -m zipfile -e "$bundle" "$RUNNER_TEMP/app-check"
+          cd "$RUNNER_TEMP/app-check/voice-command-app"
+          python install_deps.py
+          python local_app.py --self-test
+
+      - name: Update the app ZIP and publish a tagged release
+        env:
+          APP_VERSION: voice-app-v1.0.${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source_sha=$(git rev-parse HEAD)
+          published=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git diff --quiet "$source_sha" origin/main -- app ':!app/voice-command-app.zip' \
+                methods/current-network/network.py methods/current-network/dataset.py \
+                outputs/current_network_v1/best_model.pth outputs/current_network_v1/best_config.json \
+                .github/workflows/publish-voice-app.yml; then
+              echo "App source or model changed. The new push will be built by its queued run."
+              exit 0
+            fi
+            git switch -C app-publication origin/main
+            cp "$RUNNER_TEMP/voice-command-app.zip" app/voice-command-app.zip
+            git add app/voice-command-app.zip
+            if git diff --cached --quiet; then
+              published=true
+              break
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish voice command app $APP_VERSION"
+            if git push origin HEAD:main; then
+              published=true
+              break
+            fi
+          done
+          test "$published" = true
+          target=$(git rev-parse HEAD)
+          bundle="$RUNNER_TEMP/voice-command-app.zip"
+          if ! gh release view "$APP_VERSION" >/dev/null 2>&1; then
+            gh release create "$APP_VERSION" "$bundle" --target "$target" --latest \
+              --title "Voice Command App ${APP_VERSION#voice-app-}" \
+              --notes "Local microphone testing app with the selected model and calibration from this revision. Extract the ZIP and use the included launcher."
+          fi
+          gh release view "$APP_VERSION" --json assets --jq '.assets[].name' | grep -Fx voice-command-app.zip

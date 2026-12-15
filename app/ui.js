@@ -275,6 +275,9 @@ async function sendFeedback(correct, actual = null) {
   }
 }
 
+el("audio-file").addEventListener("change", () => {
+  el("file-name").textContent = el("audio-file").files[0]?.name || "فایلی انتخاب نشده";
+});
 el("file-test").addEventListener("submit", testFile);
 el("record").addEventListener("click", () => phase === "recording" ? stopRecording() : startRecording());
 el("correct").addEventListener("click", () => sendFeedback(true));

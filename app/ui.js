@@ -37,6 +37,7 @@ function setPhase(value) {
   }
   button.textContent = phase === "recording" ? "پایان ضبط و تشخیص" :
     phase === "processing" ? "در حال تشخیص" : "شروع ضبط";
+  el("participant").disabled = phase !== "ready";
   el("level").hidden = phase !== "recording";
   el("timer").hidden = phase !== "recording";
   document.querySelector(".control").classList.toggle("recording", phase === "recording");
@@ -55,6 +56,7 @@ function render(data) {
   el("right").textContent = number.format(data.stats.correct);
   el("wrong").textContent = number.format(data.stats.incorrect);
   el("accuracy").textContent = data.stats.accuracy === null ? "—" : percent.format(data.stats.accuracy);
+  el("study-controls").hidden = !data.comparison_available;
   el("history-table").replaceChildren();
   el("empty-history").hidden = data.history.length > 0;
   el("history-wrap").hidden = data.history.length === 0;
@@ -62,6 +64,8 @@ function render(data) {
     const row = el("history-table").insertRow();
     cells(row, clock.format(new Date(entry.time)));
     cells(row, commandName(entry.prediction.command));
+    const paired = entry.prediction.comparison;
+    cells(row, paired ? commandName(paired.command) : "—", paired ? (paired.correct ? "good" : "bad") : "");
     cells(row, entry.actual ? commandName(entry.actual) : "—");
     cells(row, entry.correct === null ? "در انتظار پاسخ" : entry.correct ? "درست" : "اشتباه",
       entry.correct === null ? "" : entry.correct ? "good" : "bad");
@@ -75,6 +79,14 @@ function render(data) {
     ? (result.uncertain ? "اطمینان کافی نبود. گزینهٔ مدل " + commandName(result.candidate) + " · " :
       "اطمینان مدل ") + percent.format(result.confidence)
     : result?.reason === "quiet" ? "صدای ورودی خیلی کم بود." : "";
+  const paired = result?.comparison;
+  const pairedResult = el("paired-result");
+  pairedResult.hidden = !paired;
+  pairedResult.textContent = paired
+    ? "مدل آزمایشی · " + commandName(paired.command) + " · " + (paired.correct ? "درست" : "اشتباه")
+    : "";
+  pairedResult.classList.toggle("good", Boolean(paired?.correct));
+  pairedResult.classList.toggle("bad", Boolean(paired && !paired.correct));
   el("feedback").hidden = !data.pending;
   el("feedback-message").hidden = !last || Boolean(data.pending);
   const feedback = el("feedback-message");
@@ -115,7 +127,8 @@ async function startRecording(expected = null) {
     const mic = context.createMediaStreamSource(stream);
     mic.connect(worklet).connect(quiet).connect(context.destination);
     await context.resume();
-    const session = { stream, context, worklet, mic, quiet, chunks: [], frames: 0, started: performance.now(), expected };
+    const session = { stream, context, worklet, mic, quiet, chunks: [], frames: 0,
+                      started: performance.now(), expected, participant: el("participant").value };
     session.done = new Promise((resolve) => {
       worklet.port.onmessage = ({ data }) => {
         if (data.type === "done") {
@@ -138,7 +151,8 @@ async function startRecording(expected = null) {
     }, 250);
     session.limit = setTimeout(stopRecording, 59000);
     setPhase("recording");
-    status(expected ? "حالا بگو " + commandName(expected) : "حالا فرمان را بگو.");
+    status(expected === "14_negative" ? "حرف عادی بزن یا صدای محیط را ضبط کن." :
+      expected ? "حالا بگو " + commandName(expected) : "حالا فرمان را بگو.");
   } catch (error) {
     stream?.getTracks().forEach((track) => track.stop());
     if (context) await context.close().catch(() => {});
@@ -176,7 +190,10 @@ async function stopRecording() {
       }
     }
     const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(session.context.sampleRate) };
-    if (session.expected) headers["X-Expected-Command"] = session.expected;
+    if (session.expected) {
+      headers["X-Expected-Command"] = session.expected;
+      if (session.participant) headers["X-Study-Participant"] = session.participant;
+    }
     const next = await request("/api/predict", { method: "POST", headers, body: pcm });
     selectedCommand = null;
     render(next);
@@ -230,12 +247,12 @@ try {
   el("actual").append(new Option("انتخاب نشده", ""));
   for (const label of data.labels) {
     el("actual").append(new Option(commandName(label), label));
-    if (label === "14_negative") continue;
+    if (label === "14_negative" && !data.comparison_available) continue;
     const choice = document.createElement("button");
     choice.type = "button";
     choice.className = "secondary";
     choice.value = label;
-    choice.dir = "ltr";
+    choice.dir = label === "14_negative" ? "rtl" : "ltr";
     choice.textContent = commandName(label);
     choice.addEventListener("click", () => startRecording(label));
     el("command-choices").append(choice);

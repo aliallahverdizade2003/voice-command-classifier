@@ -85,3 +85,5 @@ td.bad { color: var(--recording); }
   .panel { padding: 16px; }
   .control { min-height: 250px; }
 }
+.study-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0; }
+.study-controls a { margin-inline-start: .25rem; }

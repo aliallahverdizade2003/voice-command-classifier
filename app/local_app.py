@@ -1,11 +1,13 @@
 """Local microphone test bench for the project's selected CNN."""
 import argparse
 from contextlib import closing, contextmanager
+import csv
 from datetime import datetime, timezone
 from functools import partial
 import hashlib
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import json
 import os
 from pathlib import Path
@@ -24,6 +26,11 @@ PROJECT = HERE.parent
 PACKAGED = (HERE / "model/network.py").is_file()
 MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v2/model"
 MODULE_DIR = MODEL_DIR if PACKAGED else PROJECT / "methods/current-network"
+PAIRED_OUTPUT = PROJECT / "outputs/paired_commands_v1"
+COMPARISON_MODEL = (HERE / "comparison/best_model.pth" if PACKAGED else
+                    PAIRED_OUTPUT / "training/experiments/paired_commands/best.pth")
+COMPARISON_CONFIG = (HERE / "comparison/best_config.json" if PACKAGED else
+                     PAIRED_OUTPUT / "evaluation/app_comparison_config.json")
 sys.path.insert(0, str(MODULE_DIR))
 from dataset import LABELS, NEGATIVE, RATE
 from network import Experiment, UltrasoundAdaptivePCENModel, fixed_waveform, mel_transform
@@ -60,9 +67,9 @@ def data_path():
 
 
 class Predictor:
-    def __init__(self, directory):
-        checkpoint = directory / "best_model.pth"
-        settings = directory / "best_config.json"
+    def __init__(self, directory, comparison=False):
+        checkpoint = COMPARISON_MODEL if comparison else directory / "best_model.pth"
+        settings = COMPARISON_CONFIG if comparison else directory / "best_config.json"
         if not checkpoint.is_file() or not settings.is_file():
             raise FileNotFoundError("best_model.pth and best_config.json are required.")
         self.checkpoint_hash = json_digest(checkpoint)
@@ -79,7 +86,8 @@ class Predictor:
                 "checkpoint_sha256": self.checkpoint_hash, "settings_sha256": self.settings_hash,
                 "source_sha256": {name: json_digest(MODULE_DIR / name) for name in ("dataset.py", "network.py")},
             }
-            if any(heading[key] != value for key, value in actual.items()):
+            expected = {**heading["comparison"], "source_sha256": heading["source_sha256"]} if comparison else heading
+            if any(expected[key] != value for key, value in actual.items()):
                 raise ValueError("The installed model files failed their package checksum.")
             self.version = heading["version"]
         model_state = torch.load(checkpoint, weights_only=True, map_location="cpu")
@@ -148,7 +156,7 @@ def initialize_stats(path):
         db.execute("CREATE INDEX IF NOT EXISTS trials_model_idx ON trials(model, id)")
 
 
-def state(path, predictor):
+def state(path, predictor, comparison=None):
     with open_stats(path) as db:
         stats = dict(db.execute("""SELECT count(*) AS total,
             count(correct) AS answered,
@@ -165,11 +173,30 @@ def state(path, predictor):
     stats["accuracy"] = stats["correct"] / stats["answered"] if stats["answered"] else None
     pending = next((r for r in history if r["correct"] is None), None)
     return dict(model=predictor.config.name, model_id=predictor.model_id, version=predictor.version,
-                labels=LABELS, stats=stats, history=history, pending=pending)
+                labels=LABELS, stats=stats, history=history, pending=pending,
+                comparison_available=comparison is not None)
+
+
+def comparison_csv(path, predictor, comparison):
+    with open_stats(path) as db:
+        rows = db.execute("""SELECT time, actual, correct, prediction FROM trials
+            WHERE model = ? AND json_extract(prediction, '$.comparison.model_id') = ?
+            ORDER BY id""", (predictor.model_id, comparison.model_id)).fetchall()
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(("time_utc", "participant", "expected", "baseline", "baseline_correct",
+                     "experimental", "experimental_correct", "baseline_model", "experimental_model"))
+    for row in rows:
+        result = json.loads(row["prediction"])
+        paired = result["comparison"]
+        writer.writerow((row["time"], result.get("participant", ""), row["actual"],
+                         result["command"] or NEGATIVE, row["correct"], paired["command"] or NEGATIVE,
+                         int(paired["correct"]), predictor.model_id, paired["model_id"]))
+    return output.getvalue().encode("utf-8-sig")
 
 
 def add_prediction(path, predictor, result, expected=None):
-    correct = None if expected is None else int(result["command"] == expected)
+    correct = None if expected is None else int((result["command"] or NEGATIVE) == expected)
     if expected is not None:
         result = {**result, "mode": "targeted"}
     with open_stats(path) as db:
@@ -200,8 +227,8 @@ def record_feedback(path, predictor, payload):
 
 
 class LocalHandler(BaseHTTPRequestHandler):
-    def __init__(self, *args, predictor, database, **kwargs):
-        self.predictor, self.database = predictor, database
+    def __init__(self, *args, predictor, database, comparison=None, **kwargs):
+        self.predictor, self.database, self.comparison = predictor, database, comparison
         super().__init__(*args, **kwargs)
 
     def send(self, code, payload, kind="application/json; charset=utf-8"):
@@ -244,7 +271,10 @@ class LocalHandler(BaseHTTPRequestHandler):
             self.check_origin()
             path = urlsplit(self.path).path
             if path == "/api/state":
-                self.send_json(state(self.database, self.predictor))
+                self.send_json(state(self.database, self.predictor, self.comparison))
+            elif path == "/api/comparison.csv" and self.comparison is not None:
+                self.send(HTTPStatus.OK, comparison_csv(self.database, self.predictor, self.comparison),
+                          "text/csv; charset=utf-8")
             elif path in WEB_FILES:
                 name, kind = WEB_FILES[path]
                 self.send(HTTPStatus.OK, (HERE / name).read_bytes(), kind)
@@ -268,9 +298,19 @@ class LocalHandler(BaseHTTPRequestHandler):
                     if len(pcm) % 2:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "دادهٔ صوتی ناقص است.")
                     expected = self.headers.get("X-Expected-Command")
-                    if expected is not None and expected not in LABELS[:-1]:
+                    if expected is not None and expected not in LABELS:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "فرمان انتخاب‌شده معتبر نیست.")
+                    participant = self.headers.get("X-Study-Participant", "")
+                    if participant and participant not in {"1", "2", "3", "4", "5"}:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "شمارهٔ شرکت‌کننده معتبر نیست.")
                     result = self.predictor.predict(pcm, rate)
+                    if expected is not None and self.comparison is not None:
+                        paired = self.comparison.predict(pcm, rate)
+                        result["comparison"] = {
+                            **paired, "model_id": self.comparison.model_id,
+                            "correct": (paired["command"] or NEGATIVE) == expected,
+                        }
+                        result["participant"] = participant
                     add_prediction(self.database, self.predictor, result, expected)
                 case "/api/feedback":
                     try:
@@ -280,7 +320,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                     record_feedback(self.database, self.predictor, payload)
                 case _:
                     raise ApiError(HTTPStatus.NOT_FOUND, "صفحه پیدا نشد.")
-            self.send_json(state(self.database, self.predictor))
+            self.send_json(state(self.database, self.predictor, self.comparison))
         except ApiError as exc:
             self.send_json({"error": str(exc)}, exc.status)
         except (RuntimeError, ValueError, sqlite3.Error) as exc:
@@ -297,17 +337,20 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(2)
     predictor = Predictor(MODEL_DIR)
+    comparison = Predictor(MODEL_DIR, comparison=True)
     if args.self_test:
         n = np.arange(24000)
         test_audio = (2000 * np.sin(2 * np.pi * 500 * n / 24000)).astype("<i2").tobytes()
         output = predictor.predict(test_audio, 24000)
         assert output["candidate"] in LABELS and np.isfinite(output["confidence"])
         assert predictor.predict(bytes(RATE * 2), RATE)["uncertain"]
-        print("Loaded and exercised model", predictor.model_id, predictor.version)
+        assert comparison.predict(test_audio, 24000)["candidate"] in LABELS
+        assert comparison.predict(bytes(RATE * 2), RATE)["uncertain"]
+        print("Loaded and exercised models", predictor.model_id, comparison.model_id, predictor.version)
         return
     database = data_path() / "trials.sqlite3"
     initialize_stats(database)
-    handler = partial(LocalHandler, predictor=predictor, database=database)
+    handler = partial(LocalHandler, predictor=predictor, database=database, comparison=comparison)
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"Open {url} | Stop: Ctrl+C", flush=True)

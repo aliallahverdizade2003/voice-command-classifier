@@ -21,6 +21,15 @@
       <section class="panel command-test" aria-labelledby="command-heading">
         <h2 id="command-heading">تست یک فرمان مشخص</h2>
         <p class="muted">روی فرمان کلیک کن، آن را بگو و «پایان ضبط و تشخیص» را بزن.</p>
+        <div id="study-controls" class="study-controls" hidden>
+          <label for="participant">شرکت‌کننده</label>
+          <select id="participant" aria-label="شمارهٔ شرکت‌کننده">
+            <option value="">انتخاب نشده</option>
+            <option value="1">۱</option><option value="2">۲</option><option value="3">۳</option>
+            <option value="4">۴</option><option value="5">۵</option>
+          </select>
+          <a href="/api/comparison.csv" download="voice-comparison.csv">دانلود گزارش هر دو مدل</a>
+        </div>
         <div id="command-choices" class="command-choices"></div>
       </section>
       <div class="workspace">
@@ -40,6 +49,7 @@
           <h2 id="result-heading">نتیجهٔ تشخیص</h2>
           <p id="prediction" class="prediction">هنوز ضبطی ثبت نشده</p>
           <p id="confidence" class="confidence"></p>
+          <p id="paired-result" class="feedback-message" hidden></p>
           <div id="feedback" class="feedback" hidden>
             <p>تشخیص درست بود؟</p>
             <div class="buttons" id="feedback-buttons">
@@ -68,7 +78,7 @@
         <p id="empty-history" class="muted">نتیجه و بازخورد آزمون‌ها اینجا ثبت می‌شوند.</p>
         <div class="table-wrap" id="history-wrap" hidden>
           <table>
-            <thead><tr><th>زمان</th><th>تشخیص</th><th>فرمان واقعی</th><th>بازخورد</th></tr></thead>
+            <thead><tr><th>زمان</th><th>مدل فعلی</th><th>مدل آزمایشی</th><th>فرمان واقعی</th><th>نتیجهٔ مدل فعلی</th></tr></thead>
             <tbody id="history-table"></tbody>
           </table>
         </div>

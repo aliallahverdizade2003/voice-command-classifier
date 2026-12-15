@@ -8,6 +8,8 @@ name: Publish voice command app
       - "methods/current-network/network.py"
       - "methods/current-network/dataset.py"
       - "outputs/current_network_v2/model/**"
+      - "outputs/paired_commands_v1/evaluation/app_comparison_config.json"
+      - "outputs/paired_commands_v1/training/experiments/paired_commands/best.pth"
       - ".github/workflows/publish-voice-app.yml"
   workflow_dispatch:
   workflow_call:

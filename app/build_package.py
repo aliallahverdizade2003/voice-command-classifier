@@ -10,6 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 OUTPUTS = PROJECT / "outputs/current_network_v2/model"
+PAIRED = PROJECT / "outputs/paired_commands_v1"
 METHOD = PROJECT / "methods/current-network"
 FILES = (
     "README.md", "local_app.py", "install_deps.py", "start-windows.cmd", "start.sh",
@@ -34,9 +35,13 @@ def build(output, version):
         raise ValueError("Version must have format voice-app-vX.Y.Z.")
     checkpoint = OUTPUTS / "best_model.pth"
     config = OUTPUTS / "best_config.json"
+    experimental_checkpoint = PAIRED / "training/experiments/paired_commands/best.pth"
+    experimental_config = PAIRED / "evaluation/app_comparison_config.json"
     code_files = {name: METHOD / name for name in ("dataset.py", "network.py")}
     manifest = {"version": version, "checkpoint_sha256": sha(checkpoint), "settings_sha256": sha(config),
-                "source_sha256": {name: sha(path) for name, path in code_files.items()}}
+                "source_sha256": {name: sha(path) for name, path in code_files.items()},
+                "comparison": {"checkpoint_sha256": sha(experimental_checkpoint),
+                               "settings_sha256": sha(experimental_config)}}
     output.parent.mkdir(parents=True, exist_ok=True)
     pending = output.with_suffix(".tmp")
     with ZipFile(pending, "w") as archive:
@@ -47,6 +52,8 @@ def build(output, version):
             write_member(archive, name, data, executable=name == "start.sh")
         for path in (checkpoint, config, *code_files.values()):
             write_member(archive, f"model/{path.name}", path.read_bytes())
+        write_member(archive, "comparison/best_model.pth", experimental_checkpoint.read_bytes())
+        write_member(archive, "comparison/best_config.json", experimental_config.read_bytes())
         write_member(archive, "release.json", (json.dumps(manifest, indent=2) + "\n").encode())
     with ZipFile(pending) as archive:
         if archive.testzip() is not None:

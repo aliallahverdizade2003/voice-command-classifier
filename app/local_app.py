@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 import numpy as np
+from scipy import signal
 import torch
 import torchaudio
 
@@ -38,6 +39,9 @@ from network import Experiment, UltrasoundAdaptivePCENModel, fixed_waveform, mel
 
 MAX_SECONDS = 60
 MAX_RATE = 96000
+MIC_HIGHPASS = signal.butter(2, 20, fs=RATE, btype="highpass", output="sos")
+MIC_HIGHPASS_PAD = 9
+MIC_LOW_FREQUENCY_FRACTION = .15
 WEB_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/ui.js": ("ui.js", "text/javascript; charset=utf-8"),
@@ -66,6 +70,22 @@ def data_path():
     if sys.platform == "darwin":
         return Path.home() / "Library/Application Support/VoiceCommandLab"
     return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "voice-command-lab"
+
+
+def clean_microphone(x):
+    if len(x) <= MIC_HIGHPASS_PAD:
+        return x
+    samples = x.numpy().astype(np.float64)
+    energy = np.mean(np.square(samples))
+    if not energy:
+        return x
+    filtered = signal.sosfiltfilt(MIC_HIGHPASS, samples, padlen=MIC_HIGHPASS_PAD)
+    removed = np.mean(np.square(samples - filtered))
+    # Keep clean captures untouched. The comparison uses the power of the removed component.
+    if removed < MIC_LOW_FREQUENCY_FRACTION * energy:
+        return x
+    pcm = np.rint(np.clip(filtered * 32768, -32768, 32767))
+    return torch.from_numpy(pcm.astype(np.float32) / 32768)
 
 
 class Predictor:
@@ -115,11 +135,13 @@ class Predictor:
         self._lock = threading.Lock()
 
     @torch.inference_mode()
-    def predict(self, pcm, samples_per_second):
+    def predict(self, pcm, samples_per_second, *, microphone=False):
         x = torch.from_numpy(np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768)
         duration = len(x) / samples_per_second
         if samples_per_second != RATE:
             x = torchaudio.functional.resample(x, samples_per_second, RATE)
+        if microphone:
+            x = clean_microphone(x)
         if x.abs().max().item() < .005:
             return dict(command=None, candidate=None, confidence=None, uncertain=True,
                         reason="quiet", duration=duration)
@@ -317,11 +339,12 @@ class LocalHandler(BaseHTTPRequestHandler):
                     source = self.headers.get("X-Audio-Source")
                     if source is not None and source not in {"microphone", "wav"}:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "نوع ورودی معتبر نیست.")
-                    result = self.predictor.predict(pcm, rate)
+                    microphone = source == "microphone"
+                    result = self.predictor.predict(pcm, rate, microphone=microphone)
                     if source is not None:
                         result["source"] = source
                     if expected is not None and self.comparison is not None:
-                        paired = self.comparison.predict(pcm, rate)
+                        paired = self.comparison.predict(pcm, rate, microphone=microphone)
                         result["comparison"] = {
                             **paired, "model_id": self.comparison.model_id,
                             "correct": (paired["command"] or NEGATIVE) == expected,

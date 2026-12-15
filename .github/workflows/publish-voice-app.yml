@@ -6,6 +6,8 @@ name: Publish voice command app
     paths:
       - "app/**"
       - "methods/current-network/network.py"
+      - "methods/current-network/classifiers.py"
+      - "outputs/temporal_commands_v1/model/**"
       - "methods/current-network/dataset.py"
       - "outputs/current_network_v2/model/**"
       - "outputs/paired_commands_v1/evaluation/app_comparison_config.json"
@@ -44,6 +46,7 @@ jobs:
           cd "$RUNNER_TEMP/app-check/voice-command-app"
           python install_deps.py
           python local_app.py --self-test
+          python local_app.py --self-test --comparison paired
 
       - name: Publish the bundle as a GitHub Release
         env:

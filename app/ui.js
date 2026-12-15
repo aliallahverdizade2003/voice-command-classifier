@@ -63,6 +63,7 @@ function render(data) {
   el("wrong").textContent = number.format(data.stats.incorrect);
   el("accuracy").textContent = data.stats.accuracy === null ? "—" : percent.format(data.stats.accuracy);
   el("study-controls").hidden = !data.comparison_available;
+  el("comparison-label").textContent = data.comparison_label || "";
   el("history-table").replaceChildren();
   el("empty-history").hidden = data.history.length > 0;
   el("history-wrap").hidden = data.history.length === 0;
@@ -73,7 +74,8 @@ function render(data) {
     cells(row, source === "microphone" ? "میکروفون" : source === "wav" ? "فایل WAV" : "—");
     cells(row, commandName(entry.prediction.command));
     const paired = entry.prediction.comparison;
-    cells(row, paired ? commandName(paired.command) : "—", paired ? (paired.correct ? "good" : "bad") : "");
+    cells(row, paired ? commandName(paired.command) + " · " + (paired.label || "مقایسهٔ قبلی") : "—",
+      paired ? (paired.correct ? "good" : "bad") : "");
     cells(row, entry.actual ? commandName(entry.actual) : "—");
     cells(row, entry.correct === null ? "در انتظار پاسخ" : entry.correct ? "درست" : "اشتباه",
       entry.correct === null ? "" : entry.correct ? "good" : "bad");
@@ -91,7 +93,7 @@ function render(data) {
   const pairedResult = el("paired-result");
   pairedResult.hidden = !paired;
   pairedResult.textContent = paired
-    ? "مدل آزمایشی · " + commandName(paired.command) + " · " + (paired.correct ? "درست" : "اشتباه")
+    ? (paired.label || "مدل آزمایشی") + " · " + commandName(paired.command) + " · " + (paired.correct ? "درست" : "اشتباه")
     : "";
   pairedResult.classList.toggle("good", Boolean(paired?.correct));
   pairedResult.classList.toggle("bad", Boolean(paired && !paired.correct));

@@ -28,13 +28,17 @@ PACKAGED = (HERE / "model/network.py").is_file()
 MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v2/model"
 MODULE_DIR = MODEL_DIR if PACKAGED else PROJECT / "methods/current-network"
 PAIRED_OUTPUT = PROJECT / "outputs/paired_commands_v1"
-COMPARISON_MODEL = (HERE / "comparison/best_model.pth" if PACKAGED else
-                    PAIRED_OUTPUT / "training/experiments/paired_commands/best.pth")
-COMPARISON_CONFIG = (HERE / "comparison/best_config.json" if PACKAGED else
-                     PAIRED_OUTPUT / "evaluation/app_comparison_config.json")
+TEMPORAL_OUTPUT = PROJECT / "outputs/temporal_commands_v1/model"
+COMPARISON_PATHS = {
+    "paired": (PAIRED_OUTPUT / "training/experiments/paired_commands/best.pth",
+               PAIRED_OUTPUT / "evaluation/app_comparison_config.json"),
+    "temporal": (TEMPORAL_OUTPUT / "best_model.pth", TEMPORAL_OUTPUT / "best_config.json"),
+}
+COMPARISON_LABELS = {"paired": "مدل ریزآموزی جفت‌ها", "temporal": "شبکهٔ کانولوشن زمانی"}
 sys.path.insert(0, str(MODULE_DIR))
 from dataset import LABELS, NEGATIVE, RATE
-from network import Experiment, UltrasoundAdaptivePCENModel, fixed_waveform, mel_transform
+from network import Experiment, fixed_waveform, mel_transform
+from classifiers import LEGACY_ARCH, create_model
 
 
 MAX_SECONDS = 60
@@ -89,9 +93,15 @@ def clean_microphone(x):
 
 
 class Predictor:
-    def __init__(self, directory, comparison=False):
-        checkpoint = COMPARISON_MODEL if comparison else directory / "best_model.pth"
-        settings = COMPARISON_CONFIG if comparison else directory / "best_config.json"
+    def __init__(self, directory, comparison=False, *, comparison_profile="paired"):
+        checkpoint, settings = directory / "best_model.pth", directory / "best_config.json"
+        self.label = "مدل فعلی"
+        if comparison:
+            self.label = COMPARISON_LABELS[comparison_profile]
+            checkpoint, settings = COMPARISON_PATHS[comparison_profile]
+            if PACKAGED:
+                group = HERE / "comparison" / comparison_profile
+                checkpoint, settings = group / "best_model.pth", group / "best_config.json"
         if not checkpoint.is_file() or not settings.is_file():
             raise FileNotFoundError("best_model.pth and best_config.json are required.")
         self.checkpoint_hash = json_digest(checkpoint)
@@ -101,18 +111,25 @@ class Predictor:
         model_digest = self.checkpoint_hash + self.settings_hash
         for filename in ("network.py", "dataset.py"):
             model_digest += json_digest(MODULE_DIR / filename)
-        self.model_id = hashlib.sha256(model_digest.encode()).hexdigest()[:16]
+        classifier_hash = json_digest(MODULE_DIR / "classifiers.py")
         if PACKAGED:
             heading = json.loads(meta.read_text(encoding="utf-8"))
             actual = {
                 "checkpoint_sha256": self.checkpoint_hash, "settings_sha256": self.settings_hash,
                 "source_sha256": {name: json_digest(MODULE_DIR / name) for name in ("dataset.py", "network.py")},
             }
-            expected = {**heading["comparison"], "source_sha256": heading["source_sha256"]} if comparison else heading
-            if any(expected[key] != value for key, value in actual.items()):
+            expected = ({"source_sha256": heading["source_sha256"], **heading["comparisons"][comparison_profile]}
+                        if comparison else heading)
+            if heading["classifier_sha256"] != classifier_hash or any(
+                expected[key] != value for key, value in actual.items()
+            ):
                 raise ValueError("The installed model files failed their package checksum.")
             self.version = heading["version"]
         model_state = torch.load(checkpoint, weights_only=True, map_location="cpu")
+        self.architecture = model_state.get("architecture", LEGACY_ARCH)
+        if self.architecture != LEGACY_ARCH:
+            model_digest += classifier_hash
+        self.model_id = hashlib.sha256(model_digest.encode()).hexdigest()[:16]
         if tuple(model_state["class_names"]) != LABELS or model_state["sample_rate"] != RATE:
             raise ValueError("The checkpoint format or class order differs from the app.")
         config_doc = json.loads(settings.read_text(encoding="utf-8"))
@@ -128,7 +145,7 @@ class Predictor:
         self.temperature, self.threshold = float(policy["temperature"]), float(policy["threshold"])
         if not np.isfinite(self.temperature) or self.temperature <= 0 or not 0 <= self.threshold <= 1:
             raise ValueError("The calibration settings are invalid.")
-        self.net = UltrasoundAdaptivePCENModel(self.config)
+        self.net = create_model(self.config, self.architecture)
         self.net.load_state_dict(model_state["model_state_dict"], strict=True)
         self.net.eval()
         self.mel = mel_transform(self.config)
@@ -198,7 +215,8 @@ def state(path, predictor, comparison=None):
     pending = next((r for r in history if r["correct"] is None), None)
     return dict(model=predictor.config.name, model_id=predictor.model_id, version=predictor.version,
                 labels=LABELS, stats=stats, history=history, pending=pending,
-                comparison_available=comparison is not None)
+                comparison_available=comparison is not None,
+                comparison_label=comparison.label if comparison is not None else None)
 
 
 def comparison_csv(path, predictor, comparison):
@@ -209,13 +227,15 @@ def comparison_csv(path, predictor, comparison):
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(("time_utc", "participant", "expected", "baseline", "baseline_correct",
-                     "experimental", "experimental_correct", "baseline_model", "experimental_model", "source"))
+                     "experimental", "experimental_correct", "baseline_model", "experimental_model", "source",
+                     "experimental_name"))
     for row in rows:
         result = json.loads(row["prediction"])
         paired = result["comparison"]
         writer.writerow((row["time"], result.get("participant", ""), row["actual"],
                          result["command"] or NEGATIVE, row["correct"], paired["command"] or NEGATIVE,
-                         int(paired["correct"]), predictor.model_id, paired["model_id"], result.get("source", "")))
+                         int(paired["correct"]), predictor.model_id, paired["model_id"], result.get("source", ""),
+                         paired.get("label", comparison.label)))
     return output.getvalue().encode("utf-8-sig")
 
 
@@ -346,7 +366,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                     if expected is not None and self.comparison is not None:
                         paired = self.comparison.predict(pcm, rate, microphone=microphone)
                         result["comparison"] = {
-                            **paired, "model_id": self.comparison.model_id,
+                            **paired, "model_id": self.comparison.model_id, "label": self.comparison.label,
                             "correct": (paired["command"] or NEGATIVE) == expected,
                         }
                         result["participant"] = participant
@@ -376,10 +396,12 @@ def main():
     parser.add_argument("--port", type=int, default=8765, help="Local port, or 0 for a free port")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--comparison", choices=tuple(COMPARISON_PATHS), default="temporal",
+                        help="Model to compare with the current CNN in guided tests")
     args = parser.parse_args()
     torch.set_num_threads(2)
     predictor = Predictor(MODEL_DIR)
-    comparison = Predictor(MODEL_DIR, comparison=True)
+    comparison = Predictor(MODEL_DIR, comparison=True, comparison_profile=args.comparison)
     if args.self_test:
         n = np.arange(24000)
         test_audio = (2000 * np.sin(2 * np.pi * 500 * n / 24000)).astype("<i2").tobytes()

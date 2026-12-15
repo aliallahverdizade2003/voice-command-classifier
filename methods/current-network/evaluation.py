@@ -11,7 +11,8 @@ import torch
 from torch.nn import functional as F
 
 from dataset import LABELS, NEGATIVE, RATE, sha, waveform, write_csv, write_json
-from network import Experiment, UltrasoundAdaptivePCENModel, fixed_waveform, mel_transform
+from network import Experiment, fixed_waveform, mel_transform
+from classifiers import LEGACY_ARCH, create_model
 from training import logits_for, make_loader, model_device, validation_rank
 
 
@@ -25,7 +26,7 @@ def load_model(path, device=None):
     if checkpoint.get("class_names") != list(LABELS):
         raise ValueError("The checkpoint class order differs from this dataset.")
     config = Experiment(**checkpoint["config"])
-    model = UltrasoundAdaptivePCENModel(config).to(device)
+    model = create_model(config, checkpoint.get("architecture", LEGACY_ARCH)).to(device)
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     return model.eval(), config
 

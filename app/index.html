@@ -37,7 +37,8 @@
                 <option value="1">۱</option><option value="2">۲</option><option value="3">۳</option>
                 <option value="4">۴</option><option value="5">۵</option>
               </select>
-              <a class="report-link" href="/api/comparison.csv" download="voice-comparison.csv">دانلود گزارش هر دو مدل</a>
+              <span id="comparison-label" class="muted"></span>
+          <a class="report-link" href="/api/comparison.csv" download="voice-comparison.csv">دانلود گزارش هر دو مدل</a>
             </div>
             <div id="command-choices" class="command-choices"></div>
           </section>
@@ -118,7 +119,7 @@
         <p id="empty-history" class="muted">هنوز آزمونی ثبت نشده است.</p>
         <div class="table-wrap" id="history-wrap" hidden>
           <table>
-            <thead><tr><th>زمان</th><th>ورودی</th><th>مدل فعلی</th><th>مدل آزمایشی</th><th>فرمان واقعی</th><th>نتیجهٔ مدل فعلی</th></tr></thead>
+            <thead><tr><th>زمان</th><th>ورودی</th><th>مدل فعلی</th><th>مدل مقایسه</th><th>فرمان واقعی</th><th>نتیجهٔ مدل فعلی</th></tr></thead>
             <tbody id="history-table"></tbody>
           </table>
         </div>

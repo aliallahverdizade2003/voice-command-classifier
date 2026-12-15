@@ -13,7 +13,8 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
 from dataset import LABELS, SEED, write_csv, write_json
-from network import Experiment, UltrasoundAdaptivePCENModel, fixed_waveform, mel_transform
+from network import Experiment, fixed_waveform, mel_transform
+from classifiers import LEGACY_ARCH, create_model
 
 
 BASELINE = Experiment("baseline")
@@ -122,7 +123,7 @@ class Recordings(Dataset):
         self.mode = config.augmentation if training else "none"
         self.extract = mel_transform(config)
         self.wave = [fixed_waveform(torch.from_numpy(data.audio[row["sample_id"]]), config.crop)
-                     for row in rows] if self.mode in {"noise", "audio", "noise_and_spec"} else None
+                     for row in rows] if self.mode in {"noise", "audio", "noise_and_spec", "channel_and_spec"} else None
         self.features = None
         if self.wave is None:
             self.features = []
@@ -142,9 +143,17 @@ class Recordings(Dataset):
         else:
             wave = self.wave[index]
             if torch.rand(()) < .7:
-                wave = audio_variation(wave) if self.mode == "audio" else synthetic_noise(wave)
+                if self.mode == "channel_and_spec":
+                    wave = audio_variation(wave)
+                    if torch.rand(()) < .5:
+                        width = int(torch.randint(2, 5, ())) * 2 + 1
+                        wave = F.avg_pool1d(wave[None, None], width, stride=1, padding=width // 2)[0, 0]
+                    if torch.rand(()) < .6:
+                        wave = synthetic_noise(wave)
+                else:
+                    wave = audio_variation(wave) if self.mode == "audio" else synthetic_noise(wave)
             mel = self.extract(wave)
-        if self.mode in {"spec", "noise_and_spec"} and torch.rand(()) < .75:
+        if self.mode in {"spec", "noise_and_spec", "channel_and_spec"} and torch.rand(()) < .75:
             mel = self.time_mask(self.frequency_mask(mel))
         return mel, LABEL_INDEX[self.rows[index]["label"]]
 
@@ -213,10 +222,13 @@ def logits_for(model, loader, device):
     return torch.cat(logits), torch.cat(targets)
 
 
-def train_experiment(config, data, splits, output_dir, force=False, warm_start=None):
+def train_experiment(config, data, splits, output_dir, force=False, warm_start=None, *,
+                     architecture=LEGACY_ARCH):
     target = output_dir / "experiments" / config.name
     target.mkdir(parents=True, exist_ok=True)
     identity = fingerprint(config, data, splits)
+    if architecture != LEGACY_ARCH:
+        identity = hashlib.sha256((identity + architecture).encode()).hexdigest()
     source_hash = None
     if warm_start is not None:
         source_hash = hashlib.sha256(Path(warm_start).read_bytes()).hexdigest()
@@ -230,7 +242,7 @@ def train_experiment(config, data, splits, output_dir, force=False, warm_start=N
 
     seed_all()
     device = model_device()
-    model = UltrasoundAdaptivePCENModel(config).to(device)
+    model = create_model(config, architecture).to(device)
     if warm_start is not None:
         source_weights = torch.load(warm_start, weights_only=True, map_location=device)
         model.load_state_dict(source_weights["model_state_dict"], strict=True)
@@ -275,7 +287,7 @@ def train_experiment(config, data, splits, output_dir, force=False, warm_start=N
             pending = checkpoint_path.with_suffix(".tmp")
             torch.save({
                 "model_state_dict": model.state_dict(), "class_names": list(LABELS),
-                "sample_rate": 16000, "duration": 3.0, "architecture": "AdaptivePCEN_GRU_CNN_family",
+                "sample_rate": 16000, "duration": 3.0, "architecture": architecture,
                 "config": asdict(config), "signature": identity, "epoch": epoch,
             }, pending)
             pending.replace(checkpoint_path)

@@ -64,6 +64,11 @@
         <div class="stack">
           <section class="panel control" aria-labelledby="record-heading">
             <h2 id="record-heading">ضبط فرمان</h2>
+            <div class="mic-settings" id="mic-settings" hidden>
+              <label for="microphone">ورودی میکروفون</label>
+              <select id="microphone"><option value="">پیش‌فرض سیستم</option></select>
+              <p id="active-microphone" class="muted" aria-live="polite"></p>
+            </div>
             <div class="record-zone">
               <span class="mic" aria-hidden="true"><i></i></span>
               <button type="button" class="record primary" id="record" disabled>شروع ضبط</button>
@@ -72,6 +77,11 @@
               <span id="timer" class="timer" dir="ltr" hidden></span>
             </div>
             <p class="message" id="message" role="status" aria-live="polite"></p>
+            <div class="recording-preview" id="recording-preview" hidden>
+              <span>آخرین صدای ضبط‌شده</span>
+              <audio id="recorded-audio" controls preload="metadata" aria-label="پخش آخرین ضبط"></audio>
+              <a class="report-link" id="download-recording" download="microphone.wav">دانلود همین ضبط WAV</a>
+            </div>
           </section>
 
           <section class="panel result" aria-labelledby="result-heading" aria-live="polite">
@@ -104,7 +114,7 @@
         <p id="empty-history" class="muted">هنوز آزمونی ثبت نشده است.</p>
         <div class="table-wrap" id="history-wrap" hidden>
           <table>
-            <thead><tr><th>زمان</th><th>مدل فعلی</th><th>مدل آزمایشی</th><th>فرمان واقعی</th><th>نتیجهٔ مدل فعلی</th></tr></thead>
+            <thead><tr><th>زمان</th><th>ورودی</th><th>مدل فعلی</th><th>مدل آزمایشی</th><th>فرمان واقعی</th><th>نتیجهٔ مدل فعلی</th></tr></thead>
             <tbody id="history-table"></tbody>
           </table>
         </div>

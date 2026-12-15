@@ -186,13 +186,13 @@ def comparison_csv(path, predictor, comparison):
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(("time_utc", "participant", "expected", "baseline", "baseline_correct",
-                     "experimental", "experimental_correct", "baseline_model", "experimental_model"))
+                     "experimental", "experimental_correct", "baseline_model", "experimental_model", "source"))
     for row in rows:
         result = json.loads(row["prediction"])
         paired = result["comparison"]
         writer.writerow((row["time"], result.get("participant", ""), row["actual"],
                          result["command"] or NEGATIVE, row["correct"], paired["command"] or NEGATIVE,
-                         int(paired["correct"]), predictor.model_id, paired["model_id"]))
+                         int(paired["correct"]), predictor.model_id, paired["model_id"], result.get("source", "")))
     return output.getvalue().encode("utf-8-sig")
 
 
@@ -238,7 +238,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(payload)
 
@@ -304,7 +304,12 @@ class LocalHandler(BaseHTTPRequestHandler):
                     participant = self.headers.get("X-Study-Participant", "")
                     if participant and participant not in {"1", "2", "3", "4", "5"}:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "شمارهٔ شرکت‌کننده معتبر نیست.")
+                    source = self.headers.get("X-Audio-Source")
+                    if source is not None and source not in {"microphone", "wav"}:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "نوع ورودی معتبر نیست.")
                     result = self.predictor.predict(pcm, rate)
+                    if source is not None:
+                        result["source"] = source
                     if expected is not None and self.comparison is not None:
                         paired = self.comparison.predict(pcm, rate)
                         result["comparison"] = {

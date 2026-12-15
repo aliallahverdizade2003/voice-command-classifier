@@ -7,6 +7,8 @@ let phase = "loading";
 let recording;
 let correction = false;
 let selectedCommand = null;
+let recordingUrl;
+const MODEL_RATE = 16000;
 const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
 function commandName(label) {
@@ -40,6 +42,7 @@ function setPhase(value) {
   for (const id of ["participant", "audio-file", "file-command", "file-submit"]) {
     el(id).disabled = phase !== "ready";
   }
+  el("microphone").disabled = !canRecord || phase !== "ready";
   el("level").hidden = phase !== "recording";
   el("timer").hidden = phase !== "recording";
   document.querySelector(".control").classList.toggle("recording", phase === "recording");
@@ -65,6 +68,8 @@ function render(data) {
   for (const entry of data.history) {
     const row = el("history-table").insertRow();
     cells(row, clock.format(new Date(entry.time)));
+    const source = entry.prediction.source;
+    cells(row, source === "microphone" ? "میکروفون" : source === "wav" ? "فایل WAV" : "—");
     cells(row, commandName(entry.prediction.command));
     const paired = entry.prediction.comparison;
     cells(row, paired ? commandName(paired.command) : "—", paired ? (paired.correct ? "good" : "bad") : "");
@@ -113,14 +118,38 @@ function closeRecorder(session) {
   session.context.close().catch(() => {});
 }
 
+async function refreshMicrophones() {
+  if (typeof navigator.mediaDevices?.enumerateDevices !== "function") return;
+  const select = el("microphone");
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const selected = select.value;
+    const inputs = devices.filter((device) =>
+      device.kind === "audioinput" && device.deviceId && device.label &&
+      !["default", "communications"].includes(device.deviceId));
+    select.replaceChildren(new Option("پیش‌فرض سیستم", ""));
+    for (const device of inputs) select.add(new Option(device.label, device.deviceId));
+    if (inputs.some((device) => device.deviceId === selected)) select.value = selected;
+  } catch {
+    // Recording can still use the system input if device enumeration is unavailable.
+  }
+}
+
 async function startRecording(expected = null) {
   if (phase !== "ready" || !canRecord) return;
   selectedCommand = expected;
+  const deviceId = el("microphone").value;
+  el("recorded-audio").pause();
   setPhase("starting");
   status("در انتظار دسترسی به میکروفون…");
   let stream, context;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, autoGainControl: false } });
+    const audio = { channelCount: 1, autoGainControl: false, echoCancellation: false, noiseSuppression: false };
+    if (deviceId) audio.deviceId = { exact: deviceId };
+    stream = await navigator.mediaDevices.getUserMedia({ audio });
+    const track = stream.getAudioTracks()[0];
+    el("active-microphone").textContent = track.label ? "ورودی این ضبط · " + track.label : "";
+    void refreshMicrophones();
     context = new AudioContext();
     await context.audioWorklet.addModule("/capture.js");
     const worklet = new AudioWorkletNode(context, "voice-command-recorder");
@@ -160,7 +189,10 @@ async function startRecording(expected = null) {
     if (context) await context.close().catch(() => {});
     selectedCommand = null;
     setPhase("ready");
-    status("میکروفون در دسترس نیست. اجازهٔ دسترسی آن را در مرورگر بررسی کن.", true);
+    el("active-microphone").textContent = "";
+    status(error.name === "OverconstrainedError" || error.name === "NotFoundError"
+      ? "میکروفون انتخاب‌شده پیدا نشد. ورودی دیگری انتخاب کن."
+      : "میکروفون در دسترس نیست. اجازهٔ دسترسی آن را در مرورگر بررسی کن.", true);
   }
 }
 
@@ -181,8 +213,11 @@ async function stopRecording() {
       clearTimeout(timer);
     }
     if (!session.frames) throw new Error("صدایی دریافت نشد. ضبط را دوباره شروع کن.");
-    const next = await predictSamples(session.chunks, session.frames, session.context.sampleRate,
-                                      session.expected, session.participant);
+    session.stream.getTracks().forEach((track) => track.stop());
+    const samples = await recordingSamples(session);
+    const pcm = encodePcm(samples);
+    showRecording(pcm);
+    const next = await predictPcm(pcm, session.expected, session.participant, "microphone");
     selectedCommand = null;
     render(next);
     status(session.expected ? "نتیجهٔ تست خودکار ثبت شد." : "برای شروع آزمون بعدی، نتیجه را تأیید کن.");
@@ -195,21 +230,111 @@ async function stopRecording() {
   }
 }
 
-function predictSamples(chunks, frames, rate, expected, participant) {
-  const pcm = new ArrayBuffer(frames * 2);
-  const view = new DataView(pcm);
+async function recordingSamples(session) {
+  const rate = session.context.sampleRate;
+  const input = new AudioBuffer({ numberOfChannels: 1, length: session.frames, sampleRate: rate });
   let offset = 0;
-  for (const chunk of chunks) {
-    for (const sample of chunk) {
-      const value = Math.max(-1, Math.min(1, sample));
-      view.setInt16(offset, Math.round(value * (value < 0 ? 32768 : 32767)), true);
-      offset += 2;
-    }
+  for (const chunk of session.chunks) {
+    input.copyToChannel(chunk, 0, offset);
+    offset += chunk.length;
   }
-  const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(rate) };
+  if (rate === MODEL_RATE) return input.getChannelData(0);
+  const length = Math.max(1, Math.round(session.frames * MODEL_RATE / rate));
+  const offline = new OfflineAudioContext(1, length, MODEL_RATE);
+  const source = offline.createBufferSource();
+  source.buffer = input;
+  source.connect(offline.destination);
+  source.start();
+  return (await offline.startRendering()).getChannelData(0);
+}
+
+function encodePcm(samples) {
+  const pcm = new ArrayBuffer(samples.length * 2);
+  const view = new DataView(pcm);
+  for (let i = 0; i < samples.length; i++) {
+    const value = Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32768)));
+    view.setInt16(i * 2, value, true);
+  }
+  return pcm;
+}
+
+function showRecording(pcm) {
+  const header = new DataView(new ArrayBuffer(44));
+  header.setUint32(0, 0x52494646);
+  header.setUint32(4, 36 + pcm.byteLength, true);
+  header.setUint32(8, 0x57415645);
+  header.setUint32(12, 0x666d7420);
+  header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true);
+  header.setUint16(22, 1, true);
+  header.setUint32(24, MODEL_RATE, true);
+  header.setUint32(28, MODEL_RATE * 2, true);
+  header.setUint16(32, 2, true);
+  header.setUint16(34, 16, true);
+  header.setUint32(36, 0x64617461);
+  header.setUint32(40, pcm.byteLength, true);
+  if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+  recordingUrl = URL.createObjectURL(new Blob([header.buffer, pcm], { type: "audio/wav" }));
+  el("recorded-audio").src = recordingUrl;
+  el("download-recording").href = recordingUrl;
+  el("recording-preview").hidden = false;
+}
+
+function predictPcm(pcm, expected, participant, source) {
+  const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(MODEL_RATE),
+                    "X-Audio-Source": source };
   if (expected) headers["X-Expected-Command"] = expected;
   if (expected && participant) headers["X-Study-Participant"] = participant;
   return request("/api/predict", { method: "POST", headers, body: pcm });
+}
+
+// Keep already compatible PCM unchanged, including WAV files exported from the recorder.
+function nativeWavPcm(buffer, header) {
+  const end = header.getUint32(4, true) + 8;
+  if (end > buffer.byteLength) return null;
+  let compatible = false;
+  let data;
+  for (let offset = 12; offset + 8 <= end;) {
+    const kind = header.getUint32(offset);
+    const size = header.getUint32(offset + 4, true);
+    const start = offset + 8;
+    if (start + size > end) return null;
+    if (kind === 0x666d7420 && size >= 16) {
+      compatible = header.getUint16(start, true) === 1 && header.getUint16(start + 2, true) === 1 &&
+        header.getUint32(start + 4, true) === MODEL_RATE && header.getUint16(start + 12, true) === 2 &&
+        header.getUint16(start + 14, true) === 16;
+    } else if (kind === 0x64617461 && size % 2 === 0) {
+      data = { start, size };
+    }
+    if (compatible && data) return buffer.slice(data.start, data.start + data.size);
+    offset = start + size + size % 2;
+  }
+  return null;
+}
+
+async function decodeWav(file) {
+  const buffer = await file.arrayBuffer();
+  const header = new DataView(buffer);
+  if (header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57415645) {
+    throw new Error("محتوای فایل باید WAV باشد. آن را با گزینهٔ WAV در ضبط‌کننده ذخیره کن.");
+  }
+  const native = nativeWavPcm(buffer, header);
+  if (native !== null) return native;
+  let decoded;
+  try {
+    decoded = await new OfflineAudioContext(1, 1, MODEL_RATE).decodeAudioData(buffer);
+  } catch {
+    throw new Error("این فایل WAV باز نشد. در ضبط‌کننده WAV (lossless) را انتخاب کن.");
+  }
+  if (decoded.length > 60 * MODEL_RATE) {
+    throw new Error("مدت فایل باید بیشتر از صفر و حداکثر ۶۰ ثانیه باشد.");
+  }
+  const mono = new Float32Array(decoded.length);
+  for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
+    const samples = decoded.getChannelData(channel);
+    for (let i = 0; i < mono.length; i++) mono[i] += samples[i] / decoded.numberOfChannels;
+  }
+  return encodePcm(mono);
 }
 
 async function testFile(event) {
@@ -226,26 +351,11 @@ async function testFile(event) {
     if (!/\.wav$/i.test(file.name) || file.size < 12 || file.size > 64 * 1024 * 1024) {
       throw new Error("یک فایل WAV معتبر با حجم کمتر از ۶۴ مگابایت انتخاب کن.");
     }
-    const header = new DataView(await file.slice(0, 12).arrayBuffer());
-    if (header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57415645) {
-      throw new Error("محتوای فایل باید WAV باشد. آن را با گزینهٔ WAV در ضبط‌کننده ذخیره کن.");
-    }
-    const rate = 16000;
-    let decoded;
-    try {
-      decoded = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await file.arrayBuffer());
-    } catch {
-      throw new Error("این فایل WAV باز نشد. در ضبط‌کننده WAV (lossless) را انتخاب کن.");
-    }
-    if (!decoded.length || decoded.length > 60 * rate) {
+    const pcm = await decodeWav(file);
+    if (!pcm.byteLength || pcm.byteLength > 60 * MODEL_RATE * 2) {
       throw new Error("مدت فایل باید بیشتر از صفر و حداکثر ۶۰ ثانیه باشد.");
     }
-    const mono = new Float32Array(decoded.length);
-    for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
-      const samples = decoded.getChannelData(channel);
-      for (let i = 0; i < mono.length; i++) mono[i] += samples[i] / decoded.numberOfChannels;
-    }
-    render(await predictSamples([mono], mono.length, rate, expected, participant));
+    render(await predictPcm(pcm, expected, participant, "wav"));
     message.textContent = "نتیجهٔ فایل در تاریخچه و گزارش ثبت شد.";
   } catch (error) {
     try { render(await request("/api/state")); } catch { setPhase("ready"); }
@@ -291,7 +401,10 @@ el("correction").addEventListener("submit", (event) => {
   event.preventDefault();
   sendFeedback(false, el("actual").value || null);
 });
-addEventListener("pagehide", () => { if (recording) closeRecorder(recording); });
+addEventListener("pagehide", (event) => {
+  if (recording) closeRecorder(recording);
+  if (recordingUrl && !event.persisted) URL.revokeObjectURL(recordingUrl);
+});
 
 try {
   const data = await request("/api/state");
@@ -310,7 +423,11 @@ try {
     el("command-choices").append(choice);
   }
   render(data);
-  if (!canRecord) {
+  if (canRecord) {
+    el("mic-settings").hidden = false;
+    navigator.mediaDevices.addEventListener("devicechange", refreshMicrophones);
+    void refreshMicrophones();
+  } else {
     status("این مرورگر از ضبط محلی پشتیبانی نمی‌کند. اپ را با Chrome یا Edge به‌روز باز کن.", true);
   }
 } catch (error) {

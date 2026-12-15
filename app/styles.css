@@ -165,3 +165,12 @@ tbody tr:last-child td { border-bottom: 0; }
   .file-fields { grid-template-columns: minmax(0, 1fr); }
   .report-link { margin-inline-start: 0; }
 }
+.mic-settings { display: grid; gap: 4px; margin-top: 8px; font-size: .82rem; }
+.mic-settings .muted { margin: 0; overflow-wrap: anywhere; }
+.mic-settings .muted:empty { display: none; }
+.recording-preview {
+  display: grid; gap: 7px; padding: 10px; margin-top: 10px;
+  background: #f3f8f7; border-radius: 9px; font-size: .82rem;
+}
+.recording-preview audio { width: 100%; }
+.recording-preview .report-link { margin: 0; }

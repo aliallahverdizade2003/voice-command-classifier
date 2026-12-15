@@ -43,7 +43,8 @@ WEB_FILES = {
     "/ui.js": ("ui.js", "text/javascript; charset=utf-8"),
     "/capture.js": ("capture.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
-    "/fonts/Vazirmatn-Variable.woff2": ("fonts/Vazirmatn-Variable.woff2", "font/woff2"),
+    "/fonts/Vazir-Regular.woff2": ("fonts/Vazir-Regular.woff2", "font/woff2"),
+    "/fonts/Vazir-Bold.woff2": ("fonts/Vazir-Bold.woff2", "font/woff2"),
 }
 
 
@@ -213,16 +214,25 @@ def add_prediction(path, predictor, result, expected=None):
         return trial.lastrowid
 
 
+def reset_history(path, predictor, payload):
+    if not isinstance(payload, dict) or payload.get("confirm") is not True:
+        raise ApiError(HTTPStatus.BAD_REQUEST, "پاک کردن سابقه باید تأیید شود.")
+    with open_stats(path) as db:
+        db.execute("DELETE FROM trials WHERE model = ?", (predictor.model_id,))
+
+
 def record_feedback(path, predictor, payload):
     if not isinstance(payload, dict):
         raise ApiError(HTTPStatus.BAD_REQUEST, "اطلاعات بازخورد معتبر نیست.")
     trial, correct, actual = payload.get("id"), payload.get("correct"), payload.get("actual")
-    if type(trial) is not int or type(correct) is not bool or (actual is not None and actual not in LABELS):
+    trial_time = payload.get("time")
+    if (type(trial) is not int or not isinstance(trial_time, str) or type(correct) is not bool
+            or (actual is not None and actual not in LABELS)):
         raise ApiError(HTTPStatus.BAD_REQUEST, "اطلاعات بازخورد معتبر نیست.")
     with open_stats(path) as db:
         saved = db.execute("""UPDATE trials SET correct = ?, actual = ?
-            WHERE id = ? AND model = ? AND correct IS NULL""",
-                           (int(correct), actual if not correct else None, trial, predictor.model_id))
+            WHERE id = ? AND model = ? AND time = ? AND correct IS NULL""",
+                           (int(correct), actual if not correct else None, trial, predictor.model_id, trial_time))
         if not saved.rowcount:
             raise ApiError(HTTPStatus.CONFLICT, "این آزمون قبلاً بررسی شده یا پیدا نشد.")
 
@@ -318,12 +328,15 @@ class LocalHandler(BaseHTTPRequestHandler):
                         }
                         result["participant"] = participant
                     add_prediction(self.database, self.predictor, result, expected)
-                case "/api/feedback":
+                case "/api/feedback" | "/api/reset-history":
                     try:
                         payload = json.loads(self.body("application/json", 4096))
                     except (UnicodeError, json.JSONDecodeError) as exc:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "بازخورد نامعتبر است.") from exc
-                    record_feedback(self.database, self.predictor, payload)
+                    if urlsplit(self.path).path == "/api/reset-history":
+                        reset_history(self.database, self.predictor, payload)
+                    else:
+                        record_feedback(self.database, self.predictor, payload)
                 case _:
                     raise ApiError(HTTPStatus.NOT_FOUND, "صفحه پیدا نشد.")
             self.send_json(state(self.database, self.predictor, self.comparison))

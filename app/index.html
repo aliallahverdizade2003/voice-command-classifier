@@ -110,7 +110,11 @@
       </div>
 
       <section class="panel history" aria-labelledby="history-heading">
-        <h2 id="history-heading">آزمون‌های اخیر</h2>
+        <div class="history-heading">
+          <h2 id="history-heading">آزمون‌های اخیر</h2>
+          <button type="button" class="reset-history" id="reset-history" disabled>صفر کردن سابقه</button>
+        </div>
+        <p class="message" id="history-message" role="status"></p>
         <p id="empty-history" class="muted">هنوز آزمونی ثبت نشده است.</p>
         <div class="table-wrap" id="history-wrap" hidden>
           <table>

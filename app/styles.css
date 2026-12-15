@@ -1,8 +1,16 @@
 @font-face {
-  font-family: Vazirmatn;
-  src: url("/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-family: Vazir;
+  src: url("/fonts/Vazir-Regular.woff2") format("woff2");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Vazir;
+  src: url("/fonts/Vazir-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -19,7 +27,7 @@
   --recording: #ac2545;
   --success: #126249;
   --danger: #a52e45;
-  font: 16px/1.65 Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+  font: 16px/1.65 Vazir, Tahoma, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -147,7 +155,10 @@ progress { width: min(160px, 85%); height: 6px; border: 0; accent-color: var(--r
 .bad { color: var(--danger); }
 
 .history { margin-top: 15px; }
-.history h2 { margin-bottom: 8px; }
+.history-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.reset-history { color: var(--danger); background: #fff3f5; border-color: #efcdd4; }
+.reset-history:not(:disabled):hover { background: #fae3e8; }
+.history .message { margin-bottom: 8px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 510px; font-size: .84rem; }
 th, td { padding: .58rem .55rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }

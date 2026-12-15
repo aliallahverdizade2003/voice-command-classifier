@@ -15,7 +15,7 @@ METHOD = PROJECT / "methods/current-network"
 FILES = (
     "README.md", "local_app.py", "install_deps.py", "start-windows.cmd", "start.sh",
     "index.html", "styles.css", "ui.js", "capture.js",
-    "fonts/Vazirmatn-Variable.woff2", "fonts/OFL.txt",
+    "fonts/Vazir-Regular.woff2", "fonts/Vazir-Bold.woff2", "fonts/OFL.txt",
 )
 
 

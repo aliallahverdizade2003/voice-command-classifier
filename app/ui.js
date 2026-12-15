@@ -43,6 +43,7 @@ function setPhase(value) {
     el(id).disabled = phase !== "ready";
   }
   el("microphone").disabled = !canRecord || phase !== "ready";
+  el("reset-history").disabled = !current?.stats.total || !["ready", "feedback"].includes(phase);
   el("level").hidden = phase !== "recording";
   el("timer").hidden = phase !== "recording";
   document.querySelector(".control").classList.toggle("recording", phase === "recording");
@@ -258,6 +259,16 @@ function encodePcm(samples) {
   return pcm;
 }
 
+function clearRecordingPreview() {
+  const audio = el("recorded-audio");
+  audio.pause();
+  audio.removeAttribute("src");
+  if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+  recordingUrl = undefined;
+  el("download-recording").removeAttribute("href");
+  el("recording-preview").hidden = true;
+}
+
 function showRecording(pcm) {
   const header = new DataView(new ArrayBuffer(44));
   header.setUint32(0, 0x52494646);
@@ -372,7 +383,7 @@ async function sendFeedback(correct, actual = null) {
     const next = await request("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: current.pending.id, correct, actual }),
+      body: JSON.stringify({ id: current.pending.id, time: current.pending.time, correct, actual }),
     });
     correction = false;
     render(next);
@@ -385,6 +396,34 @@ async function sendFeedback(correct, actual = null) {
   }
 }
 
+async function resetHistory() {
+  if (!current?.stats.total || !["ready", "feedback"].includes(phase)) return;
+  if (!confirm("همهٔ نتایج این مدل، آزمون‌های اخیر و داده‌های گزارش CSV پاک شوند؟")) return;
+  const previous = phase;
+  const message = el("history-message");
+  message.textContent = "";
+  message.classList.remove("error");
+  setPhase("saving");
+  try {
+    const next = await request("/api/reset-history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: true }),
+    });
+    correction = false;
+    clearRecordingPreview();
+    status("");
+    el("file-message").textContent = "";
+    render(next);
+    message.textContent = "سابقه و آمار این مدل صفر شد.";
+  } catch (error) {
+    try { render(await request("/api/state")); } catch { setPhase(previous); }
+    message.classList.add("error");
+    message.textContent = error.message;
+  }
+}
+
+el("reset-history").addEventListener("click", resetHistory);
 el("audio-file").addEventListener("change", () => {
   el("file-name").textContent = el("audio-file").files[0]?.name || "فایلی انتخاب نشده";
 });

@@ -1,0 +1,14 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows",
+  "packages": {
+    "torch": "2.8.0",
+    "torchaudio": "2.8.0",
+    "numpy": "2.2.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "matplotlib": "3.11.2"
+  },
+  "device": "CPU",
+  "torch_threads": 4
+}

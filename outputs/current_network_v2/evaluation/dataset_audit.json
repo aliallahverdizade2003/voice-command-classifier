@@ -1,0 +1,112 @@
+{
+  "manifest_sha256": "c6635e9473bdaa8c3d813861411703137a80366d6e54e4c77c02d802d28f7dcb",
+  "source_files": 2326,
+  "audit_counts": {
+    "eligible": 2093,
+    "excluded": 233
+  },
+  "exclusions": {
+    "Waveform repeat": 232,
+    "Below the app's minimum peak amplitude": 1
+  },
+  "splits": {
+    "train": {
+      "count": 1840,
+      "by_label": {
+        "00_capture_image": 135,
+        "01_capture_cine": 124,
+        "02_increase_depth": 122,
+        "03_decrease_depth": 121,
+        "04_increase_gain": 122,
+        "05_decrease_gain": 122,
+        "06_freeze": 132,
+        "07_toggle_auto_gain": 122,
+        "08_center_guide": 124,
+        "09_color_doppler": 122,
+        "10_power_doppler": 123,
+        "11_needle_enhance": 122,
+        "12_b_mode": 123,
+        "13_m_mode": 126,
+        "14_negative": 100
+      },
+      "by_series": {
+        "real": 544,
+        "initial": 1296
+      },
+      "session_groups": 39
+    },
+    "validation": {
+      "count": 112,
+      "by_label": {
+        "00_capture_image": 8,
+        "01_capture_cine": 8,
+        "02_increase_depth": 8,
+        "03_decrease_depth": 8,
+        "04_increase_gain": 8,
+        "05_decrease_gain": 8,
+        "06_freeze": 8,
+        "07_toggle_auto_gain": 8,
+        "08_center_guide": 8,
+        "09_color_doppler": 8,
+        "10_power_doppler": 8,
+        "11_needle_enhance": 8,
+        "12_b_mode": 8,
+        "13_m_mode": 8
+      },
+      "by_series": {
+        "real": 112
+      },
+      "session_groups": 8
+    },
+    "test": {
+      "count": 112,
+      "by_label": {
+        "00_capture_image": 8,
+        "01_capture_cine": 8,
+        "02_increase_depth": 8,
+        "03_decrease_depth": 8,
+        "04_increase_gain": 8,
+        "05_decrease_gain": 8,
+        "06_freeze": 8,
+        "07_toggle_auto_gain": 8,
+        "08_center_guide": 8,
+        "09_color_doppler": 8,
+        "10_power_doppler": 8,
+        "11_needle_enhance": 8,
+        "12_b_mode": 8,
+        "13_m_mode": 8
+      },
+      "by_series": {
+        "real": 112
+      },
+      "session_groups": 8
+    },
+    "negative_check": {
+      "count": 29,
+      "by_label": {
+        "14_negative": 29
+      },
+      "by_series": {
+        "real": 29
+      },
+      "session_groups": 0
+    }
+  },
+  "eligible_by_class": {
+    "00_capture_image": 151,
+    "01_capture_cine": 140,
+    "02_increase_depth": 138,
+    "03_decrease_depth": 137,
+    "04_increase_gain": 138,
+    "05_decrease_gain": 138,
+    "06_freeze": 148,
+    "07_toggle_auto_gain": 138,
+    "08_center_guide": 140,
+    "09_color_doppler": 138,
+    "10_power_doppler": 139,
+    "11_needle_enhance": 138,
+    "12_b_mode": 139,
+    "13_m_mode": 142,
+    "14_negative": 129
+  }
+}

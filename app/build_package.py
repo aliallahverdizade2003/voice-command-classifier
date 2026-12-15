@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
-OUTPUTS = PROJECT / "outputs/current_network_v1"
+OUTPUTS = PROJECT / "outputs/current_network_v2/model"
 METHOD = PROJECT / "methods/current-network"
 FILES = (
     "README.md", "local_app.py", "install_deps.py", "start-windows.cmd", "start.sh",

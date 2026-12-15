@@ -12,7 +12,7 @@ if sys.version_info[:2] < (3, 10) or sys.version_info[:2] > (3, 13):
 if not stamp.is_file() or stamp.read_text() != REQUIREMENT:
     pip = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check"]
     wheel_args = ["--index-url", "https://download.pytorch.org/whl/cpu"]
-    if sys.platform == "darwin" and platform.machine() == "arm64":
+    if sys.platform == "win32" or (sys.platform == "darwin" and platform.machine() == "arm64"):
         wheel_args = []
     subprocess.run([*pip, *wheel_args, "torch==2.8.0", "torchaudio==2.8.0"], check=True)
     subprocess.run([*pip, "numpy==2.2.6"], check=True)

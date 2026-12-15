@@ -6,4 +6,4 @@
 - `synthetic-*.png` — ماتریس‌های آزمون فنی با صوت مصنوعی.
 - [confusion_matrix_counts.json](./confusion_matrix_counts.json) — شمارش خانه‌ها و ترتیب کلاس‌ها.
 
-[گزارش فارسی و سه ماتریس نهایی](../SHERPA_ONNX_REPORT.md)
+[گزارش فارسی و سه ماتریس نهایی](../../../reports/archive/sherpa-onnx-fa.html)

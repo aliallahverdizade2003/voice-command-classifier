@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آموزش CNN با دیتاست کامل</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <nav><a href="index.html">همهٔ گزارش‌ها</a></nav>
+  <header><h1>آموزش CNN با دیتاست کامل</h1><time datetime="2026-12-15">۲۴ آذر ۱۴۰۵</time></header>
+  <section class="panel">
+    <h2>داده و روش ارزیابی</h2>
+    <p>دیتاست پروژه ۲٬۳۲۶ فایل دارد. تقسیم فرمان‌های واقعی با Seed برابر ۴۲ و در سطح گروه ضبط انجام شد. برای جلسه‌هایی که زمان‌های یکسان داشتند یا با ممیزی صوت به هم متصل شدند، گروه مشترک در نظر گرفته شد. شناسهٔ تأییدشدهٔ گوینده در دسترس نبود.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">بخش</th><th scope="col">تعداد کل</th><th scope="col">ضبط واقعی</th><th scope="col">گروه‌های ضبط</th></tr></thead>
+        <tbody>
+<tr><th scope="row">آموزش</th><td>۱٬۸۴۰</td><td>۵۴۴</td><td>۳۹</td></tr>
+<tr><th scope="row">اعتبارسنجی</th><td>۱۱۲</td><td>۱۱۲</td><td>۸</td></tr>
+<tr><th scope="row">آزمون فرمان</th><td>۱۱۲</td><td>۱۱۲</td><td>۸</td></tr>
+<tr><th scope="row">آزمون بدون فرمان</th><td>۲۹</td><td>۲۹</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>ضبط‌های بدون فرمانِ سری واقعی شناسهٔ گروه ندارند و در یک آزمون جدا بررسی شدند. ۲۳۳ فایل پس از ممیزی وارد تقسیم نشد.</p>
+    <ul><li>۲۳۲ فایل · صوت تکراری یا بسیار مشابه</li><li>۱ فایل · دامنهٔ صدا کمتر از حداقل اپ</li></ul>
+    <p>شبکهٔ Adaptive PCEN + GRU + CNN از ابتدا آموزش دید. از ۲۸ دور اجراشده، دور ۲۸ با دقت اعتبارسنجی ۹۲٫۸۶٪ و F1 ماکرو ۹۳٫۱۵٪ انتخاب شد. دمای مدل و آستانهٔ رد بر اساس اعتبارسنجی تثبیت شدند.</p>
+  </section>
+  <section class="panel">
+    <h2>نتیجهٔ آزمون واقعی</h2>
+    <p>دقت روی ۱۱۲ فرمان واقعی بدون آستانه ۷۹٫۴۶٪ و با آستانهٔ اپ ۷۸٫۵۷٪ بود. با آستانهٔ اپ، ۸۸ فرمان درست، ۱۷ فرمان اشتباه و ۷ مورد رد ثبت شد. دقت روی فرمان‌های پذیرفته‌شده ۸۳٫۸۱٪ و پوشش ۹۳٫۷۵٪ بود.</p>
+    <p>در بررسی بدون فرمان، ۲۲ نمونه درست رد شد و ۷ نمونه به‌اشتباه به‌عنوان فرمان پذیرفته شد. این نرخ مربوط به همین مجموعهٔ کوچک است. مطالعه‌های قبلی تقسیم آزمون دیگری داشتند.</p>
+    <figure>
+      <img src="../outputs/current_network_v2/evaluation/confusion_matrix.png" alt="ماتریس خطای آزمون واقعی فرمان‌ها">
+      <figcaption class="muted">ماتریس تشخیص پس از اعمال آستانهٔ اپ</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">فرمان</th><th scope="col">درست / کل</th><th scope="col">یادآوری</th><th scope="col">F1</th></tr></thead>
+        <tbody>
+      <tr><th scope="row" dir="ltr">Capture Image</th><td>۷ / ۸</td><td>۸۷٫۵۰٪</td><td>۹۳٫۳۳٪</td></tr>
+      <tr><th scope="row" dir="ltr">Capture Cine</th><td>۶ / ۸</td><td>۷۵٫۰۰٪</td><td>۸۵٫۷۱٪</td></tr>
+      <tr><th scope="row" dir="ltr">Increase Depth</th><td>۷ / ۸</td><td>۸۷٫۵۰٪</td><td>۷۳٫۶۸٪</td></tr>
+      <tr><th scope="row" dir="ltr">Decrease Depth</th><td>۴ / ۸</td><td>۵۰٫۰۰٪</td><td>۶۶٫۶۷٪</td></tr>
+      <tr><th scope="row" dir="ltr">Increase Gain</th><td>۸ / ۸</td><td>۱۰۰٫۰۰٪</td><td>۷۶٫۱۹٪</td></tr>
+      <tr><th scope="row" dir="ltr">Decrease Gain</th><td>۲ / ۸</td><td>۲۵٫۰۰٪</td><td>۴۰٫۰۰٪</td></tr>
+      <tr><th scope="row" dir="ltr">Freeze</th><td>۸ / ۸</td><td>۱۰۰٫۰۰٪</td><td>۱۰۰٫۰۰٪</td></tr>
+      <tr><th scope="row" dir="ltr">Toggle Auto Gain</th><td>۶ / ۸</td><td>۷۵٫۰۰٪</td><td>۸۵٫۷۱٪</td></tr>
+      <tr><th scope="row" dir="ltr">Center Guide</th><td>۷ / ۸</td><td>۸۷٫۵۰٪</td><td>۸۷٫۵۰٪</td></tr>
+      <tr><th scope="row" dir="ltr">Color Doppler</th><td>۳ / ۸</td><td>۳۷٫۵۰٪</td><td>۵۰٫۰۰٪</td></tr>
+      <tr><th scope="row" dir="ltr">Power Doppler</th><td>۸ / ۸</td><td>۱۰۰٫۰۰٪</td><td>۷۲٫۷۳٪</td></tr>
+      <tr><th scope="row" dir="ltr">Needle Enhance</th><td>۸ / ۸</td><td>۱۰۰٫۰۰٪</td><td>۱۰۰٫۰۰٪</td></tr>
+      <tr><th scope="row" dir="ltr">B Mode</th><td>۸ / ۸</td><td>۱۰۰٫۰۰٪</td><td>۱۰۰٫۰۰٪</td></tr>
+      <tr><th scope="row" dir="ltr">M Mode</th><td>۶ / ۸</td><td>۷۵٫۰۰٪</td><td>۸۵٫۷۱٪</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>فایل‌های نتیجه</h2>
+    <div class="links">
+      <a href="../outputs/current_network_v2/evaluation/metrics.json">نسخهٔ کامل معیارها</a>
+      <a href="../outputs/current_network_v2/evaluation/predictions.csv">پیش‌بینی هر فایل</a>
+      <a href="../outputs/current_network_v2/evaluation/dataset_split.csv">تقسیم دیتاست</a>
+      <a href="../outputs/current_network_v2/evaluation/dataset_audit.csv">ممیزی داده‌ها</a>
+      <a href="../outputs/current_network_v2/evaluation/near_duplicate_audit.json">ممیزی شباهت صوت</a>
+      <a href="../outputs/current_network_v2/training/experiments/full_dataset/history.csv">تاریخچهٔ آموزش</a>
+      <a href="../outputs/current_network_v2/model/best_config.json">تنظیمات مدل و آستانه</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

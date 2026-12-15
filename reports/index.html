@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>گزارش‌های پروژهٔ فرمان صوتی</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="date"><time datetime="2026-12-15">۲۴ آذر ۱۴۰۵</time></p>
+    <h1>گزارش‌های پروژهٔ فرمان صوتی</h1>
+    <p>ارزیابی مدل تشخیص فرمان‌های سونوگرافی</p>
+  </header>
+  <section class="panel" aria-labelledby="latest">
+    <h2 id="latest">آخرین نتیجهٔ مدل CNN</h2>
+    <div class="metrics">
+      <div class="metric"><strong>۷۸٫۵۷٪</strong><span>دقت آزمون فرمان با آستانه</span></div>
+      <div class="metric"><strong>۹۲٫۸۶٪</strong><span>دقت اعتبارسنجی</span></div>
+      <div class="metric"><strong>۷۹٫۸۰٪</strong><span>F1 ماکرو در آزمون</span></div>
+      <div class="metric"><strong>۸۸ از ۱۱۲</strong><span>فرمان درست در آزمون</span></div>
+    </div>
+    <p>آزمون اصلی روی فرمان‌های واقعی از گروه‌های ضبط کنارگذاشته‌شده انجام شد. در آزمون جداگانه، مدل ۲۲ از ۲۹ نمونهٔ بدون فرمان را رد کرد.</p>
+    <div class="links">
+      <a href="cnn-full-dataset-fa.html">گزارش کامل آموزش</a>
+      <a href="../outputs/current_network_v2/evaluation/metrics.json">نتایج JSON</a>
+      <a href="../outputs/current_network_v2/evaluation/confusion_matrix.png">ماتریس خطا</a>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="documents">
+    <h2 id="documents">مستندات و گزارش‌ها</h2>
+    <ul class="docs">
+      <li><h3><a href="cnn-full-dataset-fa.html">آموزش دوباره با دیتاست کامل</a></h3><time datetime="2026-12-15">۲۴ آذر ۱۴۰۵</time><p>پروتکل تقسیم ضبط‌ها، عملکرد هر فرمان و بررسی جداگانهٔ فایل‌های بدون فرمان.</p></li>
+      <li><h3><a href="archive/cnn-v1-fa.html">آموزش شبکهٔ CNN روی مجموعهٔ تاریخی</a></h3><time datetime="2026-12-10">۱۹ آذر ۱۴۰۵</time><p>مقایسهٔ معماری‌ها، انتخاب مدل با اعتبارسنجی و دقت ۸۴٫۸۰٪ روی ۱۲۵ ضبط آزمون آن مطالعه.</p></li>
+      <li><h3><a href="archive/sherpa-onnx-fa.html">آزمون Zipformer و تطبیق تلفظ</a></h3><time datetime="2026-12-10">۱۹ آذر ۱۴۰۵</time><p>مقایسهٔ تلفظ‌های معیار و پیشنهادی، با دقت ۶۶٫۹۵٪ روی مجموعهٔ ۴۷۵ ضبط آزمون.</p></li>
+      <li><h3><a href="archive/sherpa-onnx-finetuning-fa.html">آزمایش ریزتنظیم Sherpa-ONNX</a></h3><time datetime="2026-12-10">۱۹ آذر ۱۴۰۵</time><p>تنظیمات آزمایش، آماده‌سازی داده و آزمون فنی مراحل آموزش و خروجی ONNX.</p></li>
+      <li><h3><a href="archive/initial-training-fa.html">آموزش و ارزیابی مدل‌های اولیه</a></h3><time datetime="2026-11-26">۵ آذر ۱۴۰۵</time><p>گزارش بارگذاری وزن‌ها، آموزش دوباره و پیش‌بینی مدل‌های اولیهٔ بیدارباش و فرمان.</p></li>
+      <li><h3><a href="archive/guide-fa.html">درس‌نامهٔ فارسی پروژه</a></h3><time datetime="2026-11-22">۱ آذر ۱۴۰۵</time><p>شرح مسیر پردازش صوت و ساختار مدل تشخیص فرمان، همراه با پیوند به نوت‌بوک‌های اولیه.</p></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

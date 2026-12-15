@@ -36,7 +36,7 @@ def scores(truth, predicted):
     support = matrix.sum(1)
     observed = np.flatnonzero(support)
     precision, recall, f1, _ = precision_recall_fscore_support(
-        truth, predicted, labels=labels, zero_division=0,
+        truth, predicted, labels=labels, average=None, zero_division=0,
     )
     per_class = [
         {"class_name": name, "support": int(support[i]),

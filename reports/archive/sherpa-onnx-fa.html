@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&lt;div dir=&quot;rtl&quot;&gt;</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body><main>
+  <nav><a href="../index.html">همهٔ گزارش‌ها</a></nav>
+  <article class="panel">
+<p>&lt;div dir=&quot;rtl&quot;&gt;</p>
+<h1>گزارش پژوهشی تشخیص فرمان‌های صوتی سونوگرافی با Zipformer</h1>
+<p><strong>تاریخ گزارش</strong> ۱۰ دسامبر ۲۰۲۶</p>
+<h2>خلاصه</h2>
+<p>در آخرین آزمایش، تشخیص ۱۴ فرمان انگلیسی با sherpa-onnx و مدل آمادهٔ Zipformer روی ۴۷۵ ضبطِ کنارگذاشته‌شده از جلسات مستقل بررسی شد. خط مبنا <strong>۱۵۹ فرمان درست از ۴۷۵ (۳۳٫۴۷٪)</strong> و نسخهٔ آوایی <strong>۳۱۸ فرمان درست از ۴۷۵ (۶۶٫۹۵٪)</strong> ثبت کرد. بخش عمدهٔ بهبود حاصل تنظیم آستانه و جست‌وجو بود. افزودن تلفظ‌های پیشنهادی با ثابت نگه داشتن این تنظیمات، دقت را از <strong>۶۶٫۱۱٪ به ۶۶٫۹۵٪</strong> رساند و تعداد فرمان‌های اشتباه از ۱۱ به ۱۳ رسید. آزمون شامل فایل بدون فرمان نبود، بنابراین نرخ فعال‌سازی کاذب روی نویز، سکوت و مکالمه از این داده قابل محاسبه نیست.</p>
+<h2>۱. داده و طراحی آزمایش</h2>
+<ul>
+<li>آرشیو اولیه ۸۲۵ ضبط داشت. ۲۸ تکرار دقیق حذف شدند و یک ضبط تقریباً بی‌صدا برای بازبینی کنار گذاشته شد. ۷۹۶ ضبط یکتا با ۱۴ کلاس و ۵۷ گروه ضبط باقی ماند. همهٔ صوت‌های استانداردشده WAV تک‌کاناله، ۱۶ کیلوهرتز و PCM شانزده‌بیتی‌اند. طول ضبط‌ها بین ۰٫۹۶ تا ۱۳٫۳۸ ثانیه و میانه ۲٫۴۶ ثانیه بود. ۱۶۸ ضبط بیش از سه ثانیه بودند. برچسب‌ها از نام فایل استخراج شدند و صحت گفتاری همهٔ برچسب‌ها با شنیدن دوباره بررسی نشده است. <a href="../../datasets/">آرشیو، مانیفست و مشخصات داده</a></li>
+<li>۱۴ فایل مرجع ارسالی با SHA-256 در همان آرشیو شناسایی شدند و همگی از یک جلسه بودند. آن جلسه فقط برای استخراج تلفظ استفاده شد. ۳۰۷ ضبط از ۲۲ جلسه برای توسعه و ۴۷۵ ضبط از ۳۴ جلسه برای آزمون نسخهٔ آوایی کنار گذاشته شدند. تقسیم با Seed برابر ۴۲ انجام شد و جلسه‌ای بین بخش‌ها مشترک نبود. هویت گوینده ثبت نشده است و یک گوینده ممکن است در چند جلسه حضور داشته باشد.</li>
+<li>ارزیابی اولیه قبلاً روی کل ۷۹۶ ضبط انجام شده بود. در آزمایش آوایی، تلفظ‌ها از جلسهٔ مرجع و تنظیمات از مجموعهٔ توسعه به دست آمدند. هر سه پیکربندی نهایی با تنظیمات ثابت روی همان ۴۷۵ ضبط آزمون مقایسه شدند.</li>
+</ul>
+<h2>۲. بازتولید خط مبنا و اثر پیش‌پردازش</h2>
+<p>مدل دوزبانهٔ رسمی با توکن‌های آوایی انگلیسی و مدل انگلیسی GigaSpeech با ۵۰۰ توکن BPE دو مدل متفاوت‌اند. عدد ۳۶٫۵۶٪ متعلق به مدل دوزبانه با آستانهٔ ۰٫۲۵ و صدای کامل است و عیناً بازتولید شد. GigaSpeech در پیاده‌سازی اول برای مقایسه با CNN، فایل‌های کوتاه را تا سه ثانیه با صفر پر می‌کرد و فایل‌های بلند را از ابتدای ضبط برش می‌داد.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>پیکربندی</th>
+<th style="text-align:right">درست از ۷۹۶</th>
+<th style="text-align:right">دقت</th>
+<th style="text-align:right">دقت متوازن</th>
+<th style="text-align:right">F1 ماکرو</th>
+<th style="text-align:right">فرمان اشتباه</th>
+<th style="text-align:right">بدون تشخیص</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zipformer دوزبانه، صدای کامل</td>
+<td style="text-align:right">۲۹۱</td>
+<td style="text-align:right">۳۶٫۵۶٪</td>
+<td style="text-align:right">۳۶٫۵۴٪</td>
+<td style="text-align:right">۴۸٫۵۱٪</td>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۵۰۲</td>
+</tr>
+<tr>
+<td>GigaSpeech انگلیسی، ورودی سه‌ثانیه‌ای</td>
+<td style="text-align:right">۲۶۸</td>
+<td style="text-align:right">۳۳٫۶۷٪</td>
+<td style="text-align:right">۳۳٫۷۰٪</td>
+<td style="text-align:right">۴۶٫۰۳٪</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۵۲۰</td>
+</tr>
+<tr>
+<td>GigaSpeech انگلیسی، صدای کامل</td>
+<td style="text-align:right">۳۱۷</td>
+<td style="text-align:right">۳۹٫۸۲٪</td>
+<td style="text-align:right">۳۹٫۸۵٪</td>
+<td style="text-align:right">۵۱٫۱۸٪</td>
+<td style="text-align:right">۵</td>
+<td style="text-align:right">۴۷۴</td>
+</tr>
+</tbody>
+</table></div>
+<p>استفاده از صدای کامل برای GigaSpeech، <strong>۴۹ تشخیص درست بیشتر</strong> از ورودی سه‌ثانیه‌ای به دست داد. در گروه ۶۲۸ فایل تا سه ثانیه، تعداد پاسخ درست از ۲۲۲ به ۲۶۶ رسید. در ۱۶۸ فایل بلندتر، از ۴۶ به ۵۱ رسید. تغییر ورودی هم پدینگ فایل‌های کوتاه و هم برش فایل‌های بلند را تحت تأثیر قرار داد. این آزمایش سهم هر عملیات را جداگانه اندازه نمی‌گیرد. <a href="../../methods/sherpa-onnx/finetuning/sherpa_zipformer_benchmark.json">نتایج تفصیلی روی ۷۹۶ ضبط</a> · <a href="https://github.com/aliallahverdizade2003/voice-command-classifier/blob/68a09bedfa2ba44dadf4997936f8591524b438e1/other_commands.ipynb">نوت‌بوک مقایسهٔ اولیهٔ GigaSpeech و CNN</a></p>
+<h2>۳. آماده‌سازی نسخهٔ آوایی</h2>
+<p>فایل‌های مرجع به WAV تبدیل شدند و با رمزگشایی آزاد Zipformer و ابزار محلی Allosaurus تحلیل شدند. خروجی این ابزارها برای پیشنهاد تلفظ به کار رفت. گزینه‌ها با توکن‌های پشتیبانی‌شدهٔ مدل و عبارت مورد انتظار بررسی شدند. واژه‌نامهٔ نهایی ۱۴ تلفظ معیار و ۲۲ تلفظ جایگزین دارد. وزن‌های مدل ثابت‌اند و واژه‌نامه قبل از تشخیص در موتور KWS بارگذاری می‌شود.</p>
+<p>برای نمونه، در یکی از ضبط‌های <code>Capture Image</code>، Zipformer بخش <code>Image</code> را به صورت <code>IY1 M EY2 JH</code> پیشنهاد داد. برای <code>Capture Cine</code> گزینهٔ <code>S IY1 N IY0</code> به واژه‌نامه اضافه شد. در <code>B Mode</code> خروجی رمزگشایی آزاد با تلفظ معیار <code>B IY1 M OW1 D</code> تطابق داشت و همان تلفظ حفظ شد. اگر یک فایل هیچ تشخیصی یا بیش از یک فرمان متمایز داشته باشد، نسخهٔ آوایی آن را رد می‌کند. <a href="../../methods/sherpa-onnx/phonetic/other_commands_sherpa_phonetic.ipynb">نوت‌بوک نسخهٔ آوایی</a> · <a href="../../methods/sherpa-onnx/phonetic/sherpa_phonetic_keywords.txt">فهرست کلیدواژه‌های آوایی</a></p>
+<h2>۴. جست‌وجوی تنظیمات روی ۳۰۷ فایل توسعه</h2>
+<p>در جدول، اعداد هر خانه به ترتیب تعداد <strong>تشخیص درست، فرمان اشتباه و مورد بدون تشخیص</strong> هستند. ستون مسیر، حداکثر تعداد مسیرهای فعال در جست‌وجوی مدل است.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">آستانه</th>
+<th style="text-align:right">تقویت</th>
+<th style="text-align:right">مسیر جست‌وجو</th>
+<th style="text-align:right">آواهای معیار، درست / اشتباه / رد</th>
+<th style="text-align:right">آواهای پیشنهادی، درست / اشتباه / رد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">۰٫۲۵</td>
+<td style="text-align:right">۱٫۰</td>
+<td style="text-align:right">۴</td>
+<td style="text-align:right">۱۲۸ / ۰ / ۱۷۹</td>
+<td style="text-align:right">۱۲۸ / ۰ / ۱۷۹</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۱</td>
+<td style="text-align:right">۱٫۰</td>
+<td style="text-align:right">۴</td>
+<td style="text-align:right">۱۳۶ / ۰ / ۱۷۱</td>
+<td style="text-align:right">۱۳۷ / ۰ / ۱۷۰</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۱۵</td>
+<td style="text-align:right">۲٫۵</td>
+<td style="text-align:right">۶</td>
+<td style="text-align:right">۱۶۹ / ۲ / ۱۳۶</td>
+<td style="text-align:right">۱۷۷ / ۲ / ۱۲۸</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۱</td>
+<td style="text-align:right">۳٫۵</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۱۷۶ / ۳ / ۱۲۸</td>
+<td style="text-align:right">۱۸۶ / ۳ / ۱۱۸</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۰۸</td>
+<td style="text-align:right">۵٫۰</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۱۴۳ / ۴ / ۱۶۰</td>
+<td style="text-align:right">۱۵۳ / ۳ / ۱۵۱</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۲۵</td>
+<td style="text-align:right">۳٫۵</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۷۵ / ۲ / ۲۳۰</td>
+<td style="text-align:right">۷۵ / ۲ / ۲۳۰</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۰۵۵</td>
+<td style="text-align:right">۲٫۷</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۲۰۷ / ۴ / ۹۶</td>
+<td style="text-align:right">۲۱۳ / ۴ / ۹۰</td>
+</tr>
+<tr>
+<td style="text-align:right">۰٫۰۷۵</td>
+<td style="text-align:right">۳٫۰</td>
+<td style="text-align:right">۱۲</td>
+<td style="text-align:right">۲۱۵ / ۵ / ۸۷</td>
+<td style="text-align:right">۲۲۸ / ۴ / ۷۵</td>
+</tr>
+</tbody>
+</table></div>
+<p>سه آزمایش تکمیلی، آستانه و وزن تقویت را برای هر فرمان جداگانه از دادهٔ توسعه پیشنهاد کردند و سپس مجموعهٔ کامل فرمان‌ها دوباره روی توسعه سنجیده شد. اندازهٔ پرتو جست‌وجو در هر سه آزمایش ۸ مسیر بود.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">وزن جریمهٔ خطا در انتخاب تنظیم هر فرمان</th>
+<th style="text-align:right">درست</th>
+<th style="text-align:right">فرمان اشتباه</th>
+<th style="text-align:right">بدون تشخیص</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">۲</td>
+<td style="text-align:right">۲۱۱</td>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۹۳</td>
+</tr>
+<tr>
+<td style="text-align:right">۵</td>
+<td style="text-align:right">۲۱۱</td>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۹۳</td>
+</tr>
+<tr>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۱۸۸</td>
+<td style="text-align:right">۱</td>
+<td style="text-align:right">۱۱۸</td>
+</tr>
+</tbody>
+</table></div>
+<p>معیار انتخاب، بیشترین تعداد فرمان درست با حداکثر ۲٪ فرمان اشتباه در کلیپ‌های توسعه بود. پروفایل منتخب در هر دو واژه‌نامه <strong>آستانهٔ ۰٫۰۷۵، وزن تقویت ۳ و حداکثر ۱۲ مسیر</strong> داشت. با تلفظ‌های معیار ۲۱۵ و با تلفظ‌های پیشنهادی ۲۲۸ پاسخ درست به دست آمد. سقف ۲٪ معیار انتخاب روی دادهٔ توسعه است و نرخ خطای آزمون یا فعال‌سازی روی نویز را تعیین نمی‌کند. <a href="../../methods/sherpa-onnx/phonetic/sherpa_phonetic_benchmark.json">همهٔ تنظیمات و خروجی‌های جست‌وجو</a></p>
+<h2>۵. نتیجهٔ نهایی روی همان ۴۷۵ فایل</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>پیکربندی</th>
+<th style="text-align:right">درست از ۴۷۵</th>
+<th style="text-align:right">دقت</th>
+<th style="text-align:right">دقت متوازن</th>
+<th style="text-align:right">فرمان اشتباه</th>
+<th style="text-align:right">بدون تشخیص</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>آواهای معیار، پیش‌فرض</td>
+<td style="text-align:right">۱۵۹</td>
+<td style="text-align:right">۳۳٫۴۷٪</td>
+<td style="text-align:right">۳۳٫۵۰٪</td>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۳۱۳</td>
+</tr>
+<tr>
+<td>آواهای معیار، تنظیم‌شده روی توسعه</td>
+<td style="text-align:right">۳۱۴</td>
+<td style="text-align:right">۶۶٫۱۱٪</td>
+<td style="text-align:right">۶۶٫۱۳٪</td>
+<td style="text-align:right">۱۱</td>
+<td style="text-align:right">۱۵۰</td>
+</tr>
+<tr>
+<td>آواهای معیار و تلفظ‌های پیشنهادی، همان تنظیمات</td>
+<td style="text-align:right">۳۱۸</td>
+<td style="text-align:right">۶۶٫۹۵٪</td>
+<td style="text-align:right">۶۶٫۹۵٪</td>
+<td style="text-align:right">۱۳</td>
+<td style="text-align:right">۱۴۴</td>
+</tr>
+</tbody>
+</table></div>
+<h3>ماتریس‌های آزمون نهایی</h3>
+<p>در هر شکل، ردیف برچسب واقعی و ستون خروجی مدل است. ستون آخر موارد بدون تشخیص را نشان می‌دهد. هر سه شکل مقیاس رنگ یکسان دارند.</p>
+<p><strong>آواهای معیار، پیش‌فرض · ۳۳٫۴۷٪</strong></p>
+<p><img src="../../methods/sherpa-onnx/figures/holdout-canonical-default.png" alt="ماتریس درهم‌ریختگی آواهای معیار، پیش‌فرض · ۳۳٫۴۷٪"></p>
+<p><strong>آواهای معیار، تنظیم‌شده روی توسعه · ۶۶٫۱۱٪</strong></p>
+<p><img src="../../methods/sherpa-onnx/figures/holdout-canonical-tuned.png" alt="ماتریس درهم‌ریختگی آواهای معیار، تنظیم‌شده روی توسعه · ۶۶٫۱۱٪"></p>
+<p><strong>آواهای معیار و تلفظ‌های پیشنهادی · ۶۶٫۹۵٪</strong></p>
+<p><img src="../../methods/sherpa-onnx/figures/holdout-local-tuned.png" alt="ماتریس درهم‌ریختگی آواهای معیار و تلفظ‌های پیشنهادی · ۶۶٫۹۵٪"></p>
+<p>با ثابت نگه داشتن آستانه، وزن تقویت و جست‌وجو، افزودن تلفظ‌های پیشنهادی ۲۷ پیش‌بینی قبلاً ناموفق را درست کرد و ۲۳ پیش‌بینی قبلاً درست را از دست داد. برآیند آن ۴ تشخیص درست بیشتر، معادل <strong>۰٫۸۴ واحد درصد</strong> بود. در نسخهٔ آوایی، ۱۳ فرمان اشتباه از ۴۷۵ فایل ثبت شد که معادل <strong>۲٫۷۴٪</strong> است.</p>
+<h3>نتیجهٔ هر فرمان</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرمان</th>
+<th style="text-align:right">نمونه</th>
+<th style="text-align:right">درست در پیش‌فرض</th>
+<th style="text-align:right">درست پس از تنظیم</th>
+<th style="text-align:right">درست با تلفظ پیشنهادی</th>
+<th style="text-align:right">فرمان اشتباه در نسخهٔ آوایی</th>
+<th style="text-align:right">بدون تشخیص در نسخهٔ آوایی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capture Image</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۶</td>
+<td style="text-align:right">۲۳</td>
+<td style="text-align:right">۲۳</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۱</td>
+</tr>
+<tr>
+<td>Capture Cine</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۴</td>
+<td style="text-align:right">۱۳</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۲۱</td>
+</tr>
+<tr>
+<td>Increase Depth</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۱۵</td>
+<td style="text-align:right">۲۸</td>
+<td style="text-align:right">۲۶</td>
+<td style="text-align:right">۱</td>
+<td style="text-align:right">۷</td>
+</tr>
+<tr>
+<td>Decrease Depth</td>
+<td style="text-align:right">۳۳</td>
+<td style="text-align:right">۱۵</td>
+<td style="text-align:right">۲۶</td>
+<td style="text-align:right">۲۳</td>
+<td style="text-align:right">۴</td>
+<td style="text-align:right">۶</td>
+</tr>
+<tr>
+<td>Increase Gain</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۲۹</td>
+<td style="text-align:right">۳۲</td>
+<td style="text-align:right">۱</td>
+<td style="text-align:right">۱</td>
+</tr>
+<tr>
+<td>Decrease Gain</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۱۷</td>
+<td style="text-align:right">۲۷</td>
+<td style="text-align:right">۲۵</td>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۶</td>
+</tr>
+<tr>
+<td>Freeze</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۱۷</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۴</td>
+</tr>
+<tr>
+<td>Toggle Auto Gain</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۲</td>
+<td style="text-align:right">۱۸</td>
+<td style="text-align:right">۱۶</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۸</td>
+</tr>
+<tr>
+<td>Center Guide</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۲۸</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۰</td>
+</tr>
+<tr>
+<td>Color Doppler</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۱۰</td>
+<td style="text-align:right">۲۷</td>
+<td style="text-align:right">۲۱</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۳</td>
+</tr>
+<tr>
+<td>Power Doppler</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۱۸</td>
+<td style="text-align:right">۱۳</td>
+<td style="text-align:right">۴</td>
+<td style="text-align:right">۱۷</td>
+</tr>
+<tr>
+<td>Needle Enhance</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۵</td>
+<td style="text-align:right">۲۸</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۶</td>
+</tr>
+<tr>
+<td>B Mode</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۱۶</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۴</td>
+</tr>
+<tr>
+<td>M Mode</td>
+<td style="text-align:right">۳۴</td>
+<td style="text-align:right">۱۰</td>
+<td style="text-align:right">۲۵</td>
+<td style="text-align:right">۲۴</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۱۰</td>
+</tr>
+</tbody>
+</table></div>
+<p>تلفظ‌های پیشنهادی بیشترین افزایش تعداد پاسخ درست را برای <code>Needle Enhance</code> از ۱۵ به ۲۸ و <code>Capture Cine</code> از ۴ به ۱۳ نشان دادند. <code>Color Doppler</code> از ۲۷ به ۲۱ و <code>Power Doppler</code> از ۱۸ به ۱۳ افت کردند. <code>B Mode</code> با تنظیم جست‌وجو از ۱۶ به ۲۰ رسید و پس از افزودن آواها در ۲۰ باقی ماند. <code>M Mode</code> پس از تنظیم از ۱۰ به ۲۵ و پس از افزودن آواها به ۲۴ رسید. <a href="../../methods/sherpa-onnx/phonetic/sherpa_phonetic_benchmark.json">ماتریس خطا و معیارهای هر کلاس</a></p>
+<h2>۶. آمادگی ریزتنظیم و آزمون خروجی ONNX</h2>
+<p>چک‌پوینت قابل‌آموزش رسمی GigaSpeech Zipformer از پروژهٔ Icefall تهیه و سازگاری جدول توکن و BPE آن با مدل GigaSpeech در sherpa-onnx بررسی شد. پیاده‌سازی شامل ممیزی داده، تقسیم گروهی، محاسبهٔ زیان RNN-T، توقف زودهنگام، خروجی سه بخش encoder، decoder و joiner و کنترل تطابق PyTorch و ONNX است.</p>
+<p>برای بررسی مسیر اجرا، ۹۰ نمونهٔ <strong>مصنوعی</strong> Flite در ۶ گروه آماده شد. یک دور با ۶۰ نمونهٔ آموزش و ۱۵ نمونهٔ توسعه روی CPU اجرا شد و ۱۵ نمونهٔ دیگر برای آزمون فنی کنار گذاشته شدند. هر سه بخش ONNX صادر و در sherpa-onnx بارگذاری شدند. بیشینهٔ اختلاف مطلق لاجیت joiner در سه نمونهٔ کنترل حدود ‎۱٫۰۵×۱۰⁻⁵ بود و توکن اول در هر سه بررسی یکسان بود. این اندازه‌گیری صحت اجرای مسیر خروجی را بررسی می‌کند. دقت مدل روی صدای کاربران در این آزمون اندازه‌گیری نشده است.</p>
+<p>تاکنون هیچ مدل ریزتنظیم‌شده‌ای با دیتاست آموزشی واقعی پروژه ارزیابی نشده است. نتیجهٔ ۶۶٫۹۵٪ مربوط به مدل آماده با واژه‌نامه و تنظیمات جست‌وجوی جدید است. <a href="../../methods/sherpa-onnx/finetuning/other_commands_sherpa_finetuned.ipynb">نوت‌بوک ریزتنظیم</a> · <a href="../../methods/sherpa-onnx/finetuning/sherpa_zipformer_experiment_config.json">تنظیمات آموزش</a> · <a href="https://github.com/k2-fsa/icefall/tree/6e15e85cd0792f89d64907dc31226f3d54ccecea/egs/gigaspeech/KWS">دستور آموزشی رسمی Icefall</a></p>
+<h2>۷. جمع‌بندی و محدودهٔ نتیجه</h2>
+<ul>
+<li>بهترین دقت اندازه‌گیری‌شده در این آزمایش ۶۶٫۹۵٪ است. رقم ۳۶٫۵۶٪ روی کل آرشیو و رقم ۳۳٫۴۷٪ خط مبنای مقایسهٔ مستقیم روی زیرمجموعهٔ ۴۷۵تایی است.</li>
+<li>آوانویسی پیشنهادی برای چند فرمان مفید بود و در تعدادی دیگر افت ایجاد کرد. تصمیم دربارهٔ حذف یا افزودن تلفظ‌ها باید روی دادهٔ توسعه و سپس روی یک آزمون مستقل جدید بررسی شود.</li>
+<li>برای سنجش نرخ فعال‌سازی اشتباه، به نمونه‌های منفی و ضبط پیوستهٔ بازبینی‌شده از محیط کاربرد نیاز است. جداسازی آزمون بر پایهٔ جلسه انجام شد و تعمیم به گویندهٔ جدید هنوز اندازه‌گیری نشده است.</li>
+<li>برای تعیین سود ریزتنظیم باید دیتاست آموزشی قدیمیِ مدل CNN پس از بررسی هم‌پوشانی با آزمون در مسیر آموزش Zipformer قرار بگیرد. اعداد فعلی عملکرد سامانهٔ پژوهشی را روی فایل ضبط‌شده توصیف می‌کنند.</li>
+</ul>
+<p><a href="https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models">مدل‌های رسمی sherpa-onnx</a> · <a href="https://k2-fsa.github.io/sherpa/onnx/kws/index.html">مستندات تشخیص کلیدواژه</a> · <a href="https://github.com/xinjli/allosaurus">Allosaurus</a></p>
+<p>&lt;/div&gt;</p>
+  </article>
+</main></body>
+</html>

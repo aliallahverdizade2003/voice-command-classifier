@@ -23,6 +23,13 @@ h1 { margin: 0; line-height: 1.28; font-size: clamp(2rem,4vw,2.7rem); letter-spa
 .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 23px 26px; }
 h2 { font-size: 1rem; margin: 0; }
+.command-test { margin-bottom: 18px; }
+.command-test p { margin: 5px 0 12px; }
+.command-choices { display: flex; flex-wrap: wrap; gap: 7px; }
+.command-choices button { font-size: .83rem; padding: 5px 10px; }
+.command-choices button.selected { background: #e6e9ff; border-color: var(--primary); }
+.feedback-message.good { color: var(--success); }
+.feedback-message.bad { color: var(--recording); }
 .control { min-height: 285px; display: flex; flex-direction: column; }
 .record-zone { display: flex; flex: 1; align-items: center; justify-content: center; flex-direction: column; gap: 13px; padding-block: 12px; }
 .mic { display: grid; place-items: center; width: 47px; height: 47px; background: #edf0ff; color: var(--primary); border-radius: 15px; }

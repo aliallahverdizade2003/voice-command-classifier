@@ -1,5 +1,6 @@
 """Local microphone test bench for the project's selected CNN."""
 import argparse
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from functools import partial
 import hashlib
@@ -21,7 +22,7 @@ import torchaudio
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 PACKAGED = (HERE / "model/network.py").is_file()
-MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v1"
+MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v2/model"
 MODULE_DIR = MODEL_DIR if PACKAGED else PROJECT / "methods/current-network"
 sys.path.insert(0, str(MODULE_DIR))
 from dataset import LABELS, NEGATIVE, RATE
@@ -125,10 +126,11 @@ class Predictor:
                     uncertain=uncertain, reason="low_confidence" if uncertain else None, duration=duration)
 
 
+@contextmanager
 def open_stats(path):
-    db = sqlite3.connect(path)
-    db.row_factory = sqlite3.Row
-    return db
+    with closing(sqlite3.connect(path)) as db, db:
+        db.row_factory = sqlite3.Row
+        yield db
 
 
 def initialize_stats(path):
@@ -155,7 +157,10 @@ def state(path, predictor):
         recents = db.execute("""SELECT id, time, prediction, correct, actual, release
             FROM trials WHERE model = ? ORDER BY id DESC LIMIT 12""", (predictor.model_id,)).fetchall()
 
-    history = [{**dict(row), "prediction": json.loads(row["prediction"])} for row in recents]
+    history = []
+    for row in recents:
+        prediction = json.loads(row["prediction"])
+        history.append({**dict(row), "mode": prediction.pop("mode", "free"), "prediction": prediction})
     stats["incorrect"] = stats["answered"] - stats["correct"]
     stats["accuracy"] = stats["correct"] / stats["answered"] if stats["answered"] else None
     pending = next((r for r in history if r["correct"] is None), None)
@@ -163,17 +168,20 @@ def state(path, predictor):
                 labels=LABELS, stats=stats, history=history, pending=pending)
 
 
-def add_prediction(path, predictor, result):
+def add_prediction(path, predictor, result, expected=None):
+    correct = None if expected is None else int(result["command"] == expected)
+    if expected is not None:
+        result = {**result, "mode": "targeted"}
     with open_stats(path) as db:
         db.execute("BEGIN IMMEDIATE")
         pending = db.execute("SELECT id FROM trials WHERE model = ? AND correct IS NULL",
                              (predictor.model_id,)).fetchone()
         if pending:
             raise ApiError(HTTPStatus.CONFLICT, "ابتدا بازخورد آزمون قبلی را ثبت کن.")
-        trial = db.execute("""INSERT INTO trials (time, model, release, prediction)
-            VALUES (?, ?, ?, ?)""",
+        trial = db.execute("""INSERT INTO trials (time, model, release, prediction, correct, actual)
+            VALUES (?, ?, ?, ?, ?, ?)""",
                            (datetime.now(timezone.utc).isoformat(), predictor.model_id,
-                            predictor.version, json.dumps(result)))
+                            predictor.version, json.dumps(result), correct, expected))
         return trial.lastrowid
 
 
@@ -259,8 +267,11 @@ class LocalHandler(BaseHTTPRequestHandler):
                     pcm = self.body("application/octet-stream", MAX_SECONDS * rate * 2)
                     if len(pcm) % 2:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "دادهٔ صوتی ناقص است.")
+                    expected = self.headers.get("X-Expected-Command")
+                    if expected is not None and expected not in LABELS[:-1]:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "فرمان انتخاب‌شده معتبر نیست.")
                     result = self.predictor.predict(pcm, rate)
-                    add_prediction(self.database, self.predictor, result)
+                    add_prediction(self.database, self.predictor, result, expected)
                 case "/api/feedback":
                     try:
                         payload = json.loads(self.body("application/json", 4096))

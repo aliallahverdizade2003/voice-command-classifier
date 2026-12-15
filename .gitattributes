@@ -1,0 +1,3 @@
+datasets/Ultrasound_Voice_Dataset/manifest.csv text eol=lf
+datasets/Ultrasound_Voice_Dataset/**/*.mp3 binary
+datasets/Ultrasound_Voice_Dataset/**/*.wav binary

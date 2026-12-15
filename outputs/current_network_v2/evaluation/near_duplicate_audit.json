@@ -1,0 +1,1443 @@
+{
+  "scope": "same-class clips with similar active duration",
+  "rate_hz": 1000,
+  "threshold": 0.98,
+  "pairs_compared": 43781,
+  "flagged_pairs": [
+    {
+      "first": "00_capture_image/Capture Image_33.mp3",
+      "second": "00_capture_image/Capture Image_72.mp3",
+      "same_session": true,
+      "similarity": 0.9996826648712158
+    },
+    {
+      "first": "00_capture_image/Capture Image_34.mp3",
+      "second": "00_capture_image/Capture Image_77.mp3",
+      "same_session": true,
+      "similarity": 0.9994550347328186
+    },
+    {
+      "first": "00_capture_image/Capture Image_75.mp3",
+      "second": "00_capture_image/Capture Image_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999427795410156
+    },
+    {
+      "first": "00_capture_image/Capture Image_real_131.wav",
+      "second": "00_capture_image/Capture Image_real_132.wav",
+      "same_session": true,
+      "similarity": 0.9999998211860657
+    },
+    {
+      "first": "00_capture_image/Capture Image_real_145.wav",
+      "second": "00_capture_image/Capture Image_real_146.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_18.mp3",
+      "second": "01_capture_cine/Capture Cine_61.mp3",
+      "same_session": true,
+      "similarity": 0.9989725351333618
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_19.mp3",
+      "second": "01_capture_cine/Capture Cine_62.mp3",
+      "same_session": true,
+      "similarity": 0.9995407462120056
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_22.mp3",
+      "second": "01_capture_cine/Capture Cine_63.mp3",
+      "same_session": true,
+      "similarity": 0.9997125864028931
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_23.mp3",
+      "second": "01_capture_cine/Capture Cine_64.mp3",
+      "same_session": true,
+      "similarity": 0.999721109867096
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_24.mp3",
+      "second": "01_capture_cine/Capture Cine_74.mp3",
+      "same_session": true,
+      "similarity": 0.9997155070304871
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_25.mp3",
+      "second": "01_capture_cine/Capture Cine_71.mp3",
+      "same_session": true,
+      "similarity": 0.9994528889656067
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_26.mp3",
+      "second": "01_capture_cine/Capture Cine_79.mp3",
+      "same_session": true,
+      "similarity": 0.9995212554931641
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_27.mp3",
+      "second": "01_capture_cine/Capture Cine_76.mp3",
+      "same_session": true,
+      "similarity": 0.9997135400772095
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_28.mp3",
+      "second": "01_capture_cine/Capture Cine_65.mp3",
+      "same_session": true,
+      "similarity": 0.9997028112411499
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_29.mp3",
+      "second": "01_capture_cine/Capture Cine_66.mp3",
+      "same_session": true,
+      "similarity": 0.9995061159133911
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_32.mp3",
+      "second": "01_capture_cine/Capture Cine_67.mp3",
+      "same_session": true,
+      "similarity": 0.9995184540748596
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_33.mp3",
+      "second": "01_capture_cine/Capture Cine_68.mp3",
+      "same_session": true,
+      "similarity": 0.9998441934585571
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_37.mp3",
+      "second": "01_capture_cine/Capture Cine_8.mp3",
+      "same_session": true,
+      "similarity": 0.9997220039367676
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_39.mp3",
+      "second": "01_capture_cine/Capture Cine_69.mp3",
+      "same_session": true,
+      "similarity": 0.9993495345115662
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_7.mp3",
+      "second": "01_capture_cine/Capture Cine_72.mp3",
+      "same_session": true,
+      "similarity": 0.9993855953216553
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_real_131.wav",
+      "second": "01_capture_cine/Capture Cine_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "01_capture_cine/Capture Cine_real_146.wav",
+      "second": "01_capture_cine/Capture Cine_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_14.mp3",
+      "second": "02_increase_depth/Increase Depth_61.mp3",
+      "same_session": true,
+      "similarity": 0.9996870756149292
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_15.mp3",
+      "second": "02_increase_depth/Increase Depth_62.mp3",
+      "same_session": true,
+      "similarity": 0.9996960163116455
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_18.mp3",
+      "second": "02_increase_depth/Increase Depth_63.mp3",
+      "same_session": true,
+      "similarity": 0.9999186992645264
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_19.mp3",
+      "second": "02_increase_depth/Increase Depth_64.mp3",
+      "same_session": true,
+      "similarity": 0.9997578263282776
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_20.mp3",
+      "second": "02_increase_depth/Increase Depth_74.mp3",
+      "same_session": true,
+      "similarity": 0.9998065233230591
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_21.mp3",
+      "second": "02_increase_depth/Increase Depth_71.mp3",
+      "same_session": true,
+      "similarity": 0.9996654987335205
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_22.mp3",
+      "second": "02_increase_depth/Increase Depth_79.mp3",
+      "same_session": true,
+      "similarity": 0.9998348355293274
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_23.mp3",
+      "second": "02_increase_depth/Increase Depth_39.mp3",
+      "same_session": true,
+      "similarity": 0.9998987913131714
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_23.mp3",
+      "second": "02_increase_depth/Increase Depth_75.mp3",
+      "same_session": true,
+      "similarity": 0.9999522566795349
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_23.mp3",
+      "second": "02_increase_depth/Increase Depth_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999522566795349
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_24.mp3",
+      "second": "02_increase_depth/Increase Depth_65.mp3",
+      "same_session": true,
+      "similarity": 0.9998503923416138
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_25.mp3",
+      "second": "02_increase_depth/Increase Depth_66.mp3",
+      "same_session": true,
+      "similarity": 0.9997057318687439
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_28.mp3",
+      "second": "02_increase_depth/Increase Depth_67.mp3",
+      "same_session": true,
+      "similarity": 0.9998780488967896
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_29.mp3",
+      "second": "02_increase_depth/Increase Depth_68.mp3",
+      "same_session": true,
+      "similarity": 0.9997603297233582
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_35.mp3",
+      "second": "02_increase_depth/Increase Depth_69.mp3",
+      "same_session": true,
+      "similarity": 0.9997017979621887
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_37.mp3",
+      "second": "02_increase_depth/Increase Depth_72.mp3",
+      "same_session": true,
+      "similarity": 0.999953031539917
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_39.mp3",
+      "second": "02_increase_depth/Increase Depth_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998512864112854
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_39.mp3",
+      "second": "02_increase_depth/Increase Depth_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998512864112854
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_40.mp3",
+      "second": "02_increase_depth/Increase Depth_77.mp3",
+      "same_session": true,
+      "similarity": 0.9991064071655273
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_75.mp3",
+      "second": "02_increase_depth/Increase Depth_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_real_131.wav",
+      "second": "02_increase_depth/Increase Depth_real_132.wav",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "02_increase_depth/Increase Depth_real_146.wav",
+      "second": "02_increase_depth/Increase Depth_real_147.wav",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_14.mp3",
+      "second": "03_decrease_depth/Decrease Depth_61.mp3",
+      "same_session": true,
+      "similarity": 0.9997122883796692
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_15.mp3",
+      "second": "03_decrease_depth/Decrease Depth_62.mp3",
+      "same_session": true,
+      "similarity": 0.999613344669342
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_18.mp3",
+      "second": "03_decrease_depth/Decrease Depth_63.mp3",
+      "same_session": true,
+      "similarity": 0.9995617270469666
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_19.mp3",
+      "second": "03_decrease_depth/Decrease Depth_64.mp3",
+      "same_session": true,
+      "similarity": 0.99942547082901
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_20.mp3",
+      "second": "03_decrease_depth/Decrease Depth_74.mp3",
+      "same_session": true,
+      "similarity": 0.9999166131019592
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_21.mp3",
+      "second": "03_decrease_depth/Decrease Depth_71.mp3",
+      "same_session": true,
+      "similarity": 0.9996473789215088
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_22.mp3",
+      "second": "03_decrease_depth/Decrease Depth_79.mp3",
+      "same_session": true,
+      "similarity": 0.9999103546142578
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_23.mp3",
+      "second": "03_decrease_depth/Decrease Depth_39.mp3",
+      "same_session": true,
+      "similarity": 0.999937891960144
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_23.mp3",
+      "second": "03_decrease_depth/Decrease Depth_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998554587364197
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_23.mp3",
+      "second": "03_decrease_depth/Decrease Depth_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998554587364197
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_24.mp3",
+      "second": "03_decrease_depth/Decrease Depth_65.mp3",
+      "same_session": true,
+      "similarity": 0.9998832941055298
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_25.mp3",
+      "second": "03_decrease_depth/Decrease Depth_66.mp3",
+      "same_session": true,
+      "similarity": 0.9985034465789795
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_28.mp3",
+      "second": "03_decrease_depth/Decrease Depth_67.mp3",
+      "same_session": true,
+      "similarity": 0.9997613430023193
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_29.mp3",
+      "second": "03_decrease_depth/Decrease Depth_68.mp3",
+      "same_session": true,
+      "similarity": 0.9997050166130066
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_35.mp3",
+      "second": "03_decrease_depth/Decrease Depth_69.mp3",
+      "same_session": true,
+      "similarity": 0.9998274445533752
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_37.mp3",
+      "second": "03_decrease_depth/Decrease Depth_72.mp3",
+      "same_session": true,
+      "similarity": 0.9999064803123474
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_39.mp3",
+      "second": "03_decrease_depth/Decrease Depth_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998822212219238
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_39.mp3",
+      "second": "03_decrease_depth/Decrease Depth_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998822212219238
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_40.mp3",
+      "second": "03_decrease_depth/Decrease Depth_77.mp3",
+      "same_session": true,
+      "similarity": 0.9991990327835083
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_75.mp3",
+      "second": "03_decrease_depth/Decrease Depth_76.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_real_131.wav",
+      "second": "03_decrease_depth/Decrease Depth_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "03_decrease_depth/Decrease Depth_real_146.wav",
+      "second": "03_decrease_depth/Decrease Depth_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_14.mp3",
+      "second": "04_increase_gain/Increase Gain_61.mp3",
+      "same_session": true,
+      "similarity": 0.9993343353271484
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_15.mp3",
+      "second": "04_increase_gain/Increase Gain_62.mp3",
+      "same_session": true,
+      "similarity": 0.9998098015785217
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_18.mp3",
+      "second": "04_increase_gain/Increase Gain_63.mp3",
+      "same_session": true,
+      "similarity": 0.9999316334724426
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_19.mp3",
+      "second": "04_increase_gain/Increase Gain_64.mp3",
+      "same_session": true,
+      "similarity": 0.9997164011001587
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_20.mp3",
+      "second": "04_increase_gain/Increase Gain_74.mp3",
+      "same_session": true,
+      "similarity": 0.9993603229522705
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_21.mp3",
+      "second": "04_increase_gain/Increase Gain_71.mp3",
+      "same_session": true,
+      "similarity": 0.9997622966766357
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_22.mp3",
+      "second": "04_increase_gain/Increase Gain_79.mp3",
+      "same_session": true,
+      "similarity": 0.9997622966766357
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_23.mp3",
+      "second": "04_increase_gain/Increase Gain_39.mp3",
+      "same_session": true,
+      "similarity": 0.9999550580978394
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_23.mp3",
+      "second": "04_increase_gain/Increase Gain_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998603463172913
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_23.mp3",
+      "second": "04_increase_gain/Increase Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998635053634644
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_24.mp3",
+      "second": "04_increase_gain/Increase Gain_65.mp3",
+      "same_session": true,
+      "similarity": 0.9997912645339966
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_25.mp3",
+      "second": "04_increase_gain/Increase Gain_66.mp3",
+      "same_session": true,
+      "similarity": 0.9992308020591736
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_28.mp3",
+      "second": "04_increase_gain/Increase Gain_67.mp3",
+      "same_session": true,
+      "similarity": 0.9997692108154297
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_29.mp3",
+      "second": "04_increase_gain/Increase Gain_68.mp3",
+      "same_session": true,
+      "similarity": 0.9997068643569946
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_35.mp3",
+      "second": "04_increase_gain/Increase Gain_69.mp3",
+      "same_session": true,
+      "similarity": 0.9995496869087219
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_37.mp3",
+      "second": "04_increase_gain/Increase Gain_72.mp3",
+      "same_session": true,
+      "similarity": 0.9997519850730896
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_39.mp3",
+      "second": "04_increase_gain/Increase Gain_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998478889465332
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_39.mp3",
+      "second": "04_increase_gain/Increase Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998572468757629
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_40.mp3",
+      "second": "04_increase_gain/Increase Gain_77.mp3",
+      "same_session": true,
+      "similarity": 0.9994058609008789
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_75.mp3",
+      "second": "04_increase_gain/Increase Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999774098396301
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_real_131.wav",
+      "second": "04_increase_gain/Increase Gain_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "04_increase_gain/Increase Gain_real_146.wav",
+      "second": "04_increase_gain/Increase Gain_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_14.mp3",
+      "second": "05_decrease_gain/Decrease Gain_61.mp3",
+      "same_session": true,
+      "similarity": 0.9993013739585876
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_15.mp3",
+      "second": "05_decrease_gain/Decrease Gain_62.mp3",
+      "same_session": true,
+      "similarity": 0.9997018575668335
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_18.mp3",
+      "second": "05_decrease_gain/Decrease Gain_63.mp3",
+      "same_session": true,
+      "similarity": 0.9993201494216919
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_19.mp3",
+      "second": "05_decrease_gain/Decrease Gain_64.mp3",
+      "same_session": true,
+      "similarity": 0.9997338056564331
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_20.mp3",
+      "second": "05_decrease_gain/Decrease Gain_74.mp3",
+      "same_session": true,
+      "similarity": 0.9996117949485779
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_21.mp3",
+      "second": "05_decrease_gain/Decrease Gain_71.mp3",
+      "same_session": true,
+      "similarity": 0.9995312690734863
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_22.mp3",
+      "second": "05_decrease_gain/Decrease Gain_79.mp3",
+      "same_session": true,
+      "similarity": 0.9997878074645996
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_23.mp3",
+      "second": "05_decrease_gain/Decrease Gain_39.mp3",
+      "same_session": true,
+      "similarity": 0.9999088048934937
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_23.mp3",
+      "second": "05_decrease_gain/Decrease Gain_75.mp3",
+      "same_session": true,
+      "similarity": 0.9999133944511414
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_23.mp3",
+      "second": "05_decrease_gain/Decrease Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999093413352966
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_24.mp3",
+      "second": "05_decrease_gain/Decrease Gain_65.mp3",
+      "same_session": true,
+      "similarity": 0.9997552037239075
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_25.mp3",
+      "second": "05_decrease_gain/Decrease Gain_66.mp3",
+      "same_session": true,
+      "similarity": 0.9985429644584656
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_28.mp3",
+      "second": "05_decrease_gain/Decrease Gain_67.mp3",
+      "same_session": true,
+      "similarity": 0.9993293285369873
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_29.mp3",
+      "second": "05_decrease_gain/Decrease Gain_68.mp3",
+      "same_session": true,
+      "similarity": 0.9997312426567078
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_35.mp3",
+      "second": "05_decrease_gain/Decrease Gain_69.mp3",
+      "same_session": true,
+      "similarity": 0.9994828701019287
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_37.mp3",
+      "second": "05_decrease_gain/Decrease Gain_72.mp3",
+      "same_session": true,
+      "similarity": 0.9997487664222717
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_39.mp3",
+      "second": "05_decrease_gain/Decrease Gain_75.mp3",
+      "same_session": true,
+      "similarity": 0.999914824962616
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_39.mp3",
+      "second": "05_decrease_gain/Decrease Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999189376831055
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_40.mp3",
+      "second": "05_decrease_gain/Decrease Gain_77.mp3",
+      "same_session": true,
+      "similarity": 0.9987607002258301
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_75.mp3",
+      "second": "05_decrease_gain/Decrease Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999896287918091
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_real_131.wav",
+      "second": "05_decrease_gain/Decrease Gain_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "05_decrease_gain/Decrease Gain_real_146.wav",
+      "second": "05_decrease_gain/Decrease Gain_real_147.wav",
+      "same_session": true,
+      "similarity": 0.9999998807907104
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_14.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_61.mp3",
+      "same_session": true,
+      "similarity": 0.9986470341682434
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_15.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_62.mp3",
+      "same_session": true,
+      "similarity": 0.9994592666625977
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_18.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_63.mp3",
+      "same_session": true,
+      "similarity": 0.9973862767219543
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_19.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_64.mp3",
+      "same_session": true,
+      "similarity": 0.99953293800354
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_20.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_74.mp3",
+      "same_session": true,
+      "similarity": 0.9993603825569153
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_21.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_71.mp3",
+      "same_session": true,
+      "similarity": 0.9987166523933411
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_22.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_79.mp3",
+      "same_session": true,
+      "similarity": 0.9990999698638916
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_23.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_39.mp3",
+      "same_session": true,
+      "similarity": 0.9996030926704407
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_23.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_75.mp3",
+      "same_session": true,
+      "similarity": 0.9996901750564575
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_23.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9996778964996338
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_24.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_65.mp3",
+      "same_session": true,
+      "similarity": 0.9996792674064636
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_25.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_66.mp3",
+      "same_session": true,
+      "similarity": 0.9990552067756653
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_28.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_67.mp3",
+      "same_session": true,
+      "similarity": 0.9992201328277588
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_29.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_68.mp3",
+      "same_session": true,
+      "similarity": 0.9996223449707031
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_35.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_69.mp3",
+      "same_session": true,
+      "similarity": 0.9989844560623169
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_37.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_72.mp3",
+      "same_session": true,
+      "similarity": 0.9995844960212708
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_39.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_75.mp3",
+      "same_session": true,
+      "similarity": 0.9996346235275269
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_39.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.999868631362915
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_40.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_77.mp3",
+      "same_session": true,
+      "similarity": 0.9994487762451172
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_75.mp3",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_76.mp3",
+      "same_session": true,
+      "similarity": 0.9997624158859253
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_real_131.wav",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_real_132.wav",
+      "same_session": true,
+      "similarity": 0.9999998211860657
+    },
+    {
+      "first": "07_toggle_auto_gain/Toggle Auto Gain_real_146.wav",
+      "second": "07_toggle_auto_gain/Toggle Auto Gain_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "08_center_guide/Center Guide_14.mp3",
+      "second": "08_center_guide/Center Guide_61.mp3",
+      "same_session": true,
+      "similarity": 0.9980116486549377
+    },
+    {
+      "first": "08_center_guide/Center Guide_15.mp3",
+      "second": "08_center_guide/Center Guide_62.mp3",
+      "same_session": true,
+      "similarity": 0.9997993111610413
+    },
+    {
+      "first": "08_center_guide/Center Guide_19.mp3",
+      "second": "08_center_guide/Center Guide_64.mp3",
+      "same_session": true,
+      "similarity": 0.9995806813240051
+    },
+    {
+      "first": "08_center_guide/Center Guide_20.mp3",
+      "second": "08_center_guide/Center Guide_74.mp3",
+      "same_session": true,
+      "similarity": 0.9997933506965637
+    },
+    {
+      "first": "08_center_guide/Center Guide_22.mp3",
+      "second": "08_center_guide/Center Guide_79.mp3",
+      "same_session": true,
+      "similarity": 0.9998948574066162
+    },
+    {
+      "first": "08_center_guide/Center Guide_23.mp3",
+      "second": "08_center_guide/Center Guide_39.mp3",
+      "same_session": true,
+      "similarity": 0.9998926520347595
+    },
+    {
+      "first": "08_center_guide/Center Guide_23.mp3",
+      "second": "08_center_guide/Center Guide_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998908042907715
+    },
+    {
+      "first": "08_center_guide/Center Guide_23.mp3",
+      "second": "08_center_guide/Center Guide_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998906850814819
+    },
+    {
+      "first": "08_center_guide/Center Guide_24.mp3",
+      "second": "08_center_guide/Center Guide_65.mp3",
+      "same_session": true,
+      "similarity": 0.9995343089103699
+    },
+    {
+      "first": "08_center_guide/Center Guide_25.mp3",
+      "second": "08_center_guide/Center Guide_66.mp3",
+      "same_session": true,
+      "similarity": 0.998751163482666
+    },
+    {
+      "first": "08_center_guide/Center Guide_28.mp3",
+      "second": "08_center_guide/Center Guide_67.mp3",
+      "same_session": true,
+      "similarity": 0.9999501705169678
+    },
+    {
+      "first": "08_center_guide/Center Guide_29.mp3",
+      "second": "08_center_guide/Center Guide_68.mp3",
+      "same_session": true,
+      "similarity": 0.9997422099113464
+    },
+    {
+      "first": "08_center_guide/Center Guide_35.mp3",
+      "second": "08_center_guide/Center Guide_69.mp3",
+      "same_session": true,
+      "similarity": 0.9992496371269226
+    },
+    {
+      "first": "08_center_guide/Center Guide_37.mp3",
+      "second": "08_center_guide/Center Guide_72.mp3",
+      "same_session": true,
+      "similarity": 0.9998102784156799
+    },
+    {
+      "first": "08_center_guide/Center Guide_39.mp3",
+      "second": "08_center_guide/Center Guide_75.mp3",
+      "same_session": true,
+      "similarity": 0.9999650120735168
+    },
+    {
+      "first": "08_center_guide/Center Guide_39.mp3",
+      "second": "08_center_guide/Center Guide_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999650120735168
+    },
+    {
+      "first": "08_center_guide/Center Guide_40.mp3",
+      "second": "08_center_guide/Center Guide_77.mp3",
+      "same_session": true,
+      "similarity": 0.9986100196838379
+    },
+    {
+      "first": "08_center_guide/Center Guide_75.mp3",
+      "second": "08_center_guide/Center Guide_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "08_center_guide/Center Guide_real_131.wav",
+      "second": "08_center_guide/Center Guide_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "08_center_guide/Center Guide_real_146.wav",
+      "second": "08_center_guide/Center Guide_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_14.mp3",
+      "second": "09_color_doppler/Color Doppler_61.mp3",
+      "same_session": true,
+      "similarity": 0.9993945956230164
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_15.mp3",
+      "second": "09_color_doppler/Color Doppler_62.mp3",
+      "same_session": true,
+      "similarity": 0.999891459941864
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_18.mp3",
+      "second": "09_color_doppler/Color Doppler_63.mp3",
+      "same_session": true,
+      "similarity": 0.999756932258606
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_19.mp3",
+      "second": "09_color_doppler/Color Doppler_64.mp3",
+      "same_session": true,
+      "similarity": 0.9999269843101501
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_20.mp3",
+      "second": "09_color_doppler/Color Doppler_74.mp3",
+      "same_session": true,
+      "similarity": 0.9997168779373169
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_21.mp3",
+      "second": "09_color_doppler/Color Doppler_71.mp3",
+      "same_session": true,
+      "similarity": 0.9996553063392639
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_22.mp3",
+      "second": "09_color_doppler/Color Doppler_79.mp3",
+      "same_session": true,
+      "similarity": 0.9995300769805908
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_23.mp3",
+      "second": "09_color_doppler/Color Doppler_39.mp3",
+      "same_session": true,
+      "similarity": 0.9997819066047668
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_23.mp3",
+      "second": "09_color_doppler/Color Doppler_75.mp3",
+      "same_session": true,
+      "similarity": 0.9997116923332214
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_23.mp3",
+      "second": "09_color_doppler/Color Doppler_76.mp3",
+      "same_session": true,
+      "similarity": 0.9996806979179382
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_24.mp3",
+      "second": "09_color_doppler/Color Doppler_65.mp3",
+      "same_session": true,
+      "similarity": 0.9999168515205383
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_25.mp3",
+      "second": "09_color_doppler/Color Doppler_66.mp3",
+      "same_session": true,
+      "similarity": 0.9996940493583679
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_28.mp3",
+      "second": "09_color_doppler/Color Doppler_67.mp3",
+      "same_session": true,
+      "similarity": 0.9999287128448486
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_29.mp3",
+      "second": "09_color_doppler/Color Doppler_68.mp3",
+      "same_session": true,
+      "similarity": 0.9998893141746521
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_35.mp3",
+      "second": "09_color_doppler/Color Doppler_69.mp3",
+      "same_session": true,
+      "similarity": 0.999767005443573
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_37.mp3",
+      "second": "09_color_doppler/Color Doppler_72.mp3",
+      "same_session": true,
+      "similarity": 0.9998445510864258
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_39.mp3",
+      "second": "09_color_doppler/Color Doppler_75.mp3",
+      "same_session": true,
+      "similarity": 0.9997485876083374
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_39.mp3",
+      "second": "09_color_doppler/Color Doppler_76.mp3",
+      "same_session": true,
+      "similarity": 0.9996615052223206
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_40.mp3",
+      "second": "09_color_doppler/Color Doppler_77.mp3",
+      "same_session": true,
+      "similarity": 0.9998911619186401
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_75.mp3",
+      "second": "09_color_doppler/Color Doppler_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998251795768738
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_real_131.wav",
+      "second": "09_color_doppler/Color Doppler_real_132.wav",
+      "same_session": true,
+      "similarity": 0.9999998807907104
+    },
+    {
+      "first": "09_color_doppler/Color Doppler_real_146.wav",
+      "second": "09_color_doppler/Color Doppler_real_147.wav",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_14.mp3",
+      "second": "10_power_doppler/Power Doppler_61.mp3",
+      "same_session": true,
+      "similarity": 0.9991669058799744
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_15.mp3",
+      "second": "10_power_doppler/Power Doppler_62.mp3",
+      "same_session": true,
+      "similarity": 0.9997063875198364
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_18.mp3",
+      "second": "10_power_doppler/Power Doppler_63.mp3",
+      "same_session": true,
+      "similarity": 0.9996256828308105
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_19.mp3",
+      "second": "10_power_doppler/Power Doppler_64.mp3",
+      "same_session": true,
+      "similarity": 0.9999057650566101
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_20.mp3",
+      "second": "10_power_doppler/Power Doppler_74.mp3",
+      "same_session": true,
+      "similarity": 0.9998363852500916
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_22.mp3",
+      "second": "10_power_doppler/Power Doppler_79.mp3",
+      "same_session": true,
+      "similarity": 0.999772846698761
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_23.mp3",
+      "second": "10_power_doppler/Power Doppler_39.mp3",
+      "same_session": true,
+      "similarity": 0.9998018145561218
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_23.mp3",
+      "second": "10_power_doppler/Power Doppler_75.mp3",
+      "same_session": true,
+      "similarity": 0.9997485280036926
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_23.mp3",
+      "second": "10_power_doppler/Power Doppler_76.mp3",
+      "same_session": true,
+      "similarity": 0.9997516870498657
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_24.mp3",
+      "second": "10_power_doppler/Power Doppler_65.mp3",
+      "same_session": true,
+      "similarity": 0.9999074935913086
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_25.mp3",
+      "second": "10_power_doppler/Power Doppler_66.mp3",
+      "same_session": true,
+      "similarity": 0.9994794726371765
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_28.mp3",
+      "second": "10_power_doppler/Power Doppler_67.mp3",
+      "same_session": true,
+      "similarity": 0.9999464154243469
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_29.mp3",
+      "second": "10_power_doppler/Power Doppler_68.mp3",
+      "same_session": true,
+      "similarity": 0.9998233914375305
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_35.mp3",
+      "second": "10_power_doppler/Power Doppler_69.mp3",
+      "same_session": true,
+      "similarity": 0.9996625185012817
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_37.mp3",
+      "second": "10_power_doppler/Power Doppler_72.mp3",
+      "same_session": true,
+      "similarity": 0.9998331069946289
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_39.mp3",
+      "second": "10_power_doppler/Power Doppler_75.mp3",
+      "same_session": true,
+      "similarity": 0.9996952414512634
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_39.mp3",
+      "second": "10_power_doppler/Power Doppler_76.mp3",
+      "same_session": true,
+      "similarity": 0.9997223019599915
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_40.mp3",
+      "second": "10_power_doppler/Power Doppler_77.mp3",
+      "same_session": true,
+      "similarity": 0.9997861981391907
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_75.mp3",
+      "second": "10_power_doppler/Power Doppler_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999147653579712
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_real_131.wav",
+      "second": "10_power_doppler/Power Doppler_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "10_power_doppler/Power Doppler_real_146.wav",
+      "second": "10_power_doppler/Power Doppler_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_14.mp3",
+      "second": "11_needle_enhance/Needle Enhance_61.mp3",
+      "same_session": true,
+      "similarity": 0.9987807273864746
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_15.mp3",
+      "second": "11_needle_enhance/Needle Enhance_62.mp3",
+      "same_session": true,
+      "similarity": 0.9999241232872009
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_18.mp3",
+      "second": "11_needle_enhance/Needle Enhance_63.mp3",
+      "same_session": true,
+      "similarity": 0.9999200701713562
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_19.mp3",
+      "second": "11_needle_enhance/Needle Enhance_64.mp3",
+      "same_session": true,
+      "similarity": 0.9998478889465332
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_20.mp3",
+      "second": "11_needle_enhance/Needle Enhance_74.mp3",
+      "same_session": true,
+      "similarity": 0.9998877644538879
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_21.mp3",
+      "second": "11_needle_enhance/Needle Enhance_71.mp3",
+      "same_session": true,
+      "similarity": 0.9997900128364563
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_22.mp3",
+      "second": "11_needle_enhance/Needle Enhance_79.mp3",
+      "same_session": true,
+      "similarity": 0.9998878836631775
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_23.mp3",
+      "second": "11_needle_enhance/Needle Enhance_39.mp3",
+      "same_session": true,
+      "similarity": 0.9999335408210754
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_23.mp3",
+      "second": "11_needle_enhance/Needle Enhance_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998813271522522
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_23.mp3",
+      "second": "11_needle_enhance/Needle Enhance_76.mp3",
+      "same_session": true,
+      "similarity": 0.999893069267273
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_24.mp3",
+      "second": "11_needle_enhance/Needle Enhance_65.mp3",
+      "same_session": true,
+      "similarity": 0.9999485015869141
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_25.mp3",
+      "second": "11_needle_enhance/Needle Enhance_66.mp3",
+      "same_session": true,
+      "similarity": 0.9997208714485168
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_28.mp3",
+      "second": "11_needle_enhance/Needle Enhance_67.mp3",
+      "same_session": true,
+      "similarity": 0.9998349547386169
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_29.mp3",
+      "second": "11_needle_enhance/Needle Enhance_68.mp3",
+      "same_session": true,
+      "similarity": 0.9998012781143188
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_35.mp3",
+      "second": "11_needle_enhance/Needle Enhance_69.mp3",
+      "same_session": true,
+      "similarity": 0.9997735619544983
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_37.mp3",
+      "second": "11_needle_enhance/Needle Enhance_72.mp3",
+      "same_session": true,
+      "similarity": 0.9999174475669861
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_39.mp3",
+      "second": "11_needle_enhance/Needle Enhance_75.mp3",
+      "same_session": true,
+      "similarity": 0.9998714923858643
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_39.mp3",
+      "second": "11_needle_enhance/Needle Enhance_76.mp3",
+      "same_session": true,
+      "similarity": 0.9998765587806702
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_40.mp3",
+      "second": "11_needle_enhance/Needle Enhance_77.mp3",
+      "same_session": true,
+      "similarity": 0.99949049949646
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_75.mp3",
+      "second": "11_needle_enhance/Needle Enhance_76.mp3",
+      "same_session": true,
+      "similarity": 0.9999910593032837
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_real_131.wav",
+      "second": "11_needle_enhance/Needle Enhance_real_132.wav",
+      "same_session": true,
+      "similarity": 0.9999998807907104
+    },
+    {
+      "first": "11_needle_enhance/Needle Enhance_real_146.wav",
+      "second": "11_needle_enhance/Needle Enhance_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_14.mp3",
+      "second": "12_b_mode/B Mode_61.mp3",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "12_b_mode/B Mode_15.mp3",
+      "second": "12_b_mode/B Mode_62.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_19.mp3",
+      "second": "12_b_mode/B Mode_64.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_20.mp3",
+      "second": "12_b_mode/B Mode_74.mp3",
+      "same_session": true,
+      "similarity": 0.9999992847442627
+    },
+    {
+      "first": "12_b_mode/B Mode_24.mp3",
+      "second": "12_b_mode/B Mode_65.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_25.mp3",
+      "second": "12_b_mode/B Mode_66.mp3",
+      "same_session": true,
+      "similarity": 0.9999990463256836
+    },
+    {
+      "first": "12_b_mode/B Mode_29.mp3",
+      "second": "12_b_mode/B Mode_68.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_35.mp3",
+      "second": "12_b_mode/B Mode_69.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_37.mp3",
+      "second": "12_b_mode/B Mode_72.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_40.mp3",
+      "second": "12_b_mode/B Mode_77.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_real_131.wav",
+      "second": "12_b_mode/B Mode_real_132.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "12_b_mode/B Mode_real_146.wav",
+      "second": "12_b_mode/B Mode_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "13_m_mode/M Mode_14.mp3",
+      "second": "13_m_mode/M Mode_61.mp3",
+      "same_session": true,
+      "similarity": 0.9999998807907104
+    },
+    {
+      "first": "13_m_mode/M Mode_15.mp3",
+      "second": "13_m_mode/M Mode_62.mp3",
+      "same_session": true,
+      "similarity": 0.999967634677887
+    },
+    {
+      "first": "13_m_mode/M Mode_19.mp3",
+      "second": "13_m_mode/M Mode_64.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "13_m_mode/M Mode_24.mp3",
+      "second": "13_m_mode/M Mode_65.mp3",
+      "same_session": true,
+      "similarity": 0.9999999403953552
+    },
+    {
+      "first": "13_m_mode/M Mode_25.mp3",
+      "second": "13_m_mode/M Mode_66.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "13_m_mode/M Mode_29.mp3",
+      "second": "13_m_mode/M Mode_68.mp3",
+      "same_session": true,
+      "similarity": 0.9999963641166687
+    },
+    {
+      "first": "13_m_mode/M Mode_35.mp3",
+      "second": "13_m_mode/M Mode_69.mp3",
+      "same_session": true,
+      "similarity": 0.9999600052833557
+    },
+    {
+      "first": "13_m_mode/M Mode_37.mp3",
+      "second": "13_m_mode/M Mode_72.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "13_m_mode/M Mode_40.mp3",
+      "second": "13_m_mode/M Mode_77.mp3",
+      "same_session": true,
+      "similarity": 1.0
+    },
+    {
+      "first": "13_m_mode/M Mode_real_146.wav",
+      "second": "13_m_mode/M Mode_real_147.wav",
+      "same_session": true,
+      "similarity": 1.0
+    }
+  ],
+  "manifest_sha256": "c6635e9473bdaa8c3d813861411703137a80366d6e54e4c77c02d802d28f7dcb"
+}

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&lt;div dir=&quot;rtl&quot;&gt;</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body><main>
+  <nav><a href="../index.html">همهٔ گزارش‌ها</a></nav>
+  <article class="panel">
+<p>&lt;div dir=&quot;rtl&quot;&gt;</p>
+<h1>گزارش آموزش شبکهٔ Adaptive PCEN + GRU + CNN</h1>
+<p><strong>نتیجهٔ آزمون.</strong> نسخهٔ منتخب <code>validation_selected_finetune</code> روی ۱۲۵ ضبط مستقل از جلسات آموزش و توسعه، <strong>۱۰۶ پاسخ درست از ۱۲۵ (۸۴٫۸۰٪)</strong> ثبت کرد. خط مبنا به <strong>۳۷٫۶۰٪</strong> رسید. مدل منتخب را فقط بر اساس اعتبارسنجی تعیین کردیم. <a href="../../outputs/current_network_v1/metrics.json">نتایج کامل</a> · <a href="../../outputs/current_network_v1/best_model.pth">مدل منتخب</a> · <a href="../../outputs/current_network_v1/baseline_model.pth">مدل خط مبنا</a></p>
+<h2>داده و تقسیم</h2>
+<p>از آرشیو پروژه با ۸۲۵ ردیف مانیفست، ۷۹۷ WAV خوانده شد. ۲۸ تکرار دقیق در مانیفست ثبت شده‌اند و یک ضبط تقریباً بی‌صدا برای بازبینی کنار گذاشته شد. ۷۹۶ ضبط واجد شرایطِ ۱۴ کلاس استفاده شدند. فرمت مشترک WAV تک‌کاناله، ۱۶ کیلوهرتز و PCM شانزده‌بیتی بود. طول فایل بین ۰٫۹۶ تا ۱۳٫۳۸ ثانیه و میانه ۲٫۴۶ ثانیه بود. ۱۶۸ ضبط از سه ثانیه طولانی‌تر بودند. ۲۹۰ WAV دست‌کم یک نمونه در محدودهٔ اشباع داشتند. این شمارش به‌تنهایی اعوجاج شنیداری در همهٔ این فایل‌ها را اثبات نمی‌کند.</p>
+<p><code>00_capture_image</code> ۵۶، <code>01_capture_cine</code> ۵۷، <code>02_increase_depth</code> ۵۷، <code>03_decrease_depth</code> ۵۶، <code>04_increase_gain</code> ۵۷، <code>05_decrease_gain</code> ۵۷، <code>06_freeze</code> ۵۷، <code>07_toggle_auto_gain</code> ۵۷، <code>08_center_guide</code> ۵۷، <code>09_color_doppler</code> ۵۷، <code>10_power_doppler</code> ۵۷، <code>11_needle_enhance</code> ۵۷، <code>12_b_mode</code> ۵۷، <code>13_m_mode</code> ۵۷، <code>14_negative</code> ۰</p>
+<ul>
+<li>آموزش <strong>۵۴۶ ضبط از ۳۹ جلسه</strong>، اعتبارسنجی <strong>۱۲۵ ضبط از ۹ جلسه</strong> و آزمون <strong>۱۲۵ ضبط از ۹ جلسه</strong>.</li>
+<li>مسیر تقسیم با Seed برابر ۴۲ و هش مانیفست ثبت شد. برچسب‌ها از نام فایل‌ها استخراج شده‌اند و بازبینی شنیداری همهٔ فایل‌ها انجام نشده است. شناسهٔ گوینده در دسترس نبود.</li>
+<li>در ۴٬۶۳۷ جفت هم‌کلاس با مدت گفتار مشابه، هم‌بستگی موج پس از هم‌ترازی بالاتر از ۰٫۹۸ یافت نشد. این بررسی همهٔ بازفشرده‌سازی‌ها یا مشتق‌های تغییرسرعت‌یافته را تضمین نمی‌کند. <a href="../../outputs/current_network_v1/near_duplicate_audit.json">ممیزی شباهت صدا</a></li>
+<li>مالک مخزن استفاده از یک نمای مستقل از آرشیو را برای آموزش این CNN تأیید کرد. این پروتکل آزمون داخلی CNN است. نتایج روش‌های قبلی روی آرشیو کامل معیار مقایسهٔ مستقل برای این مطالعه محسوب نمی‌شوند. <a href="../../outputs/current_network_v1/dataset_split.csv">مانیفست تقسیم</a> · <a href="../../outputs/current_network_v1/dataset_audit.json">ممیزی صوت</a></li>
+</ul>
+<p><img src="../../outputs/current_network_v1/dataset_audit.png" alt="نمودار توزیع کلاس، مدت و سطح صوت"></p>
+<h2>خط مبنا و تغییرات</h2>
+<p>خط مبنا صوت ۱۶ کیلوهرتز را با برش یا پدینگ به سه ثانیه تبدیل می‌کند. استخراج Mel شامل ۴۰ باند و پنجرهٔ ۴۰۰ نمونه‌ای، گام ۱۶۰ نمونه و FFT ۵۱۲ است. Adaptive PCEN یک GRU دوسویه با اندازهٔ پنهان ۳۲ دارد. بعد از سه بلوک CNN با ۱۶، ۳۲ و ۶۴ کانال، Global Average Pooling و Dropout برابر ۰٫۳ به خروجی ۱۵تایی می‌رسند. آموزش پایه از Adam با نرخ ۰٫۰۰۱، دستهٔ ۸تایی، Cross Entropy و ۱۵ دور استفاده کرد. خروجی عددی پیاده‌سازی پایه با نوت‌بوک پشتیبان روی ورودی کنترل تطبیق داده شد. بیشینهٔ اختلاف مطلق لاجیت حدود ۳×۱۰⁻⁸ بود.</p>
+<p>آزمایش‌ها شامل AdamW و برنامهٔ نرخ یادگیری، نویز سفید و صورتی، SpecAugment، تغییرات ملایم سرعت و دامنه و جابه‌جایی زمانی و بازتاب، مقایسهٔ Log-Mel و PCEN ثابت و Adaptive PCEN و مقایسهٔ CNN با تجمیع زمان و فرکانس و افزودن GRU زمانی پس از CNN بود. انتخاب ترکیبی اولیه از بهترین گزینهٔ اعتبارسنجی در هر دسته تشکیل شد.</p>
+<ul>
+<li><strong>opt</strong> از <code>baseline</code></li>
+<li><strong>augmentation</strong> از <code>audio_variation</code></li>
+<li><strong>feature</strong> از <code>baseline</code></li>
+<li><strong>architecture</strong> از <code>baseline</code></li>
+</ul>
+<p>در یک آزمایش تکمیلی، چک‌پوینت منتخب اعتبارسنجی از <code>adaptive_pcen_temporal_gru</code> با نرخ یادگیری ۰٫۰۰۰۶۵ مجدداً برای حداکثر ۱۰ دور آموزش دیده است. این انتخاب و تصمیم نگه‌داشتن نسخهٔ ریزتنظیم‌شده هم بر اساس اعتبارسنجی بود.</p>
+<p>هیچ افزایش داده‌ای روی اعتبارسنجی و آزمون اعمال نشد. کلاس‌های مثبت تقریباً متوازن بودند و نتایج جدول از اجرای واقعی‌اند. همهٔ امتیازهای آزمون پس از بستن انتخاب‌ها محاسبه شدند. <a href="../../outputs/current_network_v1/training_history.csv">تاریخچهٔ آموزش</a> · <a href="../../outputs/current_network_v1/best_config.json">تنظیمات منتخب</a></p>
+<h2>مقایسهٔ آزمایش‌ها</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>آزمایش</th>
+<th>ویژگی</th>
+<th>افزایش داده</th>
+<th style="text-align:right">پارامتر</th>
+<th style="text-align:right">دورهٔ منتخب</th>
+<th style="text-align:right">دقت اعتبارسنجی</th>
+<th style="text-align:right">دقت آزمون</th>
+<th style="text-align:right">دقت متوازن</th>
+<th style="text-align:right">F1 ماکرو</th>
+<th style="text-align:right">خطای فرمان</th>
+<th style="text-align:right">زمان آموزش (ثانیه)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseline</code></td>
+<td>adaptive pcen</td>
+<td>none</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۲</td>
+<td style="text-align:right">۴۶٫۴۰٪</td>
+<td style="text-align:right">۳۷٫۶۰٪</td>
+<td style="text-align:right">۳۷٫۴۰٪</td>
+<td style="text-align:right">۳۵٫۳۴٪</td>
+<td style="text-align:right">۷۸</td>
+<td style="text-align:right">۱۳۴٫۰</td>
+</tr>
+<tr>
+<td><code>optimizer</code></td>
+<td>adaptive pcen</td>
+<td>none</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۰</td>
+<td style="text-align:right">۴۴٫۸۰٪</td>
+<td style="text-align:right">۴۰٫۸۰٪</td>
+<td style="text-align:right">۴۱٫۰۷٪</td>
+<td style="text-align:right">۳۶٫۵۹٪</td>
+<td style="text-align:right">۷۴</td>
+<td style="text-align:right">۱۱۳٫۴</td>
+</tr>
+<tr>
+<td><code>noise</code></td>
+<td>adaptive pcen</td>
+<td>noise</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۴</td>
+<td style="text-align:right">۴۲٫۴۰٪</td>
+<td style="text-align:right">۴۶٫۴۰٪</td>
+<td style="text-align:right">۴۶٫۱۳٪</td>
+<td style="text-align:right">۴۱٫۷۹٪</td>
+<td style="text-align:right">۶۷</td>
+<td style="text-align:right">۱۶۴٫۲</td>
+</tr>
+<tr>
+<td><code>specaugment</code></td>
+<td>adaptive pcen</td>
+<td>spec</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۴</td>
+<td style="text-align:right">۴۵٫۶۰٪</td>
+<td style="text-align:right">۳۶٫۸۰٪</td>
+<td style="text-align:right">۳۶٫۵۱٪</td>
+<td style="text-align:right">۳۱٫۳۲٪</td>
+<td style="text-align:right">۷۹</td>
+<td style="text-align:right">۱۹۱٫۹</td>
+</tr>
+<tr>
+<td><code>feature_log_mel</code></td>
+<td>log mel</td>
+<td>none</td>
+<td style="text-align:right">۲۴٬۴۹۵</td>
+<td style="text-align:right">۱۱</td>
+<td style="text-align:right">۲۳٫۲۰٪</td>
+<td style="text-align:right">۱۹٫۲۰٪</td>
+<td style="text-align:right">۱۹٫۴۴٪</td>
+<td style="text-align:right">۱۴٫۲۱٪</td>
+<td style="text-align:right">۱۰۱</td>
+<td style="text-align:right">۵۰٫۵</td>
+</tr>
+<tr>
+<td><code>architecture</code></td>
+<td>adaptive pcen</td>
+<td>none</td>
+<td style="text-align:right">۹۱٬۳۹۱</td>
+<td style="text-align:right">۱۲</td>
+<td style="text-align:right">۲۹٫۶۰٪</td>
+<td style="text-align:right">۲۵٫۶۰٪</td>
+<td style="text-align:right">۲۵٫۴۰٪</td>
+<td style="text-align:right">۱۹٫۰۳٪</td>
+<td style="text-align:right">۹۳</td>
+<td style="text-align:right">۳۱۸٫۳</td>
+</tr>
+<tr>
+<td><code>feature_fixed_pcen</code></td>
+<td>fixed pcen</td>
+<td>none</td>
+<td style="text-align:right">۲۴٬۴۹۵</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۳۲٫۰۰٪</td>
+<td style="text-align:right">۲۷٫۲۰٪</td>
+<td style="text-align:right">۲۶٫۹۸٪</td>
+<td style="text-align:right">۲۲٫۶۱٪</td>
+<td style="text-align:right">۹۱</td>
+<td style="text-align:right">۷۵٫۳</td>
+</tr>
+<tr>
+<td><code>feature_energy_crop</code></td>
+<td>adaptive pcen</td>
+<td>none</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۴</td>
+<td style="text-align:right">۴۴٫۸۰٪</td>
+<td style="text-align:right">۴۲٫۴۰٪</td>
+<td style="text-align:right">۴۲٫۲۶٪</td>
+<td style="text-align:right">۳۹٫۷۶٪</td>
+<td style="text-align:right">۷۲</td>
+<td style="text-align:right">۲۳۰٫۵</td>
+</tr>
+<tr>
+<td><code>audio_variation</code></td>
+<td>adaptive pcen</td>
+<td>audio</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۲</td>
+<td style="text-align:right">۴۸٫۰۰٪</td>
+<td style="text-align:right">۴۹٫۶۰٪</td>
+<td style="text-align:right">۴۹٫۶۰٪</td>
+<td style="text-align:right">۴۶٫۶۷٪</td>
+<td style="text-align:right">۶۳</td>
+<td style="text-align:right">۲۴۷٫۱</td>
+</tr>
+<tr>
+<td><code>feature_log_mel_64</code></td>
+<td>log mel</td>
+<td>none</td>
+<td style="text-align:right">۲۴٬۴۹۵</td>
+<td style="text-align:right">۱۵</td>
+<td style="text-align:right">۲۸٫۸۰٪</td>
+<td style="text-align:right">۲۲٫۴۰٪</td>
+<td style="text-align:right">۲۲٫۷۲٪</td>
+<td style="text-align:right">۱۹٫۴۶٪</td>
+<td style="text-align:right">۹۷</td>
+<td style="text-align:right">۷۶٫۰</td>
+</tr>
+<tr>
+<td><code>architecture_log_mel</code></td>
+<td>log mel</td>
+<td>none</td>
+<td style="text-align:right">۵۶٬۸۷۹</td>
+<td style="text-align:right">۱۴</td>
+<td style="text-align:right">۱۷٫۶۰٪</td>
+<td style="text-align:right">۱۷٫۶۰٪</td>
+<td style="text-align:right">۱۷٫۴۶٪</td>
+<td style="text-align:right">۱۲٫۳۷٪</td>
+<td style="text-align:right">۱۰۳</td>
+<td style="text-align:right">۱۰۴٫۰</td>
+</tr>
+<tr>
+<td><code>log_mel_robust</code></td>
+<td>log mel</td>
+<td>noise and spec</td>
+<td style="text-align:right">۲۴٬۴۹۵</td>
+<td style="text-align:right">۴</td>
+<td style="text-align:right">۱۶٫۸۰٪</td>
+<td style="text-align:right">۱۴٫۴۰٪</td>
+<td style="text-align:right">۱۴٫۲۹٪</td>
+<td style="text-align:right">۸٫۹۸٪</td>
+<td style="text-align:right">۱۰۷</td>
+<td style="text-align:right">۵۵٫۴</td>
+</tr>
+<tr>
+<td><code>log_mel_spatiotemporal</code></td>
+<td>log mel</td>
+<td>none</td>
+<td style="text-align:right">۲۳۱٬۴۷۱</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۵۵٫۲۰٪</td>
+<td style="text-align:right">۴۳٫۲۰٪</td>
+<td style="text-align:right">۴۳٫۰۶٪</td>
+<td style="text-align:right">۴۰٫۵۶٪</td>
+<td style="text-align:right">۷۱</td>
+<td style="text-align:right">۱۹۸٫۷</td>
+</tr>
+<tr>
+<td><code>log_mel_spatiotemporal_aug</code></td>
+<td>log mel</td>
+<td>noise and spec</td>
+<td style="text-align:right">۲۳۱٬۴۷۱</td>
+<td style="text-align:right">۶</td>
+<td style="text-align:right">۱۷٫۶۰٪</td>
+<td style="text-align:right">۱۴٫۴۰٪</td>
+<td style="text-align:right">۱۴٫۴۸٪</td>
+<td style="text-align:right">۶٫۸۶٪</td>
+<td style="text-align:right">۱۰۷</td>
+<td style="text-align:right">۱۲۹٫۹</td>
+</tr>
+<tr>
+<td><code>log_mel_compact_long</code></td>
+<td>log mel</td>
+<td>spec</td>
+<td style="text-align:right">۱۸۱٬۲۸۷</td>
+<td style="text-align:right">۲۸</td>
+<td style="text-align:right">۵۸٫۴۰٪</td>
+<td style="text-align:right">۴۷٫۲۰٪</td>
+<td style="text-align:right">۴۷٫۰۲٪</td>
+<td style="text-align:right">۴۶٫۱۸٪</td>
+<td style="text-align:right">۶۶</td>
+<td style="text-align:right">۲۵۹٫۸</td>
+</tr>
+<tr>
+<td><code>log_mel_temporal_gru</code></td>
+<td>log mel</td>
+<td>spec</td>
+<td style="text-align:right">۱۲۸٬۳۱۹</td>
+<td style="text-align:right">۳۲</td>
+<td style="text-align:right">۷۹٫۲۰٪</td>
+<td style="text-align:right">۷۶٫۸۰٪</td>
+<td style="text-align:right">۷۶٫۷۹٪</td>
+<td style="text-align:right">۷۷٫۰۸٪</td>
+<td style="text-align:right">۲۹</td>
+<td style="text-align:right">۲۳۹٫۴</td>
+</tr>
+<tr>
+<td><code>adaptive_pcen_temporal_gru</code></td>
+<td>adaptive pcen</td>
+<td>spec</td>
+<td style="text-align:right">۱۳۵٬۵۵۹</td>
+<td style="text-align:right">۲۰</td>
+<td style="text-align:right">۸۳٫۲۰٪</td>
+<td style="text-align:right">۸۳٫۲۰٪</td>
+<td style="text-align:right">۸۳٫۳۳٪</td>
+<td style="text-align:right">۸۲٫۹۶٪</td>
+<td style="text-align:right">۲۱</td>
+<td style="text-align:right">۲۲۲٫۳</td>
+</tr>
+<tr>
+<td><code>combined</code></td>
+<td>adaptive pcen</td>
+<td>audio</td>
+<td style="text-align:right">۵۱٬۱۰۳</td>
+<td style="text-align:right">۱۵</td>
+<td style="text-align:right">۴۹٫۶۰٪</td>
+<td style="text-align:right">۵۳٫۶۰٪</td>
+<td style="text-align:right">۵۳٫۶۷٪</td>
+<td style="text-align:right">۴۸٫۴۸٪</td>
+<td style="text-align:right">۵۸</td>
+<td style="text-align:right">۱۶۷٫۷</td>
+</tr>
+<tr>
+<td><code>validation_selected_finetune</code></td>
+<td>adaptive pcen</td>
+<td>spec</td>
+<td style="text-align:right">۱۳۵٬۵۵۹</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۸۵٫۶۰٪</td>
+<td style="text-align:right">۸۴٫۸۰٪</td>
+<td style="text-align:right">۸۴٫۸۲٪</td>
+<td style="text-align:right">۸۴٫۹۶٪</td>
+<td style="text-align:right">۱۹</td>
+<td style="text-align:right">۵۶٫۵</td>
+</tr>
+</tbody>
+</table></div>
+<p>بهترین دقت اعتبارسنجی نسخهٔ منتخب ۸۵٫۶۰٪ و F1 ماکروی آن ۸۵٫۹۰٪ بود. انتخاب ابتدا طبق Macro F1 اعتبارسنجی، سپس دقت متوازن و دقت و تعداد پارامتر انجام شد. اگر یک ردیف امتیاز تست بالاتری داشته باشد، جایگزین انتخاب اعتبارسنجی نمی‌شود.</p>
+<p><img src="../../outputs/current_network_v1/training_curves.png" alt="منحنی‌های آموزش و اعتبارسنجی خط مبنا و مدل منتخب"></p>
+<h2>آزمون نهایی و رد پیش‌بینی</h2>
+<p>دقت متوازن مدل منتخب <strong>۸۴٫۸۲٪</strong>، F1 ماکرو <strong>۸۴٫۹۶٪</strong> و F1 وزنی <strong>۸۴٫۹۴٪</strong> است. Precision و Recall ماکرو به‌ترتیب ۸۵٫۸۶٪ و ۸۴٫۸۲٪ بودند. نسبت به خط مبنا اختلاف دقت برابر <strong>۴۷٫۲۰ واحد درصد</strong> بود.</p>
+<p>آستانهٔ ۰٫۵ با Temperature Scaling فقط روی Validation تعیین شد. در آزمون، پوشش پیش‌بینی پذیرفته‌شده <strong>۹۴٫۴۰٪</strong> و دقت بین موارد پذیرفته‌شده <strong>۸۷٫۲۹٪</strong> بود. با شمارش ردها در کل ۱۲۵ فایل، دقت <strong>۸۲٫۴۰٪</strong>، تعداد رد <strong>۷</strong> و تعداد فرمان اشتباه پذیرفته‌شده <strong>۱۵</strong> بود. آرشیو هیچ فایل <code>14_negative</code> ندارد؛ نرخ فعال‌شدن روی گفتار عادی، سکوت و نویز اندازه‌گیری نشد.</p>
+<p><img src="../../outputs/current_network_v1/confusion_matrix.png" alt="ماتریس درهم‌ریختگی مدل منتخب پیش از رد با آستانه"></p>
+<p><a href="../../outputs/current_network_v1/confusion_matrix_baseline.png">ماتریس خط مبنا</a> · <a href="../../outputs/current_network_v1/confusion_matrix_selected_calibrated.png">ماتریس با آستانهٔ رد</a> · <a href="../../outputs/current_network_v1/classification_report.csv">جزئیات کلاس‌ها</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرمان</th>
+<th style="text-align:right">نمونهٔ تست</th>
+<th style="text-align:right">درست</th>
+<th style="text-align:right">Precision</th>
+<th style="text-align:right">Recall</th>
+<th style="text-align:right">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capture Image</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۶</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۶۶٫۶۷٪</td>
+<td style="text-align:right">۸۰٫۰۰٪</td>
+</tr>
+<tr>
+<td>Capture Cine</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۸۰٫۰۰٪</td>
+<td style="text-align:right">۸۸٫۸۹٪</td>
+<td style="text-align:right">۸۴٫۲۱٪</td>
+</tr>
+<tr>
+<td>Increase Depth</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۸۸٫۸۹٪</td>
+<td style="text-align:right">۸۸٫۸۹٪</td>
+<td style="text-align:right">۸۸٫۸۹٪</td>
+</tr>
+<tr>
+<td>Decrease Depth</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۷</td>
+<td style="text-align:right">۸۷٫۵۰٪</td>
+<td style="text-align:right">۸۷٫۵۰٪</td>
+<td style="text-align:right">۸۷٫۵۰٪</td>
+</tr>
+<tr>
+<td>Increase Gain</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۷</td>
+<td style="text-align:right">۷۷٫۷۸٪</td>
+<td style="text-align:right">۷۷٫۷۸٪</td>
+<td style="text-align:right">۷۷٫۷۸٪</td>
+</tr>
+<tr>
+<td>Decrease Gain</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۷</td>
+<td style="text-align:right">۷۷٫۷۸٪</td>
+<td style="text-align:right">۷۷٫۷۸٪</td>
+<td style="text-align:right">۷۷٫۷۸٪</td>
+</tr>
+<tr>
+<td>Freeze</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۹۰٫۰۰٪</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۹۴٫۷۴٪</td>
+</tr>
+<tr>
+<td>Toggle Auto Gain</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۹۰٫۰۰٪</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۹۴٫۷۴٪</td>
+</tr>
+<tr>
+<td>Center Guide</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۸۸٫۸۹٪</td>
+<td style="text-align:right">۹۴٫۱۲٪</td>
+</tr>
+<tr>
+<td>Color Doppler</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۶</td>
+<td style="text-align:right">۵۴٫۵۵٪</td>
+<td style="text-align:right">۶۶٫۶۷٪</td>
+<td style="text-align:right">۶۰٫۰۰٪</td>
+</tr>
+<tr>
+<td>Power Doppler</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۵</td>
+<td style="text-align:right">۵۵٫۵۶٪</td>
+<td style="text-align:right">۵۵٫۵۶٪</td>
+<td style="text-align:right">۵۵٫۵۶٪</td>
+</tr>
+<tr>
+<td>Needle Enhance</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+</tr>
+<tr>
+<td>B Mode</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+</tr>
+<tr>
+<td>M Mode</td>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">۸</td>
+<td style="text-align:right">۱۰۰٫۰۰٪</td>
+<td style="text-align:right">۸۸٫۸۹٪</td>
+<td style="text-align:right">۹۴٫۱۲٪</td>
+</tr>
+<tr>
+<td>Negative</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">۰</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>فرمان‌های با کمترین Recall شامل <code>10_power_doppler</code> با ۵ از ۹، <code>00_capture_image</code> با ۶ از ۹، <code>09_color_doppler</code> با ۶ از ۹ بودند. جابه‌جایی‌های پرتکرار در آزمون عبارت بودند از <code>10_power_doppler</code> به <code>09_color_doppler</code> (۳ مورد)، <code>09_color_doppler</code> به <code>10_power_doppler</code> (۳ مورد)، <code>05_decrease_gain</code> به <code>04_increase_gain</code> (۲ مورد). در فرمان‌هایی با واژهٔ مشترک، تشخیص بخش متمایز عبارت به حفظ ترتیب زمانی و قرار گرفتن کل گفتار در پنجرهٔ ورودی وابسته است. علت هر خطا با بازبینی شنیداری جداگانه اندازه‌گیری نشده است.</p>
+<h2>جمع‌بندی</h2>
+<p>مدل منتخب در این تقسیم به دقت ۹۰٪ نرسید. نتایج به همین گروه‌های ضبط مربوط‌اند. برای سنجش عملکرد روی افراد جدید یا اعتبارسنجی آستانهٔ رد در برابر گفتار غیرمرتبط، داده با شناسهٔ گوینده و نمونه‌های منفی لازم است. ارزیابی با CPU انجام شد. زمان‌های جدول، زمان اجرای ثبت‌شده‌اند و برخی آزمایش‌ها هم‌زمان اجرا شدند. <a href="../../outputs/current_network_v1/environment.json">محیط و نسخهٔ بسته‌ها</a></p>
+<p>&lt;/div&gt;</p>
+  </article>
+</main></body>
+</html>

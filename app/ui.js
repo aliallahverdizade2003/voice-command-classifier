@@ -6,6 +6,8 @@ let current;
 let phase = "loading";
 let recording;
 let correction = false;
+let selectedCommand = null;
+const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
 function commandName(label) {
   if (label === "14_negative") return "بدون فرمان";
@@ -28,7 +30,11 @@ function status(text, error = false) {
 function setPhase(value) {
   phase = value;
   const button = el("record");
-  button.disabled = phase !== "ready" && phase !== "recording";
+  button.disabled = !canRecord || (phase !== "ready" && phase !== "recording");
+  for (const choice of el("command-choices").querySelectorAll("button")) {
+    choice.disabled = !canRecord || phase !== "ready";
+    choice.classList.toggle("selected", choice.value === selectedCommand);
+  }
   button.textContent = phase === "recording" ? "پایان ضبط و تشخیص" :
     phase === "processing" ? "در حال تشخیص" : "شروع ضبط";
   el("level").hidden = phase !== "recording";
@@ -71,8 +77,16 @@ function render(data) {
     : result?.reason === "quiet" ? "صدای ورودی خیلی کم بود." : "";
   el("feedback").hidden = !data.pending;
   el("feedback-message").hidden = !last || Boolean(data.pending);
-  el("feedback-message").textContent = last && !data.pending
-    ? (last.correct ? "بازخورد ثبت شد · درست" : "بازخورد ثبت شد · اشتباه") : "";
+  const feedback = el("feedback-message");
+  feedback.textContent = "";
+  feedback.classList.toggle("good", last?.correct === 1);
+  feedback.classList.toggle("bad", last?.correct === 0);
+  if (last && !data.pending) {
+    const verdict = last.correct ? "درست" : "اشتباه";
+    feedback.textContent = last.mode === "targeted"
+      ? "فرمان انتخاب‌شده " + commandName(last.actual) + " · نتیجه " + verdict
+      : "بازخورد ثبت شد · " + verdict;
+  }
   el("correction").hidden = !correction;
   el("feedback-buttons").hidden = correction;
   setPhase(data.pending ? "feedback" : "ready");
@@ -85,7 +99,9 @@ function closeRecorder(session) {
   session.context.close().catch(() => {});
 }
 
-async function startRecording() {
+async function startRecording(expected = null) {
+  if (phase !== "ready" || !canRecord) return;
+  selectedCommand = expected;
   setPhase("starting");
   status("در انتظار دسترسی به میکروفون…");
   let stream, context;
@@ -99,7 +115,7 @@ async function startRecording() {
     const mic = context.createMediaStreamSource(stream);
     mic.connect(worklet).connect(quiet).connect(context.destination);
     await context.resume();
-    const session = { stream, context, worklet, mic, quiet, chunks: [], frames: 0, started: performance.now() };
+    const session = { stream, context, worklet, mic, quiet, chunks: [], frames: 0, started: performance.now(), expected };
     session.done = new Promise((resolve) => {
       worklet.port.onmessage = ({ data }) => {
         if (data.type === "done") {
@@ -122,10 +138,11 @@ async function startRecording() {
     }, 250);
     session.limit = setTimeout(stopRecording, 59000);
     setPhase("recording");
-    status("حالا فرمان را بگو.");
+    status(expected ? "حالا بگو " + commandName(expected) : "حالا فرمان را بگو.");
   } catch (error) {
     stream?.getTracks().forEach((track) => track.stop());
     if (context) await context.close().catch(() => {});
+    selectedCommand = null;
     setPhase("ready");
     status("میکروفون در دسترس نیست. اجازهٔ دسترسی آن را در مرورگر بررسی کن.", true);
   }
@@ -158,14 +175,14 @@ async function stopRecording() {
         offset += 2;
       }
     }
-    const next = await request("/api/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(session.context.sampleRate) },
-      body: pcm,
-    });
+    const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(session.context.sampleRate) };
+    if (session.expected) headers["X-Expected-Command"] = session.expected;
+    const next = await request("/api/predict", { method: "POST", headers, body: pcm });
+    selectedCommand = null;
     render(next);
-    status("برای شروع آزمون بعدی، نتیجه را تأیید کن.");
+    status(session.expected ? "نتیجهٔ تست خودکار ثبت شد." : "برای شروع آزمون بعدی، نتیجه را تأیید کن.");
   } catch (error) {
+    selectedCommand = null;
     try { render(await request("/api/state")); } catch { setPhase("ready"); }
     status(error.message, true);
   } finally {
@@ -211,10 +228,20 @@ addEventListener("pagehide", () => { if (recording) closeRecorder(recording); })
 try {
   const data = await request("/api/state");
   el("actual").append(new Option("انتخاب نشده", ""));
-  for (const label of data.labels) el("actual").append(new Option(commandName(label), label));
+  for (const label of data.labels) {
+    el("actual").append(new Option(commandName(label), label));
+    if (label === "14_negative") continue;
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.className = "secondary";
+    choice.value = label;
+    choice.dir = "ltr";
+    choice.textContent = commandName(label);
+    choice.addEventListener("click", () => startRecording(label));
+    el("command-choices").append(choice);
+  }
   render(data);
-  if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
-    el("record").disabled = true;
+  if (!canRecord) {
     status("این مرورگر از ضبط محلی پشتیبانی نمی‌کند. اپ را با Chrome یا Edge به‌روز باز کن.", true);
   }
 } catch (error) {

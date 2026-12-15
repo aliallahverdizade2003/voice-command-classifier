@@ -1,0 +1,16 @@
+expected,00_capture_image,01_capture_cine,02_increase_depth,03_decrease_depth,04_increase_gain,05_decrease_gain,06_freeze,07_toggle_auto_gain,08_center_guide,09_color_doppler,10_power_doppler,11_needle_enhance,12_b_mode,13_m_mode,14_negative
+00_capture_image,8,0,0,0,0,0,0,0,0,0,0,0,0,0,48
+01_capture_cine,0,5,0,0,0,0,0,0,0,0,0,0,0,0,52
+02_increase_depth,0,0,28,0,0,0,2,0,0,0,0,0,0,0,27
+03_decrease_depth,0,0,0,26,0,0,0,0,0,0,0,0,0,0,30
+04_increase_gain,0,0,0,0,37,0,1,0,0,0,0,0,0,0,19
+05_decrease_gain,0,0,0,0,0,32,0,0,0,0,0,0,0,0,25
+06_freeze,0,0,0,0,0,0,29,0,0,0,0,0,0,0,28
+07_toggle_auto_gain,0,0,0,0,0,0,0,3,0,0,0,0,0,0,54
+08_center_guide,0,0,0,0,0,0,0,0,48,0,0,0,0,0,9
+09_color_doppler,0,0,0,0,0,0,0,0,0,22,0,0,0,0,35
+10_power_doppler,0,0,0,0,0,0,0,0,0,0,6,0,0,0,51
+11_needle_enhance,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57
+12_b_mode,0,0,0,0,0,0,0,0,0,0,0,0,25,0,32
+13_m_mode,0,0,0,0,0,0,0,0,0,0,0,0,0,22,35
+14_negative,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

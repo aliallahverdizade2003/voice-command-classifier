@@ -1,0 +1,21 @@
+{
+  "model": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
+  "sherpa_onnx_version": "2.0.4",
+  "model_archive_sha256": "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6",
+  "manifest_sha256": "7493e1f54c5b3beead06de470a08abf1d9d33054d285bed5f43f0705b333f85c",
+  "keywords_sha256": "e13a509aaf2439bbe963b0f3a2b00303ab433bd48ac74b1bce0492bbef07f66c",
+  "keywords_threshold": 0.25,
+  "keywords_score": 1.0,
+  "total_scored": 796,
+  "correct": 291,
+  "accuracy": 0.3655778894472362,
+  "positive_command_rejected": 502,
+  "multi_event_clips": 0,
+  "negative_support": 0,
+  "clip_false_positive_rate": null,
+  "manifest_status_counts": {
+    "ok": 796,
+    "duplicate": 28,
+    "near_silent": 1
+  }
+}

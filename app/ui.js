@@ -37,7 +37,9 @@ function setPhase(value) {
   }
   button.textContent = phase === "recording" ? "پایان ضبط و تشخیص" :
     phase === "processing" ? "در حال تشخیص" : "شروع ضبط";
-  el("participant").disabled = phase !== "ready";
+  for (const id of ["participant", "audio-file", "file-command", "file-submit"]) {
+    el(id).disabled = phase !== "ready";
+  }
   el("level").hidden = phase !== "recording";
   el("timer").hidden = phase !== "recording";
   document.querySelector(".control").classList.toggle("recording", phase === "recording");
@@ -179,22 +181,8 @@ async function stopRecording() {
       clearTimeout(timer);
     }
     if (!session.frames) throw new Error("صدایی دریافت نشد. ضبط را دوباره شروع کن.");
-    const pcm = new ArrayBuffer(session.frames * 2);
-    const view = new DataView(pcm);
-    let offset = 0;
-    for (const chunk of session.chunks) {
-      for (const sample of chunk) {
-        const value = Math.max(-1, Math.min(1, sample));
-        view.setInt16(offset, Math.round(value * (value < 0 ? 32768 : 32767)), true);
-        offset += 2;
-      }
-    }
-    const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(session.context.sampleRate) };
-    if (session.expected) {
-      headers["X-Expected-Command"] = session.expected;
-      if (session.participant) headers["X-Study-Participant"] = session.participant;
-    }
-    const next = await request("/api/predict", { method: "POST", headers, body: pcm });
+    const next = await predictSamples(session.chunks, session.frames, session.context.sampleRate,
+                                      session.expected, session.participant);
     selectedCommand = null;
     render(next);
     status(session.expected ? "نتیجهٔ تست خودکار ثبت شد." : "برای شروع آزمون بعدی، نتیجه را تأیید کن.");
@@ -204,6 +192,65 @@ async function stopRecording() {
     status(error.message, true);
   } finally {
     closeRecorder(session);
+  }
+}
+
+function predictSamples(chunks, frames, rate, expected, participant) {
+  const pcm = new ArrayBuffer(frames * 2);
+  const view = new DataView(pcm);
+  let offset = 0;
+  for (const chunk of chunks) {
+    for (const sample of chunk) {
+      const value = Math.max(-1, Math.min(1, sample));
+      view.setInt16(offset, Math.round(value * (value < 0 ? 32768 : 32767)), true);
+      offset += 2;
+    }
+  }
+  const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(rate) };
+  if (expected) headers["X-Expected-Command"] = expected;
+  if (expected && participant) headers["X-Study-Participant"] = participant;
+  return request("/api/predict", { method: "POST", headers, body: pcm });
+}
+
+async function testFile(event) {
+  event.preventDefault();
+  const file = el("audio-file").files[0];
+  const expected = el("file-command").value;
+  const participant = el("participant").value;
+  if (phase !== "ready" || !file || !expected) return;
+  const message = el("file-message");
+  message.classList.remove("error");
+  message.textContent = "در حال تحلیل فایل…";
+  setPhase("processing");
+  try {
+    if (!/\.wav$/i.test(file.name) || file.size < 12 || file.size > 64 * 1024 * 1024) {
+      throw new Error("یک فایل WAV معتبر با حجم کمتر از ۶۴ مگابایت انتخاب کن.");
+    }
+    const header = new DataView(await file.slice(0, 12).arrayBuffer());
+    if (header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57415645) {
+      throw new Error("محتوای فایل باید WAV باشد. آن را با گزینهٔ WAV در ضبط‌کننده ذخیره کن.");
+    }
+    const rate = 16000;
+    let decoded;
+    try {
+      decoded = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await file.arrayBuffer());
+    } catch {
+      throw new Error("این فایل WAV باز نشد. در ضبط‌کننده WAV (lossless) را انتخاب کن.");
+    }
+    if (!decoded.length || decoded.length > 60 * rate) {
+      throw new Error("مدت فایل باید بیشتر از صفر و حداکثر ۶۰ ثانیه باشد.");
+    }
+    const mono = new Float32Array(decoded.length);
+    for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
+      const samples = decoded.getChannelData(channel);
+      for (let i = 0; i < mono.length; i++) mono[i] += samples[i] / decoded.numberOfChannels;
+    }
+    render(await predictSamples([mono], mono.length, rate, expected, participant));
+    message.textContent = "نتیجهٔ فایل در تاریخچه و گزارش ثبت شد.";
+  } catch (error) {
+    try { render(await request("/api/state")); } catch { setPhase("ready"); }
+    message.classList.add("error");
+    message.textContent = error.message;
   }
 }
 
@@ -228,6 +275,7 @@ async function sendFeedback(correct, actual = null) {
   }
 }
 
+el("file-test").addEventListener("submit", testFile);
 el("record").addEventListener("click", () => phase === "recording" ? stopRecording() : startRecording());
 el("correct").addEventListener("click", () => sendFeedback(true));
 el("incorrect").addEventListener("click", () => {
@@ -247,6 +295,7 @@ try {
   el("actual").append(new Option("انتخاب نشده", ""));
   for (const label of data.labels) {
     el("actual").append(new Option(commandName(label), label));
+    el("file-command").append(new Option(commandName(label), label));
     if (label === "14_negative" && !data.comparison_available) continue;
     const choice = document.createElement("button");
     choice.type = "button";

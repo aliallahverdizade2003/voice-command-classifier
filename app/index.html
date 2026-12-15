@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>آزمون فرمان صوتی</title>
+  <title>ط¢ط²ظ…ظˆظ† ظپط±ظ…ط§ظ† طµظˆطھغŒ</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/ui.js"></script>
 </head>
@@ -11,74 +11,86 @@
   <div class="shell">
     <header class="top">
       <div>
-        <p class="product"><span class="online-dot"></span> اجرای محلی</p>
-        <h1>آزمون فرمان صوتی</h1>
+        <p class="product"><span class="online-dot"></span> ط§ط¬ط±ط§غŒ ظ…ط­ظ„غŒ</p>
+        <h1>ط¢ط²ظ…ظˆظ† ظپط±ظ…ط§ظ† طµظˆطھغŒ</h1>
       </div>
       <p class="version" id="version"></p>
     </header>
 
     <main>
       <section class="panel command-test" aria-labelledby="command-heading">
-        <h2 id="command-heading">تست یک فرمان مشخص</h2>
-        <p class="muted">روی فرمان کلیک کن، آن را بگو و «پایان ضبط و تشخیص» را بزن.</p>
+        <h2 id="command-heading">طھط³طھ غŒع© ظپط±ظ…ط§ظ† ظ…ط´ط®طµ</h2>
+        <p class="muted">ط±ظˆغŒ ظپط±ظ…ط§ظ† ع©ظ„غŒع© ع©ظ†طŒ ط¢ظ† ط±ط§ ط¨ع¯ظˆ ظˆ آ«ظ¾ط§غŒط§ظ† ط¶ط¨ط· ظˆ طھط´ط®غŒطµآ» ط±ط§ ط¨ط²ظ†.</p>
         <div id="study-controls" class="study-controls" hidden>
-          <label for="participant">شرکت‌کننده</label>
-          <select id="participant" aria-label="شمارهٔ شرکت‌کننده">
-            <option value="">انتخاب نشده</option>
-            <option value="1">۱</option><option value="2">۲</option><option value="3">۳</option>
-            <option value="4">۴</option><option value="5">۵</option>
+          <label for="participant">ط´ط±ع©طھâ€Œع©ظ†ظ†ط¯ظ‡</label>
+          <select id="participant" aria-label="ط´ظ…ط§ط±ظ‡ظ” ط´ط±ع©طھâ€Œع©ظ†ظ†ط¯ظ‡">
+            <option value="">ط§ظ†طھط®ط§ط¨ ظ†ط´ط¯ظ‡</option>
+            <option value="1">غ±</option><option value="2">غ²</option><option value="3">غ³</option>
+            <option value="4">غ´</option><option value="5">غµ</option>
           </select>
-          <a href="/api/comparison.csv" download="voice-comparison.csv">دانلود گزارش هر دو مدل</a>
+          <a href="/api/comparison.csv" download="voice-comparison.csv">ط¯ط§ظ†ظ„ظˆط¯ ع¯ط²ط§ط±ط´ ظ‡ط± ط¯ظˆ ظ…ط¯ظ„</a>
         </div>
         <div id="command-choices" class="command-choices"></div>
       </section>
+      <form class="panel command-test" id="file-test">
+        <h2>آزمون با فایل WAV</h2>
+        <p class="muted">فایل ضبط‌شده و فرمانی که گفته شد را انتخاب کن. حداکثر مدت فایل ۶۰ ثانیه است.</p>
+        <div class="study-controls">
+          <label for="audio-file">فایل صوتی</label>
+          <input type="file" id="audio-file" accept=".wav,audio/wav,audio/x-wav" required>
+          <label for="file-command">فرمان واقعی</label>
+          <select id="file-command" required><option value="">انتخاب فرمان</option></select>
+          <button type="submit" class="secondary" id="file-submit" disabled>تست فایل</button>
+        </div>
+        <p class="message" id="file-message" role="status"></p>
+      </form>
       <div class="workspace">
         <section class="panel control" aria-labelledby="record-heading">
-          <h2 id="record-heading">ضبط فرمان</h2>
+          <h2 id="record-heading">ط¶ط¨ط· ظپط±ظ…ط§ظ†</h2>
           <div class="record-zone">
             <span class="mic" aria-hidden="true"><i></i></span>
-            <button type="button" class="record" id="record" disabled>شروع ضبط</button>
-            <p class="instruction" id="instructions">پس از گفتن فرمان، دوباره همین دکمه را بزن.</p>
-            <progress id="level" max="1" value="0" hidden aria-label="سطح صدای میکروفون"></progress>
+            <button type="button" class="record" id="record" disabled>ط´ط±ظˆط¹ ط¶ط¨ط·</button>
+            <p class="instruction" id="instructions">ظ¾ط³ ط§ط² ع¯ظپطھظ† ظپط±ظ…ط§ظ†طŒ ط¯ظˆط¨ط§ط±ظ‡ ظ‡ظ…غŒظ† ط¯ع©ظ…ظ‡ ط±ط§ ط¨ط²ظ†.</p>
+            <progress id="level" max="1" value="0" hidden aria-label="ط³ط·ط­ طµط¯ط§غŒ ظ…غŒع©ط±ظˆظپظˆظ†"></progress>
             <span id="timer" class="timer" dir="ltr" hidden></span>
           </div>
           <p class="message" id="message" role="status" aria-live="polite"></p>
         </section>
 
         <section class="panel result" aria-labelledby="result-heading" aria-live="polite">
-          <h2 id="result-heading">نتیجهٔ تشخیص</h2>
-          <p id="prediction" class="prediction">هنوز ضبطی ثبت نشده</p>
+          <h2 id="result-heading">ظ†طھغŒط¬ظ‡ظ” طھط´ط®غŒطµ</h2>
+          <p id="prediction" class="prediction">ظ‡ظ†ظˆط² ط¶ط¨ط·غŒ ط«ط¨طھ ظ†ط´ط¯ظ‡</p>
           <p id="confidence" class="confidence"></p>
           <p id="paired-result" class="feedback-message" hidden></p>
           <div id="feedback" class="feedback" hidden>
-            <p>تشخیص درست بود؟</p>
+            <p>طھط´ط®غŒطµ ط¯ط±ط³طھ ط¨ظˆط¯طں</p>
             <div class="buttons" id="feedback-buttons">
-              <button type="button" id="correct" class="positive">بله، درست بود</button>
-              <button type="button" id="incorrect" class="secondary">نه، اشتباه بود</button>
+              <button type="button" id="correct" class="positive">ط¨ظ„ظ‡طŒ ط¯ط±ط³طھ ط¨ظˆط¯</button>
+              <button type="button" id="incorrect" class="secondary">ظ†ظ‡طŒ ط§ط´طھط¨ط§ظ‡ ط¨ظˆط¯</button>
             </div>
             <form id="correction" hidden>
-              <label for="actual">فرمان واقعی (اختیاری)</label>
+              <label for="actual">ظپط±ظ…ط§ظ† ظˆط§ظ‚ط¹غŒ (ط§ط®طھغŒط§ط±غŒ)</label>
               <select id="actual"></select>
-              <button type="submit" class="secondary">ثبت بازخورد</button>
+              <button type="submit" class="secondary">ط«ط¨طھ ط¨ط§ط²ط®ظˆط±ط¯</button>
             </form>
           </div>
           <p id="feedback-message" class="feedback-message" hidden></p>
         </section>
       </div>
 
-      <section class="summary" aria-label="آمار آزمون‌های مدل فعلی">
-        <article class="stat"><span>کل آزمون‌ها</span><strong id="total">۰</strong></article>
-        <article class="stat"><span>درست</span><strong id="right">۰</strong></article>
-        <article class="stat"><span>اشتباه</span><strong id="wrong">۰</strong></article>
-        <article class="stat accuracy"><span>دقت از پاسخ‌های ثبت‌شده</span><strong id="accuracy">—</strong></article>
+      <section class="summary" aria-label="ط¢ظ…ط§ط± ط¢ط²ظ…ظˆظ†â€Œظ‡ط§غŒ ظ…ط¯ظ„ ظپط¹ظ„غŒ">
+        <article class="stat"><span>ع©ظ„ ط¢ط²ظ…ظˆظ†â€Œظ‡ط§</span><strong id="total">غ°</strong></article>
+        <article class="stat"><span>ط¯ط±ط³طھ</span><strong id="right">غ°</strong></article>
+        <article class="stat"><span>ط§ط´طھط¨ط§ظ‡</span><strong id="wrong">غ°</strong></article>
+        <article class="stat accuracy"><span>ط¯ظ‚طھ ط§ط² ظ¾ط§ط³ط®â€Œظ‡ط§غŒ ط«ط¨طھâ€Œط´ط¯ظ‡</span><strong id="accuracy">â€”</strong></article>
       </section>
 
       <section class="panel history" aria-labelledby="history-heading">
-        <h2 id="history-heading">آزمون‌های اخیر</h2>
-        <p id="empty-history" class="muted">نتیجه و بازخورد آزمون‌ها اینجا ثبت می‌شوند.</p>
+        <h2 id="history-heading">ط¢ط²ظ…ظˆظ†â€Œظ‡ط§غŒ ط§ط®غŒط±</h2>
+        <p id="empty-history" class="muted">ظ†طھغŒط¬ظ‡ ظˆ ط¨ط§ط²ط®ظˆط±ط¯ ط¢ط²ظ…ظˆظ†â€Œظ‡ط§ ط§غŒظ†ط¬ط§ ط«ط¨طھ ظ…غŒâ€Œط´ظˆظ†ط¯.</p>
         <div class="table-wrap" id="history-wrap" hidden>
           <table>
-            <thead><tr><th>زمان</th><th>مدل فعلی</th><th>مدل آزمایشی</th><th>فرمان واقعی</th><th>نتیجهٔ مدل فعلی</th></tr></thead>
+            <thead><tr><th>ط²ظ…ط§ظ†</th><th>ظ…ط¯ظ„ ظپط¹ظ„غŒ</th><th>ظ…ط¯ظ„ ط¢ط²ظ…ط§غŒط´غŒ</th><th>ظپط±ظ…ط§ظ† ظˆط§ظ‚ط¹غŒ</th><th>ظ†طھغŒط¬ظ‡ظ” ظ…ط¯ظ„ ظپط¹ظ„غŒ</th></tr></thead>
             <tbody id="history-table"></tbody>
           </table>
         </div>

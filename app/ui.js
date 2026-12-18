@@ -8,6 +8,7 @@ let recording;
 let correction = false;
 let selectedCommand = null;
 let recordingUrl;
+let labMode = false, lastTest, labPcm;
 const MODEL_RATE = 16000;
 const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
@@ -25,12 +26,21 @@ async function request(path, options) {
 }
 
 function status(text, error = false) {
+  if (labMode && error) labMessage(text);
   el("message").textContent = text;
   el("message").classList.toggle("error", error);
 }
 
 function setPhase(value) {
   phase = value;
+  const busy = ["starting", "processing", "recording"].includes(value);
+  el("lab-tab").disabled = el("test-tab").disabled = busy;
+  el("lab-record").disabled = !canRecord || (value !== "ready" && value !== "recording");
+  el("lab-record").textContent = value === "recording" ? "پایان ضبط" : "شروع ضبط";
+  el("lab-pick").disabled = busy;
+  el("lab-last").disabled = busy || !lastTest;
+  if (labMode && value === "starting") labMessage("در انتظار میکروفون…");
+  if (labMode && value === "recording") labMessage("در حال ضبط، حالا فرمان را بگو.");
   const button = el("record");
   button.disabled = !canRecord || (phase !== "ready" && phase !== "recording");
   for (const choice of el("command-choices").querySelectorAll("button")) {
@@ -219,6 +229,12 @@ async function stopRecording() {
     session.stream.getTracks().forEach((track) => track.stop());
     const samples = await recordingSamples(session);
     const pcm = encodePcm(samples);
+    if (labMode) {
+      setPhase("ready");
+      useLab(pcm, el("active-microphone").textContent || "ضبط آزمایشگاه");
+      return;
+    }
+    lastTest = pcm;
     showRecording(pcm);
     const next = await predictPcm(pcm, session.expected, session.participant, "microphone");
     selectedCommand = null;
@@ -271,7 +287,7 @@ function clearRecordingPreview() {
   el("recording-preview").hidden = true;
 }
 
-function showRecording(pcm) {
+function wavURL(pcm) {
   const header = new DataView(new ArrayBuffer(44));
   header.setUint32(0, 0x52494646);
   header.setUint32(4, 36 + pcm.byteLength, true);
@@ -286,8 +302,12 @@ function showRecording(pcm) {
   header.setUint16(34, 16, true);
   header.setUint32(36, 0x64617461);
   header.setUint32(40, pcm.byteLength, true);
+  return URL.createObjectURL(new Blob([header.buffer, pcm], { type: "audio/wav" }));
+}
+
+function showRecording(pcm) {
   if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-  recordingUrl = URL.createObjectURL(new Blob([header.buffer, pcm], { type: "audio/wav" }));
+  recordingUrl = wavURL(pcm);
   el("recorded-audio").src = recordingUrl;
   el("download-recording").href = recordingUrl;
   el("recording-preview").hidden = false;
@@ -473,4 +493,115 @@ try {
   }
 } catch (error) {
   status(error.message, true);
+}
+
+const results = el("lab-results");
+let generation = 0;
+function labMessage(text) { el("lab-info").textContent = text; }
+function pauseAudio() { document.querySelectorAll("audio").forEach(a => a.pause()); }
+function switchView(open) {
+  pauseAudio();
+  labMode = open;
+  document.querySelector("main").hidden = open;
+  el("lab").hidden = !open;
+  el("test-tab").setAttribute("aria-pressed", String(!open));
+  el("lab-tab").setAttribute("aria-pressed", String(open));
+  setPhase(open ? "ready" : current?.pending ? "feedback" : "ready");
+}
+el("lab-tab").onclick = () => switchView(true);
+el("test-tab").onclick = () => switchView(false);
+el("lab-record").onclick = () => {
+  pauseAudio();
+  if (recording) stopRecording();
+  else startRecording();
+};
+el("lab-last").onclick = () => useLab(lastTest, "آخرین ضبط آزمون");
+el("lab-pick").onclick = () => el("lab-file").click();
+el("lab-file").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  setPhase("processing");
+  try {
+    if (file.size < 12 || file.size > 64*1024*1024) throw Error("حجم فایل معتبر نیست.");
+    useLab(await decodeWav(file), file.name);
+  } catch (e) { labMessage(e.message); }
+  finally { setPhase("ready"); }
+};
+function useLab(pcm, name) {
+  if (!pcm.byteLength || pcm.byteLength > MODEL_RATE*120 || pcm.byteLength%2) {
+    labMessage("یک فایل WAV سالم تا ۶۰ ثانیه انتخاب کن.");
+    return;
+  }
+  labPcm = pcm;
+  el("lab-source").textContent = name;
+  compare();
+}
+el("filters").onchange = compare;
+async function compare() {
+  if (!labPcm) return;
+  const version = ++generation;
+  const filters = [...document.querySelectorAll("#filters input:checked")].map(x => x.value);
+  results.querySelectorAll("audio").forEach(a => { a.pause(); URL.revokeObjectURL(a.src); });
+  results.replaceChildren();
+  results.hidden = true;
+  labMessage("در حال مقایسه…");
+  try {
+    const data = await request("/api/lab", {method:"POST", body:labPcm,
+      headers:{"Content-Type":"application/octet-stream","X-Filters":filters.join(" ")}});
+    if (version !== generation) return;
+    const after = Uint8Array.from(atob(data.audio), c => c.charCodeAt(0)).buffer;
+    results.append(soundCard("صدای خام", labPcm, data.before, "#425c87"),
+                   soundCard("پس از پردازش", after, data.after, "#00796c"));
+    results.hidden = false;
+    labMessage(filters.length ? "دو صدا را پخش کن و نتیجهٔ هر مدل را مقایسه کن." : "همهٔ فیلترها خاموش‌اند.");
+  } catch (e) { if (version === generation) labMessage(e.message); }
+}
+function soundCard(title, pcm, models, color) {
+  const card = document.createElement("article");
+  card.className = "panel";
+  function add(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    card.append(node);
+    return node;
+  }
+  add("h2", title);
+  const x = new Int16Array(pcm);
+  const canvas = add("canvas", "");
+  canvas.setAttribute("aria-label", "شکل موج " + title);
+  canvas.width = 960;
+  canvas.height = 180;
+  const ctx = canvas.getContext("2d");
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  let sum = 0, peak = 0, clips = 0;
+  for (let i=0; i<960; i++) {
+    let lo = 0, hi = 0;
+    for (let j=Math.floor(i*x.length/960); j<Math.floor((i+1)*x.length/960); j++) {
+      const v = x[j]/32768;
+      sum += v*v;
+      peak = Math.max(peak, Math.abs(v));
+      if (x[j] === 32767 || x[j] === -32768) clips++;
+      lo = Math.min(lo,v);
+      hi = Math.max(hi,v);
+    }
+    ctx.moveTo(i,89-hi*89);
+    ctx.lineTo(i,91-lo*89);
+  }
+  ctx.stroke();
+  const db = v => v ? (20*Math.log10(v)).toFixed(1) : "−∞";
+  add("p", (x.length/MODEL_RATE).toFixed(2)+" s  ·  RMS "+db(Math.sqrt(sum/x.length))+
+      "  ·  Peak "+db(peak)+" dBFS").dir = "ltr";
+  if (clips) add("small", number.format(clips)+" نمونه در حد نهایی دامنه");
+  const player = add("audio", "");
+  player.controls = true;
+  player.src = wavURL(pcm);
+  player.onplay = () => document.querySelectorAll("audio").forEach(a => { if (a !== player) a.pause(); });
+  for (const m of models) {
+    add("p", m.name).className = "muted";
+    add("strong", m.reason === "quiet" ? "صدای بسیار ضعیف" :
+      (m.uncertain ? "رد شد · " : "") + commandName(m.candidate) + " · " + percent.format(m.confidence));
+  }
+  return card;
 }

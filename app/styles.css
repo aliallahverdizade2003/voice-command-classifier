@@ -185,3 +185,18 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 .recording-preview audio { width: 100%; }
 .recording-preview .report-link { margin: 0; }
+
+.lab-nav, #filters { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.lab-nav button { color:var(--muted); background:transparent; }
+.lab-nav [aria-pressed=true] { background:var(--accent); color:white; }
+#filters label { cursor:pointer; padding:8px 12px; border-radius:9px; background:#f2f6f6; font-size:.88rem; }
+#filters label:has(:checked) { background:#daf2ea; color:var(--accent-hover); }
+#filters input { accent-color:var(--accent); vertical-align:middle; }
+#lab-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin:15px 0; }
+#lab canvas { width:100%; display:block; margin-top:14px; background:#f1f6fa; border-radius:10px; }
+#lab article:last-child canvas { background:#edf8f4; }
+#lab audio { width:100%; display:block; }
+#lab article p { font-size:.84rem; margin:12px 0 4px; }
+#lab article p[dir=ltr] { text-align:center; font-variant-numeric:tabular-nums; margin-bottom:12px; }
+#lab-source { overflow-wrap:anywhere; }
+@media(max-width:740px) { #lab-results { grid-template-columns:1fr; } }

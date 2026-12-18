@@ -1,5 +1,6 @@
 """Local microphone test bench for the project's selected CNN."""
 import argparse
+import base64
 from contextlib import closing, contextmanager
 import csv
 from datetime import datetime, timezone
@@ -279,6 +280,31 @@ def record_feedback(path, predictor, payload):
             raise ApiError(HTTPStatus.CONFLICT, "این آزمون قبلاً بررسی شده یا پیدا نشد.")
 
 
+def lab_analysis(pcm, filters, models):
+    """Compare the same mono PCM before and after the selected offline filters."""
+    if len(pcm) % 2 or not filters <= {"hp", "trim", "rms"}:
+        raise ApiError(HTTPStatus.BAD_REQUEST, "ورودی آزمایش معتبر نیست.")
+    x = np.frombuffer(pcm, dtype="<i2").astype(np.float64) / 32768
+    if "hp" in filters and len(x) > 15:
+        x = signal.sosfiltfilt(signal.butter(2, 70, fs=RATE, btype="highpass", output="sos"), x)
+    if "trim" in filters:
+        # Keep 300 ms of context around the first and last active 20 ms frames.
+        frames = np.pad(x, (0, -len(x) % 320)).reshape(-1, 320)
+        levels = np.sqrt(np.mean(frames**2, axis=1))
+        active = np.flatnonzero(levels > max(.001, levels.max() * .04))
+        if active.size:
+            x = x[max(0, active[0]*320-4800):(active[-1]+1)*320+4800]
+    if "rms" in filters and np.max(np.abs(x)) >= .005:
+        x = x * min(10, .9 / np.max(np.abs(x)), 10**(-30/20) / np.sqrt(np.mean(x*x)))
+    processed = np.clip(np.rint(x * 32768), -32768, 32767).astype("<i2").tobytes()
+
+    def evaluate(data):
+        return [dict(name=m.label, **m.predict(data, RATE)) for m in models if m is not None]
+
+    return dict(audio=base64.b64encode(processed).decode("ascii"),
+                before=evaluate(pcm), after=evaluate(processed))
+
+
 class LocalHandler(BaseHTTPRequestHandler):
     def __init__(self, *args, predictor, database, comparison=None, **kwargs):
         self.predictor, self.database, self.comparison = predictor, database, comparison
@@ -340,6 +366,11 @@ class LocalHandler(BaseHTTPRequestHandler):
         try:
             self.check_origin(post=True)
             match urlsplit(self.path).path:
+                case "/api/lab":
+                    pcm = self.body("application/octet-stream", MAX_SECONDS * RATE * 2)
+                    filters = set(self.headers.get("X-Filters", "").split())
+                    self.send_json(lab_analysis(pcm, filters, (self.predictor, self.comparison)))
+                    return
                 case "/api/predict":
                     try:
                         rate = int(self.headers.get("X-Sample-Rate", "0"))

@@ -17,6 +17,31 @@
       <p class="version" id="version"></p>
     </header>
 
+    <nav class="lab-nav" aria-label="بخش‌های اپ">
+      <button id="test-tab" aria-pressed="true">آزمون فرمان</button>
+      <button id="lab-tab" aria-pressed="false">آزمایشگاه صدا</button>
+    </nav>
+    <section id="lab" hidden>
+      <div class="panel">
+        <h2>مقایسهٔ صدا</h2>
+        <p class="muted">یک بار ضبط کن و فیلترها را روی همان صدا امتحان کن. نتیجه در آمار آزمون ثبت نمی‌شود.</p>
+        <div class="buttons">
+          <button class="primary" id="lab-record">شروع ضبط</button>
+          <button class="secondary" id="lab-pick">انتخاب فایل WAV</button>
+          <input type="file" id="lab-file" accept=".wav" hidden>
+          <button class="secondary" id="lab-last" disabled>آخرین ضبط آزمون</button>
+        </div>
+        <p id="lab-source" class="muted">میکروفون را می‌توانی در تب آزمون انتخاب کنی.</p>
+        <div id="filters">
+          <label><input type="checkbox" value="hp"> حذف فرکانس‌های زیر ۷۰ هرتز</label>
+          <label><input type="checkbox" value="trim"> کوتاه کردن سکوت دو طرف</label>
+          <label><input type="checkbox" value="rms" checked> تنظیم بلندی صدا (RMS)</label>
+        </div>
+        <p id="lab-info" role="status" class="muted">با تغییر فیلترها، مقایسه خودکار به‌روز می‌شود.</p>
+      </div>
+      <div id="lab-results" hidden></div>
+      <p class="muted">صدای خام، ورودی تک‌کانالهٔ ۱۶ کیلوهرتز قبل از فیلتر اپ است. درصدها اطمینان مدل به گزینهٔ اول هستند. بلندی هدف ‎−۳۰ dBFS است و تقویت به ۲۰ دسی‌بل محدود می‌شود.</p>
+    </section>
     <main>
       <section class="summary" aria-label="آمار آزمون‌های مدل فعلی">
         <article class="stat"><span>کل آزمون‌ها</span><strong id="total">۰</strong></article>

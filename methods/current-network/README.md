@@ -28,10 +28,21 @@ py -3.12 -m venv .venv
 
 ## مقایسهٔ کانولوشن زمانی
 
-`train_temporal.py` دو شبکهٔ زمانی با ورودی Log-Mel و PCEN ثابت را روی تقسیم ثبت‌شدهٔ پروژه آموزش می‌دهد. اپ وزن منتخب این مطالعه را همراه مدل اصلی و مدل ریزآموزی جفت‌ها روی هر ورودی اجرا می‌کند.
+`train_temporal.py` دو شبکهٔ زمانی با ورودی Log-Mel و PCEN ثابت را روی تقسیم ثبت‌شدهٔ پروژه آموزش می‌دهد. وزن منتخب این مطالعه نقطهٔ شروع نسخهٔ دوم مدل زمانی است.
 
 ```powershell
 .\.venv\Scripts\python.exe methods/current-network/train_temporal.py
 ```
 
 [معماری، منابع پژوهشی و نتیجهٔ آزمون](../../outputs/temporal_commands_v1/)
+
+
+## ریزآموزی شبکهٔ زمانی نسخهٔ ۲
+
+`finetune_temporal.py` فقط وزن شبکهٔ زمانی را ریزآموزی می‌کند. مسیر تازه‌ای برای خروجی انتخاب کنید. اسکریپت از وزن موجود نسخهٔ ۱، داده‌های پروژه و تقسیم گروهی قبلی استفاده می‌کند. اجرای دوبارهٔ دو مدل دیگر لازم نیست.
+
+```powershell
+.\.venv\Scripts\python.exe methods/current-network/finetune_temporal.py --output outputs/temporal_replay
+```
+
+[وزن، تنظیمات و ارزیابی نسخهٔ ۲](../../outputs/temporal_commands_v2/) شامل مشخصات انتخاب وزن روی اعتبارسنجی، پیش‌بینی‌های آزمون و مقایسهٔ دو نسخه است. هنگام پیش‌بینی، تنظیم `mel_offsets` در فایل پیکربندی همراه وزن خوانده می‌شود. برای بازپخش فایل از `evaluation.predict_audio(path, "outputs/temporal_commands_v2/model")` استفاده کنید.

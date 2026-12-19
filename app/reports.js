@@ -85,6 +85,13 @@ export function createReports({el, number, percent, commandName, request, keys})
     for (const opt of Array.from(el(id).options).slice(1)) target.add(new Option(opt.text, opt.value));
   }
 
+  function personalMode(key) {
+    return key === "temporal" && current.personal && dataset.value !== "reference";
+  }
+  function modelName(key) {
+    return current.models[key].name + (personalMode(key) ? " · شخصی" : "");
+  }
+
   function renderOverview(data, standard) {
     const wrap = add(overview, "div", "", "table-wrap");
     const table = add(wrap, "table", "");
@@ -107,7 +114,7 @@ export function createReports({el, number, percent, commandName, request, keys})
       }]);
     }
     add(head,"th","معیار");
-    keys.forEach(k => add(head, "th", current.models[k].name));
+    keys.forEach(k => add(head, "th", modelName(k)));
     const body = table.createTBody();
     for (const [title,value] of metrics) {
       const row = body.insertRow();
@@ -118,7 +125,7 @@ export function createReports({el, number, percent, commandName, request, keys})
 
   function renderMatrix(key, matrix, caption, slug) {
     const names = current.labels.map(commandName);
-    const model = current.models[key];
+    const model = {...current.models[key], name: modelName(key)};
     const section = add(matrices, "article", "", "panel");
     const header = add(section, "div", "", "history-heading");
     add(header, "h2", model.name);
@@ -131,7 +138,8 @@ export function createReports({el, number, percent, commandName, request, keys})
                     ...matrix.map((row,i) => [current.labels[i], ...row])];
       download(new Blob(["\uFEFF"+rows.map(row => row.join(",")).join("\r\n")], {type:"text/csv;charset=utf-8"}), file+".csv");
     };
-    add(section,"p","آستانهٔ پذیرش " + percent.format(model.threshold) +
+    add(section,"p",(personalMode(key) ? "تطبیق شخصی فعال است · آستانهٔ شبکه " : "آستانهٔ پذیرش ") +
+      percent.format(model.threshold) +
       " · سطرها فرمان واقعی، ستون‌ها پیش‌بینی و اعداد تعداد نمونه‌اند. ستون آخر شامل رد فرمان هم می‌شود.", "muted");
     const wrap = add(section, "div", "", "table-wrap");
     wrap.dir = "ltr";

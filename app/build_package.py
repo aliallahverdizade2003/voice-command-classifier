@@ -11,12 +11,12 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 OUTPUTS = PROJECT / "outputs/current_network_v2/model"
 PAIRED = PROJECT / "outputs/paired_commands_v1"
-TEMPORAL = PROJECT / "outputs/temporal_commands_v1/model"
+TEMPORAL = PROJECT / "outputs/temporal_commands_v2/model"
 METHOD = PROJECT / "methods/current-network"
 FILES = (
     "README.md", "local_app.py", "install_deps.py", "start-windows.cmd", "start.sh",
     "index.html", "styles.css", "ui.js", "capture.js", "bench.py", "reports.js", "reference.json",
-    "speech.py", "batch.js",
+    "speech.py", "personal.py", "batch.js",
     "fonts/Vazir-Regular.woff2", "fonts/Vazir-Bold.woff2", "fonts/OFL.txt",
 )
 
@@ -48,6 +48,7 @@ def build(output, version):
     manifest = {"version": version, "checkpoint_sha256": sha(checkpoint), "settings_sha256": sha(config),
                 "source_sha256": {name: sha(path) for name, path in code_files.items()},
                 "classifier_sha256": sha(classifiers),
+                "temporal_views_sha256": sha(METHOD / "temporal_views.py"),
                 "comparisons": {name: {"checkpoint_sha256": sha(weights), "settings_sha256": sha(settings)}
                                 for name, (weights, settings) in comparisons.items()}}
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -61,6 +62,7 @@ def build(output, version):
         for path in (checkpoint, config, *code_files.values()):
             write_member(archive, f"model/{path.name}", path.read_bytes())
         write_member(archive, "model/classifiers.py", classifiers.read_bytes())
+        write_member(archive, "model/temporal_views.py", (METHOD / "temporal_views.py").read_bytes())
         for name, (weights, settings) in comparisons.items():
             write_member(archive, f"comparison/{name}/best_model.pth", weights.read_bytes())
             write_member(archive, f"comparison/{name}/best_config.json", settings.read_bytes())

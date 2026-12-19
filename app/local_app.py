@@ -29,18 +29,20 @@ PACKAGED = (HERE / "model/network.py").is_file()
 MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v2/model"
 MODULE_DIR = MODEL_DIR if PACKAGED else PROJECT / "methods/current-network"
 PAIRED_OUTPUT = PROJECT / "outputs/paired_commands_v1"
-TEMPORAL_OUTPUT = PROJECT / "outputs/temporal_commands_v1/model"
+TEMPORAL_OUTPUT = PROJECT / "outputs/temporal_commands_v2/model"
 COMPARISON_PATHS = {
     "paired": (PAIRED_OUTPUT / "training/experiments/paired_commands/best.pth",
                PAIRED_OUTPUT / "evaluation/app_comparison_config.json"),
     "temporal": (TEMPORAL_OUTPUT / "best_model.pth", TEMPORAL_OUTPUT / "best_config.json"),
 }
-COMPARISON_LABELS = {"paired": "ریزآموزی جفت‌ها", "temporal": "کانولوشن زمانی"}
+COMPARISON_LABELS = {"paired": "ریزآموزی جفت‌ها", "temporal": "کانولوشن زمانی ۲"}
 sys.path.insert(0, str(MODULE_DIR))
 from dataset import LABELS, NEGATIVE, RATE
 from network import Experiment, fixed_waveform, mel_transform
-from classifiers import LEGACY_ARCH, create_model
+from classifiers import LEGACY_ARCH, TEMPORAL_ARCH, create_model
+from temporal_views import OFFSETS, view_logits
 import bench
+import personal
 import speech
 
 
@@ -134,10 +136,19 @@ class Predictor:
         self.architecture = model_state.get("architecture", LEGACY_ARCH)
         if self.architecture != LEGACY_ARCH:
             model_digest += classifier_hash
+        self.offsets = None
+        config_doc = json.loads(settings.read_text(encoding="utf-8"))
+        if self.architecture == TEMPORAL_ARCH and "mel_offsets" in config_doc:
+            self.offsets = tuple(config_doc["mel_offsets"])
+            if not self.offsets or self.offsets != OFFSETS[:len(self.offsets)]:
+                raise ValueError("Invalid temporal inference offsets.")
+            views_hash = json_digest(MODULE_DIR / "temporal_views.py")
+            if PACKAGED and heading["temporal_views_sha256"] != views_hash:
+                raise ValueError("The installed temporal inference code failed its checksum.")
+            model_digest += views_hash
         self.model_id = hashlib.sha256(model_digest.encode()).hexdigest()[:16]
         if tuple(model_state["class_names"]) != LABELS or model_state["sample_rate"] != RATE:
             raise ValueError("The checkpoint format or class order differs from the app.")
-        config_doc = json.loads(settings.read_text(encoding="utf-8"))
         checkpoint_config = model_state["config"]
         saved_config = config_doc["architecture_and_training"]
         self.config = Experiment(**{**checkpoint_config, "channels": tuple(checkpoint_config["channels"])})
@@ -169,7 +180,9 @@ class Predictor:
                         reason="quiet", duration=duration)
         with self._lock:
             segment = fixed_waveform(x, self.config.crop)
-            probabilities = (self.net(self.mel(segment)[None])[0] / self.temperature).softmax(0)
+            mel = self.mel(segment)[None]
+            logits = (view_logits(self.net, mel, self.offsets).mean(0) if self.offsets else self.net(mel))
+            probabilities = (logits[0] / self.temperature).softmax(0)
             scores, candidates = probabilities.topk(2)
             score, candidate = scores[0], candidates[0]
         confidence = float(score)
@@ -244,6 +257,8 @@ def state(path, models):
     matched = [r for r in rows if comparable(r, models)]
     pending = next((r for r in rows if r["correct"] is None), None)
     return dict(models=model_info(models), labels=LABELS, version=models["baseline"].version,
+                temporal_default_id=getattr(models["temporal"], "base", models["temporal"]).model_id,
+                personal=getattr(models["temporal"], "summary", None),
                 history=rows[:12], pending=pending, total=len(rows),
                 stats=bench.report(matched)["stats"],
                 profiles=sorted({r["prediction"]["profile"] for r in matched if r["prediction"].get("profile")}))
@@ -397,10 +412,29 @@ def reference_report(models):
     return data["profiles"]
 
 
+class ModelSession:
+    """Replace the third model atomically. Each request keeps a consistent snapshot."""
+    def __init__(self, defaults):
+        self.defaults = self.active = defaults
+        self.lock = threading.Lock()
+
+    def customize(self, payload):
+        with self.lock:
+            if isinstance(payload, dict) and len(payload) == 1 and payload.get("clear") is True:
+                self.active = self.defaults
+            elif isinstance(payload, dict) and "examples" in payload:
+                model = personal.PersonalTemporal(self.defaults["temporal"], payload["examples"])
+                self.active = {**self.defaults, "temporal": model}
+            else:
+                raise personal.ProfileError("درخواست شخصی‌سازی معتبر نیست.")
+            return self.active
+
+
 class LocalHandler(BaseHTTPRequestHandler):
-    def __init__(self, *args, models, database, **kwargs):
-        self.models, self.database = models, database
-        self.predictor = models["baseline"]
+    def __init__(self, *args, session, database, **kwargs):
+        self.session, self.database = session, database
+        self.models = session.active
+        self.predictor = self.models["baseline"]
         super().__init__(*args, **kwargs)
 
     def send(self, code, payload, kind="application/json; charset=utf-8"):
@@ -455,7 +489,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                 else:
                     self.send(HTTPStatus.OK, bench.trial_csv(reversed(rows), profile), "text/csv; charset=utf-8")
             elif path == "/api/reference":
-                self.send_json(reference_report(self.models))
+                self.send_json(reference_report(self.session.defaults))
             elif path == "/api/archive.csv":
                 self.send(HTTPStatus.OK, archive_csv(self.database, self.models), "text/csv; charset=utf-8")
             elif path in WEB_FILES:
@@ -470,14 +504,23 @@ class LocalHandler(BaseHTTPRequestHandler):
         try:
             self.check_origin(post=True)
             match urlsplit(self.path).path:
+                case "/api/personal":
+                    try:
+                        payload = json.loads(self.body("application/json", 8 * 1024 * 1024))
+                    except (UnicodeError, json.JSONDecodeError) as exc:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "نمونه‌ها معتبر نیستند.") from exc
+                    self.models = self.session.customize(payload)
                 case "/api/lab" | "/api/batch":
                     pcm = self.body("application/octet-stream", MAX_SECONDS * RATE * 2)
                     filters = set(self.headers.get("X-Filters", "").split())
-                    self.send_json(lab_analysis(pcm, filters, self.models,
+                    self.send_json(lab_analysis(pcm, filters, self.session.defaults,
                                                 batch=urlsplit(self.path).path == "/api/batch",
                                                 templates=self.headers.get("X-Compare-Repeats") == "1"))
                     return
                 case "/api/predict":
+                    active_id = self.models["temporal"].model_id
+                    if self.headers.get("X-Temporal-Id", active_id) != active_id:
+                        raise ApiError(HTTPStatus.CONFLICT, "تنظیم مدل سوم تغییر کرد. صفحه را تازه کن.")
                     try:
                         rate = int(self.headers.get("X-Sample-Rate", "0"))
                     except ValueError:
@@ -523,6 +566,8 @@ class LocalHandler(BaseHTTPRequestHandler):
             self.send_json(state(self.database, self.models))
         except ApiError as exc:
             self.send_json({"error": str(exc)}, exc.status)
+        except personal.ProfileError as exc:
+            self.send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
         except (RuntimeError, ValueError, sqlite3.Error) as exc:
             self.log_error("%s", exc)
             self.send_json({"error": "خطا در تشخیص یا ثبت نتیجه. دوباره تلاش کن."},
@@ -552,11 +597,12 @@ def main():
         matrices = bench.empty_matrices()
         bench.score(matrices, NEGATIVE, lab["before"])
         assert all(bench.summary(matrix)["total"] == 1 for matrix in matrices.values())
+        assert reference_report(models), "Reference matrices do not match installed models"
         print("Checked all three models", model_info(models))
         return
     database = data_path() / "trials.sqlite3"
     initialize_stats(database)
-    handler = partial(LocalHandler, models=models, database=database)
+    handler = partial(LocalHandler, session=ModelSession(models), database=database)
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"Open {url} | Stop: Ctrl+C", flush=True)

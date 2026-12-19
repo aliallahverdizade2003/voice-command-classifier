@@ -1,4 +1,5 @@
-// The local server receives one PCM buffer per request, without a filename or expected label.
+// Batch evaluation sends unlabelled PCM. Only explicit enrollment sends reference labels.
+const paired = new Set(["02", "03", "04", "05", "09", "10"]);
 const negative = "14_negative";
 const normalise = text => text.toLowerCase().replace(/[_-]+/g, " ").trim().replace(/\s+/g," ")
   .replace(/[۰-۹]/g, c => String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
@@ -75,12 +76,64 @@ function table(parent, header) {
 }
 
 export function createBatch({el, commandName, decision, keys, number, request, setPhase,
-                             models, labels, decodeWav, selectedFilters, profileName, pauseAudio}) {
+                             models, labels, decodeWav, selectedFilters, profileName, pauseAudio, render}) {
   const input = el("batch-files"), note = el("batch-note"), result = el("batch-result");
   const compare = el("compare-repeats"), run = el("batch-run"), save = el("batch-download");
   const count = (hits, total) => total ? number.format(hits) + " از " + number.format(total) : "—";
   const output = (row, side, key) => row[side][key].command || negative;
   let list = [], csv = "";
+  const enroll = el("voice-enroll"), remove = el("voice-clear"), message = el("voice-note");
+
+  function updateProfile(profile) {
+    const score = el("voice-score");
+    score.hidden = remove.hidden = !profile;
+    el("personal-active").hidden = !profile;
+    score.textContent = profile ? "فعال برای " + number.format(profile.commands) +
+      " فرمان · آزمون با کنار گذاشتن هر نوبت از نمونه‌ها · عمومی " + count(profile.original, profile.count) +
+      " درست، شخصی " + count(profile.matched, profile.count) + " درست، " + number.format(profile.wrong) +
+      " اشتباه و " + number.format(profile.rejected) +
+      " رد. این نتیجه برای همان گوینده است. حالا با صدایی تازه در تب آزمون امتحان کن." : "";
+  }
+
+  async function customize(clearProfile) {
+    pauseAudio();
+    setPhase("processing");
+    message.classList.remove("error");
+    message.textContent = clearProfile ? "در حال حذف…" : "در حال مقایسهٔ نوبت‌های ضبط…";
+    try {
+      const examples = [];
+      if (!clearProfile) {
+        const eligible = list.filter(entry => paired.has(entry.actual.slice(0, 2)));
+        if (eligible.length < 6 || eligible.length > 30 || eligible.some(r => !r.repeat)) {
+          throw Error("۶ تا ۳۰ نمونهٔ شماره‌دار از فرمان‌های جفتی انتخاب کن.");
+        }
+        for (const {file, actual, repeat} of eligible) {
+          const pcm = new Uint8Array(await decodeWav(file));
+          if (!pcm.length || pcm.length > 6*32000) throw Error("هر نمونه باید حداکثر ۶ ثانیه باشد.");
+          let binary = "";
+          for (let i=0; i<pcm.length; i+=8192) {
+            binary += String.fromCharCode(...pcm.subarray(i, i+8192));
+          }
+          examples.push({label: actual, repeat, audio: btoa(binary)});
+        }
+      }
+      const state = await request("/api/personal", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(clearProfile ? {clear:true} : {examples})
+      });
+      render(state);
+      message.textContent = clearProfile ? "نمونه‌ها حذف شدند و مدل سوم به حالت عمومی برگشت." :
+        number.format(examples.length) + " نمونهٔ فرمان‌های جفتی در حافظهٔ موقت فعال شد.";
+    } catch (e) {
+      message.textContent = e.message;
+      message.classList.add("error");
+    } finally {
+      setPhase("ready");
+    }
+  }
+  enroll.onclick = () => customize(false);
+  remove.onclick = () => customize(true);
+
 
   function invalidate() {
     csv = "";
@@ -95,9 +148,10 @@ export function createBatch({el, commandName, decision, keys, number, request, s
   function clear() {
     list = [];
     input.value = "";
-    run.disabled = true;
+    run.disabled = enroll.disabled = true;
+    message.textContent = "";
     el("batch-clear").hidden = true;
-    note.textContent = "نام فرمان‌ها فقط برای ارزیابی است.";
+    note.textContent = "برای مقایسه یا شخصی‌سازی، فایل‌ها را انتخاب کن.";
     invalidate();
   }
   input.onchange = () => {
@@ -110,7 +164,7 @@ export function createBatch({el, commandName, decision, keys, number, request, s
     }
     list = files.map(f => parseFile(f, labels())).filter(Boolean);
     invalidate();
-    run.disabled = !list.length;
+    run.disabled = enroll.disabled = !list.length;
     el("batch-clear").hidden = !list.length;
     if (files.length > list.length) {
       const skipped = number.format(files.length-list.length) + " فایل با نام یا حجم نامعتبر کنار گذاشته شد.";
@@ -209,5 +263,5 @@ export function createBatch({el, commandName, decision, keys, number, request, s
       setPhase("ready");
     }
   };
-  return {invalidate, clear, hasFiles: () => list.length > 0};
+  return {invalidate, clear, updateProfile, hasFiles: () => list.length > 0};
 }

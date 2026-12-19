@@ -247,3 +247,16 @@ input[type=checkbox] { accent-color:var(--accent); vertical-align:middle; }
 .batch td, .batch th { font-size:.8rem; }
 .batch small { display:block; line-height:1.75; }
 #batch-result details { margin-top:12px; }
+
+.personal-options { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.personal-options h2 { font-size: .96rem; }
+#voice-note:empty { display: none; }
+#voice-note { margin: 10px 0 0; }
+.personal-status {
+  background: var(--tint);
+  color: var(--accent-hover);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: .85rem;
+}

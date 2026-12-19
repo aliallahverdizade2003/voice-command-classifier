@@ -56,7 +56,8 @@ def trial_csv(rows, profile=""):
         groups.append(("filtered_", "filtered"))
     writer.writerow(["time_utc", "participant", "device", "source", "expected", "mode", "release",
                      "profile", "duration_s", "rms_dbfs", "peak_dbfs", "clipped_samples"] +
-                    [prefix + k + "_" + f for prefix, _ in groups for k in KEYS for f in fields])
+                    [prefix + k + "_" + f for prefix, _ in groups for k in KEYS for f in fields] +
+                    [prefix + "temporal_via_templates" for prefix, _ in groups])
     for row in rows:
         result, actual = row["prediction"], row["actual"]
         line = [row["time"], result["participant"], result["device"], result["source"], actual,
@@ -68,5 +69,6 @@ def trial_csv(rows, profile=""):
                 decision = pred["command"] or NEGATIVE
                 line.extend([decision, int(decision == actual), pred["candidate"], pred["confidence"],
                              pred["reason"], pred["model_id"]])
+        line.extend(int(result[name]["temporal"].get("via_templates", False)) for _, name in groups)
         writer.writerow(line)
     return output.getvalue().encode("utf-8-sig")

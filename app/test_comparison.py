@@ -156,6 +156,105 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual(list(map(sum, matrix)), [8]*14 + [29])
                 self.assertTrue(all(len(row) == len(LABELS) for row in matrix))
 
+    def test_only_temporal_uses_offset_averaging(self):
+        from temporal_views import shifted, view_logits
+        net = self.models["temporal"]
+        self.assertIsNone(self.models["baseline"].offsets)
+        self.assertIsNone(self.models["paired"].offsets)
+        self.assertEqual(net.offsets, (0, -5, 5))
+        self.assertEqual(net.threshold, .70)
+        x = torch.arange(5).reshape(1, 1, 5)
+        self.assertEqual(shifted(x, -2).flatten().tolist(), [2, 3, 4, 0, 0])
+        self.assertEqual(shifted(x, 2).flatten().tolist(), [0, 0, 0, 1, 2])
+        with torch.inference_mode():
+            mel = torch.rand(2, net.config.n_mels, 301)
+            batch = view_logits(net.net, mel, net.offsets)
+            expected = torch.stack([net.net(shifted(mel, s)) for s in net.offsets])
+            torch.testing.assert_close(batch, expected, atol=1e-5, rtol=1e-5)
+
+    def test_dtw_matches_constrained_path(self):
+        rng = np.random.default_rng(42)
+        a, b = rng.normal(size=(11, 13)), rng.normal(size=(17, 13))
+        m, n = len(a), len(b)
+        path = np.full((m+1, n+1), np.inf)
+        path[0, 0] = 0
+        for i in range(1, m+1):
+            for j in range(max(1, round(n*(i/m-.28))), min(n, round(n*(i/m+.28)))+1):
+                path[i, j] = np.linalg.norm(a[i-1]-b[j-1]) + min(
+                    path[i-1, j], path[i, j-1], path[i-1, j-1])
+        self.assertAlmostEqual(app.personal.distance(a, b), path[m, n] / max(m, n))
+
+    def test_template_gates_and_preserved_network_scores(self):
+        a, b = LABELS[9:11]
+        def frames(value):
+            return np.full((20, 13), value, dtype=np.float32)
+
+        bank = app.personal.References([app.personal.Example(label, i, frames(v+i), b"")
+                                        for label, v in [(a, 0), (b, 10)] for i in (0, 1)])
+        uncertain = dict(candidate=a, confidence=.59, runner_up=b, runner_confidence=.4,
+                         command=None, uncertain=True, reason="low_confidence")
+        accepted = dict(uncertain, command=a, uncertain=False, reason=None, confidence=.91, runner_confidence=.05)
+        for raw in (uncertain, accepted):
+            resolved = bank.resolve(raw, frames(10.3))
+            self.assertTrue(resolved["via_templates"])
+            self.assertEqual(resolved["command"], b)
+            self.assertEqual(resolved["confidence"], raw["confidence"])
+            self.assertEqual(resolved["candidate"], a)
+            self.assertIs(bank.resolve(raw, frames(40)), raw)
+        for reject in (dict(uncertain, candidate=NEGATIVE), dict(uncertain, candidate=None),
+                       dict(uncertain, candidate=LABELS[4]), dict(uncertain, runner_up=NEGATIVE),
+                       dict(uncertain, runner_confidence=.11)):
+            self.assertIs(bank.resolve(reject, frames(10.3)), reject)
+
+    def test_local_personalization_and_trial_isolation(self):
+        import base64
+        from unittest.mock import patch
+        session = app.ModelSession(self.models)
+        # Deterministic generated audio only. No user recordings required for testing.
+        t = np.arange(RATE // 3) / RATE
+        samples = []
+        for label, frequency in ((LABELS[2], 490), (LABELS[3], 750)):
+            for repeat in range(1, 4):
+                pcm = (4800*np.sin(2*np.pi*(frequency + repeat*12)*t)).astype("<i2").tobytes()
+                samples.append(dict(label=label, repeat=repeat, audio=base64.b64encode(pcm).decode()))
+
+        batches = []
+        original = app.personal.References
+        def track(examples):
+            batches.append({x.repeat for x in examples})
+            return original(examples)
+
+        with patch.object(app.personal, "References", side_effect=track):
+            active = session.customize({"examples": samples})
+        self.assertEqual(batches[0], {1, 2, 3})
+        self.assertCountEqual(batches[1:], [{1, 2}, {2, 3}, {1, 3}])
+        for key in ("baseline", "paired"):
+            self.assertIs(active[key], self.models[key])
+        profile = active["temporal"]
+        self.assertNotEqual(profile.model_id, self.models["temporal"].model_id)
+        self.assertEqual(profile.summary["count"], 6)
+        self.assertEqual(sum(profile.summary[k] for k in ("matched", "wrong", "rejected")), 6)
+        self.assertEqual(profile.predict(bytes(2*RATE), RATE)["reason"], "quiet")
+        with self.assertRaises(app.personal.ProfileError):
+            profile.predict(pcm, RATE)
+        for invalid in (samples[:-1], samples + [samples[0]], samples[:-1] +
+                        [dict(samples[-1], audio=samples[0]["audio"])], ["bad"]*6):
+            with self.assertRaises(app.personal.ProfileError):
+                session.customize({"examples": invalid})
+            self.assertIs(session.active, active)
+        outputs = app.predict_all(active, bytes(RATE*2))
+        trial = dict(outputs=outputs, source="wav", participant="", device="phone", duration=1,
+                     rms=None, peak=None, clips=0)
+        app.add_prediction(self.path, self.base, trial, NEGATIVE)
+        state = app.state(self.path, active)
+        self.assertEqual(state["stats"]["temporal"]["total"], 1)
+        self.assertNotIn("frames", json.dumps(state))
+        self.assertNotIn(samples[0]["audio"], json.dumps(state))
+        self.assertIs(session.customize({"clear": True}), self.models)
+        self.assertEqual(app.state(self.path, self.models)["stats"]["temporal"]["total"], 0)
+        restored = session.customize({"examples": list(reversed(samples))})
+        self.assertEqual(restored["temporal"].model_id, profile.model_id)
+
     def test_real_wav_and_identical_no_filter_results(self):
         from dataset import pcm_info
         path = app.PROJECT / "datasets/Ultrasound_Voice_Dataset/09_color_doppler/Color Doppler_real_101.wav"

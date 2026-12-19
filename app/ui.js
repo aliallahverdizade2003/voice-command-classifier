@@ -67,6 +67,8 @@ function setPhase(value) {
   el("batch-pick").disabled = busy;
   el("batch-run").disabled = busy || !batch.hasFiles();
   el("batch-clear").disabled = busy;
+  el("voice-enroll").disabled = busy || !batch.hasFiles();
+  el("voice-clear").disabled = busy;
   el("compare-repeats").disabled = busy;
   document.querySelectorAll("#filters input").forEach(x => x.disabled = busy);
   if (labMode && value === "starting") {
@@ -116,13 +118,21 @@ function verdict(pred, actual) {
 function resultCard(parent, key, pred, actual, filtered) {
   const card = append(parent, "div", "", "result-card");
   const header = append(card, "div", "", "result-head");
-  append(header, "span", current.models[key].name, "result-label");
+  const previous = key === "temporal" && pred && !pred.personal && pred.model_id !== current.temporal_default_id;
+  const name = previous ? "کانولوشن زمانی · نسخهٔ قبلی" : current.models[key].name;
+  append(header, "span", name + (pred?.personal ? " · شخصی" : ""), "result-label");
   const mark = verdict(pred, actual);
   if (mark) append(header, "span", mark === "good" ? "درست" : "اشتباه", "badge " + mark);
   const title = append(card, "div", "", "result-head");
   append(title, "bdi", decision(pred), "prediction");
   if (pred?.confidence != null) {
-    append(title, "span", percent.format(pred.confidence), "score");
+    if (pred.via_templates) {
+      append(title, "span", "تطبیق صدا", "score");
+      append(card, "div", "گزینهٔ اول شبکه · " + commandName(pred.candidate) + " · " +
+        percent.format(pred.confidence), "confidence");
+    } else {
+      append(title, "span", percent.format(pred.confidence), "score");
+    }
     if (pred.reason === "low_confidence") {
       append(card, "div", "گزینهٔ ردشده · " + commandName(pred.candidate), "confidence");
     }
@@ -132,7 +142,8 @@ function resultCard(parent, key, pred, actual, filtered) {
     }
   }
   if (filtered) {
-    const score = filtered.confidence == null ? "" : " · " + percent.format(filtered.confidence);
+    const score = filtered.via_templates ? " · تطبیق صدا" :
+      filtered.confidence == null ? "" : " · " + percent.format(filtered.confidence);
     const ok = verdict(filtered, actual);
     append(card, "div", "با فیلتر · " + decision(filtered) + score +
       (ok ? ok === "good" ? " · درست" : " · اشتباه" : ""), "variant " + ok);
@@ -141,6 +152,7 @@ function resultCard(parent, key, pred, actual, filtered) {
 
 function render(data) {
   current = data;
+  batch.updateProfile(data.personal);
   el("version").textContent = data.version === "source" ? "Local" : data.version;
   el("total").textContent = number.format(data.stats.baseline.total);
   for (const key of keys) {
@@ -158,7 +170,8 @@ function render(data) {
     cells(row, source + (p.device ? " · " + deviceName(p.device) : ""));
     cells(row, entry.actual ? commandName(entry.actual) : entry.correct === null ? "ثبت نشده" : "—");
     for (const key of keys) {
-      cells(row, decision(p.outputs[key]), verdict(p.outputs[key], entry.actual));
+      cells(row, decision(p.outputs[key]) + (p.outputs[key]?.personal ? " · شخصی" : ""),
+            verdict(p.outputs[key], entry.actual));
     }
   }
   const last = data.pending || data.history[0];
@@ -373,7 +386,7 @@ function showRecording(pcm) {
 
 function predictPcm(pcm, expected, participant, source) {
   const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(MODEL_RATE),
-                    "X-Audio-Source": source };
+                    "X-Audio-Source": source, "X-Temporal-Id": current.models.temporal.id };
   if (expected) headers["X-Expected-Command"] = expected;
   if (participant) headers["X-Study-Participant"] = participant;
   if (el("device").value) headers["X-Device"] = el("device").value;
@@ -529,7 +542,7 @@ addEventListener("pagehide", (event) => {
 
 const batch = createBatch({el, commandName, decision, keys, number, request, setPhase,
                            models: () => current.models, labels: () => current.labels,
-                           decodeWav, selectedFilters, profileName, pauseAudio});
+                           decodeWav, selectedFilters, profileName, pauseAudio, render});
 
 setPhase("loading");
 try {

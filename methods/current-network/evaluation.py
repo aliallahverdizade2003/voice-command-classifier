@@ -192,7 +192,8 @@ def predict_audio(file, output_dir=None):
     """Predict an audio file and report uncertainty using the frozen validation policy."""
     root = Path(output_dir or "outputs/current_network_v1")
     checkpoint = root / "best_model.pth"
-    policy = json.loads((root / "best_config.json").read_text())["calibration"]
+    settings = json.loads((root / "best_config.json").read_text())
+    policy = settings["calibration"]
     device = model_device()
     model, config = load_model(checkpoint, device)
     decoded = subprocess.run(
@@ -206,7 +207,12 @@ def predict_audio(file, output_dir=None):
         return {"command": None, "confidence": None, "uncertain": True, "reason": "near-silent audio"}
     sample = fixed_waveform(torch.from_numpy(x), config.crop)
     mel = mel_transform(config)(sample)[None].to(device)
-    result, confidence, candidate = apply_threshold(model(mel).cpu(), policy["temperature"], policy["threshold"])
+    if "mel_offsets" in settings:
+        from temporal_views import view_logits
+        logits = view_logits(model, mel, settings["mel_offsets"]).mean(0)
+    else:
+        logits = model(mel)
+    result, confidence, candidate = apply_threshold(logits.cpu(), policy["temperature"], policy["threshold"])
     rejected = int(result[0]) == NEG_INDEX
     return {"command": None if rejected else LABELS[int(result[0])],
             "candidate": LABELS[int(candidate[0])], "confidence": float(confidence[0]), "uncertain": rejected}

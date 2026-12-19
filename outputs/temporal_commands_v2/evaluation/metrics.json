@@ -1,0 +1,342 @@
+{
+  "v1": {
+    "clean": {
+      "count": 112,
+      "correct": 98,
+      "accuracy": 0.875,
+      "wrong": 3,
+      "rejected": 11,
+      "false_acceptance_rate": null,
+      "pair_confusions": 1,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 2,
+          "second_rejected": 1,
+          "first_correct": 6,
+          "second_correct": 7
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 7
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 1,
+          "first_rejected": 1,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 7
+        }
+      ]
+    },
+    "simulated_channel": {
+      "count": 112,
+      "correct": 82,
+      "accuracy": 0.7321428571428571,
+      "wrong": 3,
+      "rejected": 27,
+      "false_acceptance_rate": null,
+      "pair_confusions": 1,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 3,
+          "second_rejected": 1,
+          "first_correct": 5,
+          "second_correct": 7
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 2,
+          "second_rejected": 2,
+          "first_correct": 6,
+          "second_correct": 6
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 1,
+          "first_rejected": 1,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 7
+        }
+      ]
+    },
+    "narrowband": {
+      "count": 112,
+      "correct": 81,
+      "accuracy": 0.7232142857142857,
+      "wrong": 7,
+      "rejected": 24,
+      "false_acceptance_rate": null,
+      "pair_confusions": 0,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 8
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 3,
+          "second_rejected": 4,
+          "first_correct": 5,
+          "second_correct": 4
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 1,
+          "first_correct": 7,
+          "second_correct": 7
+        }
+      ]
+    },
+    "negative_check": {
+      "count": 29,
+      "correct": 22,
+      "accuracy": 0.7586206896551724,
+      "wrong": 0,
+      "rejected": 0,
+      "false_acceptance_rate": 0.2413793103448276,
+      "pair_confusions": 0,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 0,
+          "second_correct": 0
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 0,
+          "second_correct": 0
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 0,
+          "second_correct": 0
+        }
+      ]
+    }
+  },
+  "v2": {
+    "clean": {
+      "count": 112,
+      "correct": 103,
+      "accuracy": 0.9196428571428571,
+      "wrong": 1,
+      "rejected": 8,
+      "false_acceptance_rate": null,
+      "pair_confusions": 0,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 8
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 7
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 1,
+          "first_correct": 7,
+          "second_correct": 7
+        }
+      ]
+    },
+    "simulated_channel": {
+      "count": 112,
+      "correct": 86,
+      "accuracy": 0.7678571428571429,
+      "wrong": 1,
+      "rejected": 25,
+      "false_acceptance_rate": null,
+      "pair_confusions": 0,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 3,
+          "second_rejected": 0,
+          "first_correct": 5,
+          "second_correct": 8
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 2,
+          "second_rejected": 1,
+          "first_correct": 6,
+          "second_correct": 7
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 1,
+          "first_correct": 7,
+          "second_correct": 7
+        }
+      ]
+    },
+    "narrowband": {
+      "count": 112,
+      "correct": 84,
+      "accuracy": 0.75,
+      "wrong": 6,
+      "rejected": 22,
+      "false_acceptance_rate": null,
+      "pair_confusions": 0,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 0,
+          "first_correct": 7,
+          "second_correct": 8
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 2,
+          "second_rejected": 1,
+          "first_correct": 6,
+          "second_correct": 5
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 1,
+          "second_rejected": 1,
+          "first_correct": 7,
+          "second_correct": 7
+        }
+      ]
+    },
+    "negative_check": {
+      "count": 29,
+      "correct": 24,
+      "accuracy": 0.8275862068965517,
+      "wrong": 0,
+      "rejected": 0,
+      "false_acceptance_rate": 0.1724137931034483,
+      "pair_confusions": 0,
+      "doppler_as_auto_gain": 0,
+      "pairs": [
+        {
+          "first": "09_color_doppler",
+          "second": "10_power_doppler",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 0,
+          "second_correct": 0
+        },
+        {
+          "first": "03_decrease_depth",
+          "second": "02_increase_depth",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 0,
+          "second_correct": 0
+        },
+        {
+          "first": "05_decrease_gain",
+          "second": "04_increase_gain",
+          "first_as_second": 0,
+          "second_as_first": 0,
+          "first_rejected": 0,
+          "second_rejected": 0,
+          "first_correct": 0,
+          "second_correct": 0
+        }
+      ]
+    }
+  }
+}

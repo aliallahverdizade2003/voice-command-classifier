@@ -26,8 +26,9 @@
         <article class="stat"><span>آزمون‌های مشترک</span><strong id="total">۰</strong></article>
         <article class="stat"><span>دقت مدل اصلی</span><strong id="accuracy-baseline">—</strong></article>
         <article class="stat"><span>دقت ریزآموزی جفت‌ها</span><strong id="accuracy-paired">—</strong></article>
-        <article class="stat"><span>دقت کانولوشن زمانی</span><strong id="accuracy-temporal">—</strong></article>
+        <article class="stat"><span>دقت کانولوشن زمانی ۲</span><strong id="accuracy-temporal">—</strong></article>
       </section>
+      <p class="personal-status" id="personal-active" hidden>مدل سوم از نمونه‌های شخصی استفاده می‌کند. آمار فقط برای همین تنظیم است. تغییر یا حذف از آزمایشگاه صدا.</p>
       <div class="workspace">
         <div class="stack">
           <section class="panel command-test" aria-labelledby="command-heading">
@@ -159,19 +160,30 @@
         <p id="lab-info" role="status" class="muted">با تغییر فیلترها، مقایسه خودکار به‌روز می‌شود.</p>
       </div>
       <details class="panel batch" id="batch">
-        <summary>آزمون گروهی فایل‌های WAV</summary>
+        <summary>آزمون گروهی WAV و شخصی‌سازی مدل سوم</summary>
         <p class="muted">تا ۶۰ فایل را با هم انتخاب کن. نام فایل باید شامل فرمان و شمارهٔ تکرار باشد، مثل <bdi>Color Doppler 1.wav</bdi>. نام «صدای محیط» هم پذیرفته می‌شود. هیچ صدایی در سابقه ذخیره نمی‌شود.</p>
         <input type="file" id="batch-files" accept=".wav" multiple hidden>
         <div class="buttons">
           <button class="secondary" id="batch-pick">انتخاب چند فایل</button>
           <label class="toggle"><input id="compare-repeats" type="checkbox"> بررسی شباهت تکرارها با MFCC و DTW</label>
         </div>
-        <p class="muted" id="batch-note" role="status">نام فرمان‌ها فقط برای ارزیابی است.</p>
+        <p class="muted" id="batch-note" role="status">برای مقایسه یا شخصی‌سازی، فایل‌ها را انتخاب کن.</p>
         <div class="buttons">
           <button class="primary" id="batch-run" disabled>مقایسهٔ قبل و بعد</button>
           <button class="secondary" id="batch-download" hidden>دانلود CSV</button>
           <button class="secondary" id="batch-clear" hidden>پاک کردن فهرست</button>
         </div>
+        <section class="personal-options" aria-labelledby="personal-title">
+          <h2 id="personal-title">صدای من برای مدل سوم</h2>
+          <p class="muted">از بالا برای هر دو طرف یک جفت، حداقل ۳ ضبط جدا با شماره‌های یکسان انتخاب کن. هر فایل حداکثر ۶ ثانیه، مثل <bdi>Power Doppler 1.wav</bdi> و <bdi>Color Doppler 1.wav</bdi>. جفت‌های <bdi>Increase / Decrease</bdi> برای <bdi>Gain</bdi> و <bdi>Depth</bdi> هم پشتیبانی می‌شوند.</p>
+          <p class="muted">فقط مدل سوم در تب آزمون شخصی می‌شود. نمونه‌های خام برای مقایسه استفاده می‌شوند. ویژگی‌های صدا تا توقف برنامه در حافظهٔ لپ‌تاپ می‌مانند. آزمایشگاه و گزارش مرجع همیشه مدل عمومی را نشان می‌دهند.</p>
+          <div class="buttons">
+            <button class="secondary" id="voice-enroll" disabled>شخصی‌سازی مدل سوم با این فایل‌ها</button>
+            <button class="secondary" id="voice-clear" hidden>حذف نمونه‌های شخصی</button>
+          </div>
+          <p id="voice-note" class="muted" role="status"></p>
+          <p id="voice-score" class="personal-status" hidden></p>
+        </section>
         <div id="batch-result"></div>
       </details>
       <p class="muted" id="lab-diagnostics" hidden></p>

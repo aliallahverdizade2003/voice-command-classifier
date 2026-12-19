@@ -1,4 +1,4 @@
-"""Local microphone test bench for the project's selected CNN."""
+"""Local microphone test bench for three command classifiers."""
 import argparse
 import base64
 from contextlib import closing, contextmanager
@@ -15,7 +15,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import threading
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 import numpy as np
@@ -35,11 +35,12 @@ COMPARISON_PATHS = {
                PAIRED_OUTPUT / "evaluation/app_comparison_config.json"),
     "temporal": (TEMPORAL_OUTPUT / "best_model.pth", TEMPORAL_OUTPUT / "best_config.json"),
 }
-COMPARISON_LABELS = {"paired": "مدل ریزآموزی جفت‌ها", "temporal": "شبکهٔ کانولوشن زمانی"}
+COMPARISON_LABELS = {"paired": "ریزآموزی جفت‌ها", "temporal": "کانولوشن زمانی"}
 sys.path.insert(0, str(MODULE_DIR))
 from dataset import LABELS, NEGATIVE, RATE
 from network import Experiment, fixed_waveform, mel_transform
 from classifiers import LEGACY_ARCH, create_model
+import bench
 
 
 MAX_SECONDS = 60
@@ -50,6 +51,7 @@ MIC_LOW_FREQUENCY_FRACTION = .15
 WEB_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/ui.js": ("ui.js", "text/javascript; charset=utf-8"),
+    "/reports.js": ("reports.js", "text/javascript; charset=utf-8"),
     "/capture.js": ("capture.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/fonts/Vazir-Regular.woff2": ("fonts/Vazir-Regular.woff2", "font/woff2"),
@@ -96,7 +98,7 @@ def clean_microphone(x):
 class Predictor:
     def __init__(self, directory, comparison=False, *, comparison_profile="paired"):
         checkpoint, settings = directory / "best_model.pth", directory / "best_config.json"
-        self.label = "مدل فعلی"
+        self.label = "مدل اصلی"
         if comparison:
             self.label = COMPARISON_LABELS[comparison_profile]
             checkpoint, settings = COMPARISON_PATHS[comparison_profile]
@@ -166,14 +168,17 @@ class Predictor:
         with self._lock:
             segment = fixed_waveform(x, self.config.crop)
             probabilities = (self.net(self.mel(segment)[None])[0] / self.temperature).softmax(0)
-            score, candidate = probabilities.max(0)
+            scores, candidates = probabilities.topk(2)
+            score, candidate = scores[0], candidates[0]
         confidence = float(score)
         if not np.isfinite(confidence):
             raise ValueError("The model returned a non-finite probability.")
         label = LABELS[int(candidate)]
         uncertain = label == NEGATIVE or confidence < self.threshold
         return dict(command=None if uncertain else label, candidate=label, confidence=confidence,
-                    uncertain=uncertain, reason="low_confidence" if uncertain else None, duration=duration)
+                    uncertain=uncertain, duration=duration, runner_up=LABELS[int(candidates[1])],
+                    runner_confidence=float(scores[1]),
+                    reason="negative" if label == NEGATIVE else "low_confidence" if uncertain else None)
 
 
 @contextmanager
@@ -198,50 +203,75 @@ def initialize_stats(path):
         db.execute("CREATE INDEX IF NOT EXISTS trials_model_idx ON trials(model, id)")
 
 
-def state(path, predictor, comparison=None):
+def model_info(models):
+    return {k: dict(name=m.label, id=m.model_id, threshold=m.threshold) for k, m in models.items()}
+
+
+def history_rows(path, models):
+    """Read old trials without fabricating a prediction for a model that never ran."""
     with open_stats(path) as db:
-        stats = dict(db.execute("""SELECT count(*) AS total,
-            count(correct) AS answered,
-            coalesce(sum(correct), 0) AS correct
-            FROM trials WHERE model = ?""", (predictor.model_id,)).fetchone())
-        recents = db.execute("""SELECT id, time, prediction, correct, actual, release
-            FROM trials WHERE model = ? ORDER BY id DESC LIMIT 12""", (predictor.model_id,)).fetchall()
+        records = db.execute("""SELECT id, time, prediction, correct, actual, release
+            FROM trials WHERE model = ? ORDER BY id DESC""", (models["baseline"].model_id,))
+        for record in records:
+            row = dict(record)
+            result = json.loads(row["prediction"])
+            if "outputs" not in result:
+                outputs = {"baseline": {**result, "model_id": models["baseline"].model_id}}
+                old = result.get("comparison")
+                if old:
+                    for key in bench.KEYS[1:]:
+                        if old.get("model_id") == models[key].model_id:
+                            outputs[key] = old
+                result["outputs"] = outputs
+            if row["correct"] and not row["actual"]:
+                row["actual"] = result["outputs"]["baseline"]["command"] or NEGATIVE
+            row["mode"] = result.get("mode", "free")
+            row["prediction"] = result
+            yield row
 
-    history = []
-    for row in recents:
-        prediction = json.loads(row["prediction"])
-        history.append({**dict(row), "mode": prediction.pop("mode", "free"), "prediction": prediction})
-    stats["incorrect"] = stats["answered"] - stats["correct"]
-    stats["accuracy"] = stats["correct"] / stats["answered"] if stats["answered"] else None
-    pending = next((r for r in history if r["correct"] is None), None)
-    return dict(model=predictor.config.name, model_id=predictor.model_id, version=predictor.version,
-                labels=LABELS, stats=stats, history=history, pending=pending,
-                comparison_available=comparison is not None,
-                comparison_label=comparison.label if comparison is not None else None)
+
+def comparable(row, models):
+    return row["actual"] in LABELS and all(
+        row["prediction"]["outputs"].get(k, {}).get("model_id") == m.model_id
+        for k, m in models.items()
+    )
 
 
-def comparison_csv(path, predictor, comparison):
-    with open_stats(path) as db:
-        rows = db.execute("""SELECT time, actual, correct, prediction FROM trials
-            WHERE model = ? AND json_extract(prediction, '$.comparison.model_id') = ?
-            ORDER BY id""", (predictor.model_id, comparison.model_id)).fetchall()
+def state(path, models):
+    rows = list(history_rows(path, models))
+    matched = [r for r in rows if comparable(r, models)]
+    pending = next((r for r in rows if r["correct"] is None), None)
+    return dict(models=model_info(models), labels=LABELS, version=models["baseline"].version,
+                history=rows[:12], pending=pending, total=len(rows),
+                stats=bench.report(matched)["stats"],
+                profiles=sorted({r["prediction"]["profile"] for r in matched if r["prediction"].get("profile")}))
+
+
+def select_trials(path, models, query):
+    choices = {"source": ("microphone", "wav"), "device": bench.DEVICES,
+               "participant": ("1", "2", "3", "4", "5"), "profile": bench.PROFILES}
+    if any(k not in choices or len(v) != 1 or v[0] not in choices[k] for k, v in query.items()):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "فیلتر گزارش معتبر نیست.")
+    return [r for r in history_rows(path, models) if comparable(r, models) and
+            all(r["prediction"].get(k) == v[0] for k, v in query.items())]
+
+
+def archive_csv(path, models):
+    # Include partial historical comparisons and pending tests, even when they cannot be scored.
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    writer.writerow(("time_utc", "participant", "expected", "baseline", "baseline_correct",
-                     "experimental", "experimental_correct", "baseline_model", "experimental_model", "source",
-                     "experimental_name"))
-    for row in rows:
-        result = json.loads(row["prediction"])
-        paired = result["comparison"]
-        writer.writerow((row["time"], result.get("participant", ""), row["actual"],
-                         result["command"] or NEGATIVE, row["correct"], paired["command"] or NEGATIVE,
-                         int(paired["correct"]), predictor.model_id, paired["model_id"], result.get("source", ""),
-                         paired.get("label", comparison.label)))
+    writer.writerow(("time_utc", "release", "participant", "device", "source", "expected",
+                     "baseline_correct", "prediction_json"))
+    for row in history_rows(path, models):
+        result = row["prediction"]
+        writer.writerow((row["time"], row["release"], result.get("participant"), result.get("device"),
+                         result.get("source"), row["actual"], row["correct"], json.dumps(result, ensure_ascii=False)))
     return output.getvalue().encode("utf-8-sig")
 
 
 def add_prediction(path, predictor, result, expected=None):
-    correct = None if expected is None else int((result["command"] or NEGATIVE) == expected)
+    baseline = result["outputs"]["baseline"]["command"] or NEGATIVE
+    correct = None if expected is None else int(baseline == expected)
     if expected is not None:
         result = {**result, "mode": "targeted"}
     with open_stats(path) as db:
@@ -267,22 +297,36 @@ def reset_history(path, predictor, payload):
 def record_feedback(path, predictor, payload):
     if not isinstance(payload, dict):
         raise ApiError(HTTPStatus.BAD_REQUEST, "اطلاعات بازخورد معتبر نیست.")
-    trial, correct, actual = payload.get("id"), payload.get("correct"), payload.get("actual")
-    trial_time = payload.get("time")
-    if (type(trial) is not int or not isinstance(trial_time, str) or type(correct) is not bool
-            or (actual is not None and actual not in LABELS)):
-        raise ApiError(HTTPStatus.BAD_REQUEST, "اطلاعات بازخورد معتبر نیست.")
+    trial, timestamp = payload.get("id"), payload.get("time")
+    actual = payload.get("actual")
+    if type(trial) is not int or not isinstance(timestamp, str) or actual not in LABELS:
+        raise ApiError(HTTPStatus.BAD_REQUEST, "فرمان واقعی را انتخاب کن.")
     with open_stats(path) as db:
-        saved = db.execute("""UPDATE trials SET correct = ?, actual = ?
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("""SELECT prediction FROM trials
             WHERE id = ? AND model = ? AND time = ? AND correct IS NULL""",
-                           (int(correct), actual if not correct else None, trial, predictor.model_id, trial_time))
-        if not saved.rowcount:
+                         (trial, predictor.model_id, timestamp)).fetchone()
+        if row is None:
             raise ApiError(HTTPStatus.CONFLICT, "این آزمون قبلاً بررسی شده یا پیدا نشد.")
+        result = json.loads(row["prediction"])
+        decision = result["outputs"]["baseline"] if "outputs" in result else result
+        correct = (decision["command"] or NEGATIVE) == actual
+        db.execute("UPDATE trials SET correct = ?, actual = ? WHERE id = ?", (int(correct), actual, trial))
 
 
-def lab_analysis(pcm, filters, models):
-    """Compare the same mono PCM before and after the selected offline filters."""
-    if len(pcm) % 2 or not filters <= {"hp", "trim", "rms"}:
+def load_models():
+    return {"baseline": Predictor(MODEL_DIR),
+            **{k: Predictor(MODEL_DIR, True, comparison_profile=k) for k in COMPARISON_PATHS}}
+
+
+def predict_all(models, pcm, rate=RATE, microphone=False):
+    return {k: dict(model_id=m.model_id, **m.predict(pcm, rate, microphone=microphone))
+            for k, m in models.items()}
+
+
+def filter_pcm(pcm, filters):
+    """Fixed order, one final PCM quantization. No change to the original recording."""
+    if not pcm or len(pcm) % 2 or not filters.issubset(bench.FILTERS):
         raise ApiError(HTTPStatus.BAD_REQUEST, "ورودی آزمایش معتبر نیست.")
     x = np.frombuffer(pcm, dtype="<i2").astype(np.float64) / 32768
     if "hp" in filters and len(x) > 15:
@@ -296,18 +340,56 @@ def lab_analysis(pcm, filters, models):
             x = x[max(0, active[0]*320-4800):(active[-1]+1)*320+4800]
     if "rms" in filters and np.max(np.abs(x)) >= .005:
         x = x * min(10, .9 / np.max(np.abs(x)), 10**(-30/20) / np.sqrt(np.mean(x*x)))
-    processed = np.clip(np.rint(x * 32768), -32768, 32767).astype("<i2").tobytes()
+    return np.clip(np.rint(x * 32768), -32768, 32767).astype("<i2").tobytes()
 
-    def evaluate(data):
-        return [dict(name=m.label, **m.predict(data, RATE)) for m in models if m is not None]
 
-    return dict(audio=base64.b64encode(processed).decode("ascii"),
-                before=evaluate(pcm), after=evaluate(processed))
+def signal_levels(pcm):
+    x = np.frombuffer(pcm, dtype="<i2").astype(np.float64)
+
+    def db(value):
+        return round(float(20*np.log10(value / 32768)), 2) if value > 0 else None
+
+    return dict(rms=db(np.sqrt(np.mean(x*x))), peak=db(np.max(np.abs(x))),
+                clips=int(np.sum((x == -32768) | (x == 32767))))
+
+
+def spectrum(pcm):
+    """A fixed dB scale allows visual comparison across filters. Pool long recordings in time."""
+    x = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+    if len(x) < 400:
+        x = np.pad(x, (0, 400 - len(x)))
+    _, _, z = signal.stft(x, fs=RATE, nperseg=400, noverlap=240, nfft=512, boundary=None)
+    magnitude = np.abs(z[:-1]).reshape(64, 4, -1).max(axis=1)
+    if magnitude.shape[1] > 480:
+        starts = np.linspace(0, magnitude.shape[1], 480, endpoint=False, dtype=int)
+        magnitude = np.maximum.reduceat(magnitude, starts, axis=1)
+    db = 20 * np.log10(np.maximum(magnitude, 1e-5))
+    pixels = np.clip((db + 90) * 255 / 90, 0, 255).astype(np.uint8)
+    return base64.b64encode(pixels[::-1].tobytes()).decode("ascii")
+
+
+def lab_analysis(pcm, filters, models):
+    processed = filter_pcm(pcm, filters)
+    before = predict_all(models, pcm)
+    after = predict_all(models, processed) if processed != pcm else before
+    return dict(audio=base64.b64encode(processed).decode("ascii"), before=before, after=after,
+                spectra=[spectrum(pcm), spectrum(processed)])
+
+
+def reference_report(models):
+    path = HERE / "reference.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data["ids"] != {k: m.model_id for k, m in models.items()} or tuple(data["labels"]) != LABELS:
+        return None
+    return data["profiles"]
 
 
 class LocalHandler(BaseHTTPRequestHandler):
-    def __init__(self, *args, predictor, database, comparison=None, **kwargs):
-        self.predictor, self.database, self.comparison = predictor, database, comparison
+    def __init__(self, *args, models, database, **kwargs):
+        self.models, self.database = models, database
+        self.predictor = models["baseline"]
         super().__init__(*args, **kwargs)
 
     def send(self, code, payload, kind="application/json; charset=utf-8"):
@@ -349,11 +431,22 @@ class LocalHandler(BaseHTTPRequestHandler):
         try:
             self.check_origin()
             path = urlsplit(self.path).path
-            if path == "/api/state":
-                self.send_json(state(self.database, self.predictor, self.comparison))
-            elif path == "/api/comparison.csv" and self.comparison is not None:
-                self.send(HTTPStatus.OK, comparison_csv(self.database, self.predictor, self.comparison),
-                          "text/csv; charset=utf-8")
+            if path == "/favicon.ico":
+                self.send(HTTPStatus.NO_CONTENT, b"", "image/x-icon")
+            elif path == "/api/state":
+                self.send_json(state(self.database, self.models))
+            elif path in ("/api/report", "/api/comparison.csv"):
+                query = parse_qs(urlsplit(self.path).query)
+                rows = select_trials(self.database, self.models, query)
+                profile = query.get("profile", [""])[0]
+                if path == "/api/report":
+                    self.send_json(bench.report(rows, profile))
+                else:
+                    self.send(HTTPStatus.OK, bench.trial_csv(reversed(rows), profile), "text/csv; charset=utf-8")
+            elif path == "/api/reference":
+                self.send_json(reference_report(self.models))
+            elif path == "/api/archive.csv":
+                self.send(HTTPStatus.OK, archive_csv(self.database, self.models), "text/csv; charset=utf-8")
             elif path in WEB_FILES:
                 name, kind = WEB_FILES[path]
                 self.send(HTTPStatus.OK, (HERE / name).read_bytes(), kind)
@@ -369,7 +462,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                 case "/api/lab":
                     pcm = self.body("application/octet-stream", MAX_SECONDS * RATE * 2)
                     filters = set(self.headers.get("X-Filters", "").split())
-                    self.send_json(lab_analysis(pcm, filters, (self.predictor, self.comparison)))
+                    self.send_json(lab_analysis(pcm, filters, self.models))
                     return
                 case "/api/predict":
                     try:
@@ -390,17 +483,18 @@ class LocalHandler(BaseHTTPRequestHandler):
                     source = self.headers.get("X-Audio-Source")
                     if source is not None and source not in {"microphone", "wav"}:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "نوع ورودی معتبر نیست.")
-                    microphone = source == "microphone"
-                    result = self.predictor.predict(pcm, rate, microphone=microphone)
-                    if source is not None:
-                        result["source"] = source
-                    if expected is not None and self.comparison is not None:
-                        paired = self.comparison.predict(pcm, rate, microphone=microphone)
-                        result["comparison"] = {
-                            **paired, "model_id": self.comparison.model_id, "label": self.comparison.label,
-                            "correct": (paired["command"] or NEGATIVE) == expected,
-                        }
-                        result["participant"] = participant
+                    device = self.headers.get("X-Device", "")
+                    profile = self.headers.get("X-Profile", "")
+                    if device and device not in bench.DEVICES:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "دستگاه ضبط معتبر نیست.")
+                    if profile and (profile not in bench.PROFILES or rate != RATE):
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "تنظیمات پردازش معتبر نیست.")
+                    outputs = predict_all(self.models, pcm, rate, microphone=source == "microphone")
+                    result = dict(outputs=outputs, source=source or "wav", participant=participant,
+                                  device=device, duration=len(pcm)/(2*rate), **signal_levels(pcm))
+                    if profile:
+                        filtered = filter_pcm(pcm, set(profile.split("-")))
+                        result.update(profile=profile, filtered=predict_all(self.models, filtered))
                     add_prediction(self.database, self.predictor, result, expected)
                 case "/api/feedback" | "/api/reset-history":
                     try:
@@ -413,7 +507,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                         record_feedback(self.database, self.predictor, payload)
                 case _:
                     raise ApiError(HTTPStatus.NOT_FOUND, "صفحه پیدا نشد.")
-            self.send_json(state(self.database, self.predictor, self.comparison))
+            self.send_json(state(self.database, self.models))
         except ApiError as exc:
             self.send_json({"error": str(exc)}, exc.status)
         except (RuntimeError, ValueError, sqlite3.Error) as exc:
@@ -428,24 +522,28 @@ def main():
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--comparison", choices=tuple(COMPARISON_PATHS), default="temporal",
-                        help="Model to compare with the current CNN in guided tests")
+                        help="Accepted for older launchers. Both comparisons always run.")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    predictor = Predictor(MODEL_DIR)
-    comparison = Predictor(MODEL_DIR, comparison=True, comparison_profile=args.comparison)
+    models = load_models()
     if args.self_test:
         n = np.arange(24000)
         test_audio = (2000 * np.sin(2 * np.pi * 500 * n / 24000)).astype("<i2").tobytes()
-        output = predictor.predict(test_audio, 24000)
-        assert output["candidate"] in LABELS and np.isfinite(output["confidence"])
-        assert predictor.predict(bytes(RATE * 2), RATE)["uncertain"]
-        assert comparison.predict(test_audio, 24000)["candidate"] in LABELS
-        assert comparison.predict(bytes(RATE * 2), RATE)["uncertain"]
-        print("Loaded and exercised models", predictor.model_id, comparison.model_id, predictor.version)
+        for result in predict_all(models, test_audio, 24000).values():
+            assert result["candidate"] in LABELS and np.isfinite(result["confidence"])
+        assert all(r["reason"] == "quiet" for r in predict_all(models, bytes(RATE * 2)).values())
+        lab = lab_analysis(test_audio, set(bench.FILTERS), models)
+        assert tuple(lab["after"]) == bench.KEYS and lab["audio"]
+        for filename, _ in WEB_FILES.values():
+            assert (HERE / filename).stat().st_size
+        matrices = bench.empty_matrices()
+        bench.score(matrices, NEGATIVE, lab["before"])
+        assert all(bench.summary(matrix)["total"] == 1 for matrix in matrices.values())
+        print("Checked all three models", model_info(models))
         return
     database = data_path() / "trials.sqlite3"
     initialize_stats(database)
-    handler = partial(LocalHandler, predictor=predictor, database=database, comparison=comparison)
+    handler = partial(LocalHandler, models=models, database=database)
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"Open {url} | Stop: Ctrl+C", flush=True)

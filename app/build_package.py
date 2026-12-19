@@ -15,7 +15,7 @@ TEMPORAL = PROJECT / "outputs/temporal_commands_v1/model"
 METHOD = PROJECT / "methods/current-network"
 FILES = (
     "README.md", "local_app.py", "install_deps.py", "start-windows.cmd", "start.sh",
-    "index.html", "styles.css", "ui.js", "capture.js",
+    "index.html", "styles.css", "ui.js", "capture.js", "bench.py", "reports.js", "reference.json",
     "fonts/Vazir-Regular.woff2", "fonts/Vazir-Bold.woff2", "fonts/OFL.txt",
 )
 

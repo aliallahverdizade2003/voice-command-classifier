@@ -22,10 +22,13 @@ class RecorderProcessor extends AudioWorkletProcessor {
 
   process(inputs) {
     if (!this.active) return false;
-    const input = inputs[0]?.[0];
-    if (!input) return true;
-    for (const sample of input) {
-      this.buffer[this.offset++] = sample;
+    const channels = inputs[0];
+    if (!channels?.length) return true;
+    // Some devices ignore channelCount. Match the file path's mono mix.
+    for (let i = 0; i < channels[0].length; i++) {
+      let sum = 0;
+      for (let c = 0; c < channels.length; c++) sum += channels[c][i];
+      this.buffer[this.offset++] = sum / channels.length;
       if (this.offset === this.buffer.length) this.flush();
     }
     return true;

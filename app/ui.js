@@ -1,3 +1,5 @@
+import {createReports, profileName} from "./reports.js";
+
 const el = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat("fa-IR");
 const percent = new Intl.NumberFormat("fa-IR", { style: "percent", maximumFractionDigits: 1 });
@@ -5,10 +7,9 @@ const clock = new Intl.DateTimeFormat("fa-IR", { dateStyle: "short", timeStyle: 
 let current;
 let phase = "loading";
 let recording;
-let correction = false;
 let selectedCommand = null;
 let recordingUrl;
-let labMode = false, lastTest, labPcm;
+let labMode = false, lastTest, lastMicSettings, labPcm;
 const MODEL_RATE = 16000;
 const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
 
@@ -26,37 +27,58 @@ async function request(path, options) {
 }
 
 function status(text, error = false) {
-  if (labMode && error) labMessage(text);
+  if (labMode) {
+    if (error) labMessage(text);
+    return;
+  }
   el("message").textContent = text;
   el("message").classList.toggle("error", error);
 }
 
+const keys = ["baseline", "paired", "temporal"];
+const negative = "14_negative";
+const reports = createReports({el, number, percent, commandName, request, keys});
+const deviceName = value => Array.from(el("device").options).find(o => o.value === value)?.text || "";
+const selectedFilters = () => [...document.querySelectorAll("#filters input:checked")].map(x => x.value).join("-");
+
+function updateProfile() {
+  const profile = selectedFilters();
+  if (!profile) el("with-filters").checked = false;
+  el("with-filters").disabled = phase !== "ready" || !profile;
+  el("active-filters").textContent = profile ? profileName(profile) + " · انتخاب در تب آزمایشگاه" :
+    "برای مقایسه، یک فیلتر را در آزمایشگاه روشن کن.";
+}
+
 function setPhase(value) {
   phase = value;
-  const busy = ["starting", "processing", "recording"].includes(value);
-  el("lab-tab").disabled = el("test-tab").disabled = busy;
-  el("lab-record").disabled = !canRecord || (value !== "ready" && value !== "recording");
-  el("lab-record").textContent = value === "recording" ? "پایان ضبط" : "شروع ضبط";
+  const busy = ["loading", "starting", "processing", "saving", "recording"].includes(value);
+  document.querySelectorAll(".lab-nav button").forEach(button => button.disabled = busy);
+  for (const id of ["lab-record", "record"]) {
+    el(id).disabled = !canRecord || (phase !== "ready" && phase !== "recording");
+    el(id).textContent = phase === "recording" ? "پایان ضبط" :
+      phase === "processing" ? "در حال تحلیل…" : id === "record" ? "ضبط آزاد" : "شروع ضبط";
+  }
   el("lab-pick").disabled = busy;
   el("lab-last").disabled = busy || !lastTest;
-  if (labMode && value === "starting") labMessage("در انتظار میکروفون…");
+  el("open-lab").disabled = busy;
+  document.querySelectorAll("#filters input").forEach(x => x.disabled = busy);
+  if (labMode && value === "starting") {
+    labMessage("در انتظار میکروفون…");
+  }
   if (labMode && value === "recording") labMessage("در حال ضبط، حالا فرمان را بگو.");
-  const button = el("record");
-  button.disabled = !canRecord || (phase !== "ready" && phase !== "recording");
   for (const choice of el("command-choices").querySelectorAll("button")) {
     choice.disabled = !canRecord || phase !== "ready";
     choice.classList.toggle("selected", choice.value === selectedCommand);
   }
-  button.textContent = phase === "recording" ? "پایان ضبط و تشخیص" :
-    phase === "processing" ? "در حال تشخیص" : "شروع ضبط";
-  for (const id of ["participant", "audio-file", "file-command", "file-submit"]) {
+  for (const id of ["participant", "device", "audio-file", "file-command", "file-submit"]) {
     el(id).disabled = phase !== "ready";
   }
+  updateProfile();
   el("microphone").disabled = !canRecord || phase !== "ready";
-  el("reset-history").disabled = !current?.stats.total || !["ready", "feedback"].includes(phase);
-  el("level").hidden = phase !== "recording";
-  el("timer").hidden = phase !== "recording";
-  document.querySelector(".control").classList.toggle("recording", phase === "recording");
+  el("reset-history").disabled = !current?.total || busy;
+  for (const id of ["level", "timer", "lab-level", "lab-timer"]) el(id).hidden = phase !== "recording";
+  document.querySelector(".command-test").classList.toggle("recording", phase === "recording");
+  el("lab-record").classList.toggle("recording", phase === "recording");
 }
 
 function cells(row, value, style = "") {
@@ -65,62 +87,85 @@ function cells(row, value, style = "") {
   if (style) cell.className = style;
 }
 
+function append(parent, tag, text, className = "") {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (className) item.className = className;
+  parent.append(item);
+  return item;
+}
+
+function decision(pred) {
+  if (!pred) return "—";
+  if (pred.command) return commandName(pred.command);
+  return pred.reason === "quiet" ? "صدای ضعیف" : pred.candidate === negative ? "بدون فرمان" : "رد شد";
+}
+
+function verdict(pred, actual) {
+  if (!pred || !actual) return "";
+  return (pred.command || negative) === actual ? "good" : "bad";
+}
+
+function resultCard(parent, key, pred, actual, filtered) {
+  const card = append(parent, "div", "", "result-card");
+  const header = append(card, "div", "", "result-head");
+  append(header, "span", current.models[key].name, "result-label");
+  const mark = verdict(pred, actual);
+  if (mark) append(header, "span", mark === "good" ? "درست" : "اشتباه", "badge " + mark);
+  const title = append(card, "div", "", "result-head");
+  append(title, "bdi", decision(pred), "prediction");
+  if (pred?.confidence != null) {
+    append(title, "span", percent.format(pred.confidence), "score");
+    if (pred.reason === "low_confidence") {
+      append(card, "div", "گزینهٔ ردشده · " + commandName(pred.candidate), "confidence");
+    }
+    if (pred.runner_up) {
+      append(card, "div", "گزینهٔ دوم · " + commandName(pred.runner_up) + " · " +
+        percent.format(pred.runner_confidence), "confidence");
+    }
+  }
+  if (filtered) {
+    const score = filtered.confidence == null ? "" : " · " + percent.format(filtered.confidence);
+    const ok = verdict(filtered, actual);
+    append(card, "div", "با فیلتر · " + decision(filtered) + score +
+      (ok ? ok === "good" ? " · درست" : " · اشتباه" : ""), "variant " + ok);
+  }
+}
+
 function render(data) {
   current = data;
-  el("version").textContent = data.version === "source" ? data.model_id : data.version;
-  el("total").textContent = number.format(data.stats.total);
-  el("right").textContent = number.format(data.stats.correct);
-  el("wrong").textContent = number.format(data.stats.incorrect);
-  el("accuracy").textContent = data.stats.accuracy === null ? "—" : percent.format(data.stats.accuracy);
-  el("study-controls").hidden = !data.comparison_available;
-  el("comparison-label").textContent = data.comparison_label || "";
+  el("version").textContent = data.version === "source" ? "Local" : data.version;
+  el("total").textContent = number.format(data.stats.baseline.total);
+  for (const key of keys) {
+    const accuracy = data.stats[key].accuracy;
+    el("accuracy-" + key).textContent = accuracy == null ? "—" : percent.format(accuracy);
+  }
   el("history-table").replaceChildren();
   el("empty-history").hidden = data.history.length > 0;
   el("history-wrap").hidden = data.history.length === 0;
   for (const entry of data.history) {
     const row = el("history-table").insertRow();
+    const p = entry.prediction;
     cells(row, clock.format(new Date(entry.time)));
-    const source = entry.prediction.source;
-    cells(row, source === "microphone" ? "میکروفون" : source === "wav" ? "فایل WAV" : "—");
-    cells(row, commandName(entry.prediction.command));
-    const paired = entry.prediction.comparison;
-    cells(row, paired ? commandName(paired.command) + " · " + (paired.label || "مقایسهٔ قبلی") : "—",
-      paired ? (paired.correct ? "good" : "bad") : "");
-    cells(row, entry.actual ? commandName(entry.actual) : "—");
-    cells(row, entry.correct === null ? "در انتظار پاسخ" : entry.correct ? "درست" : "اشتباه",
-      entry.correct === null ? "" : entry.correct ? "good" : "bad");
+    const source = p.source === "microphone" ? "میکروفون" : p.source === "wav" ? "فایل WAV" : "—";
+    cells(row, source + (p.device ? " · " + deviceName(p.device) : ""));
+    cells(row, entry.actual ? commandName(entry.actual) : entry.correct === null ? "ثبت نشده" : "—");
+    for (const key of keys) {
+      cells(row, decision(p.outputs[key]), verdict(p.outputs[key], entry.actual));
+    }
   }
   const last = data.pending || data.history[0];
-  const output = el("prediction");
-  output.textContent = last ? commandName(last.prediction.command) : "هنوز ضبطی ثبت نشده";
-  output.dir = last?.prediction.command ? "ltr" : "rtl";
   const result = last?.prediction;
-  el("confidence").textContent = result?.confidence != null
-    ? (result.uncertain ? "اطمینان کافی نبود. گزینهٔ مدل " + commandName(result.candidate) + " · " :
-      "اطمینان مدل ") + percent.format(result.confidence)
-    : result?.reason === "quiet" ? "صدای ورودی خیلی کم بود." : "";
-  const paired = result?.comparison;
-  const pairedResult = el("paired-result");
-  pairedResult.hidden = !paired;
-  pairedResult.textContent = paired
-    ? (paired.label || "مدل آزمایشی") + " · " + commandName(paired.command) + " · " + (paired.correct ? "درست" : "اشتباه")
-    : "";
-  pairedResult.classList.toggle("good", Boolean(paired?.correct));
-  pairedResult.classList.toggle("bad", Boolean(paired && !paired.correct));
-  el("feedback").hidden = !data.pending;
-  el("feedback-message").hidden = !last || Boolean(data.pending);
-  const feedback = el("feedback-message");
-  feedback.textContent = "";
-  feedback.classList.toggle("good", last?.correct === 1);
-  feedback.classList.toggle("bad", last?.correct === 0);
-  if (last && !data.pending) {
-    const verdict = last.correct ? "درست" : "اشتباه";
-    feedback.textContent = last.mode === "targeted"
-      ? "فرمان انتخاب‌شده " + commandName(last.actual) + " · نتیجه " + verdict
-      : "بازخورد ثبت شد · " + verdict;
+  el("actual-label").textContent = last ? (last.actual ? "فرمان واقعی · " + commandName(last.actual) :
+    data.pending ? "ضبط آزاد · فرمان واقعی را ثبت کن." : "آزمون قبلی") +
+    (result.profile ? " | " + profileName(result.profile) : "") :
+    "یک صدا ضبط کن یا فایل بده تا نتیجه‌ها را کنار هم ببینی.";
+  el("model-results").replaceChildren();
+  if (last) {
+    for (const key of keys) resultCard(el("model-results"), key, result.outputs[key], last.actual, result.filtered?.[key]);
   }
-  el("correction").hidden = !correction;
-  el("feedback-buttons").hidden = correction;
+  el("feedback").hidden = !data.pending;
+  if (!data.pending) el("actual").value = "";
   setPhase(data.pending ? "feedback" : "ready");
 }
 
@@ -152,7 +197,7 @@ async function startRecording(expected = null) {
   if (phase !== "ready" || !canRecord) return;
   selectedCommand = expected;
   const deviceId = el("microphone").value;
-  el("recorded-audio").pause();
+  pauseAudio();
   setPhase("starting");
   status("در انتظار دسترسی به میکروفون…");
   let stream, context;
@@ -161,7 +206,8 @@ async function startRecording(expected = null) {
     if (deviceId) audio.deviceId = { exact: deviceId };
     stream = await navigator.mediaDevices.getUserMedia({ audio });
     const track = stream.getAudioTracks()[0];
-    el("active-microphone").textContent = track.label ? "ورودی این ضبط · " + track.label : "";
+    const inputLabel = track.label ? "ورودی این ضبط · " + track.label : "";
+    if (!labMode) el("active-microphone").textContent = inputLabel;
     void refreshMicrophones();
     context = new AudioContext();
     await context.audioWorklet.addModule("/capture.js");
@@ -171,7 +217,8 @@ async function startRecording(expected = null) {
     const mic = context.createMediaStreamSource(stream);
     mic.connect(worklet).connect(quiet).connect(context.destination);
     await context.resume();
-    const session = { stream, context, worklet, mic, quiet, chunks: [], frames: 0,
+    const session = { stream, context, worklet, mic, quiet, chunks: [], frames: 0, inputLabel,
+                      settings: {...track.getSettings?.(), contextRate: context.sampleRate},
                       started: performance.now(), expected, participant: el("participant").value };
     session.done = new Promise((resolve) => {
       worklet.port.onmessage = ({ data }) => {
@@ -183,18 +230,19 @@ async function startRecording(expected = null) {
         session.frames += data.samples.length;
         let peak = 0;
         for (const sample of data.samples) peak = Math.max(peak, Math.abs(sample));
-        el("level").value = Math.min(1, peak * 2.4);
+        el("lab-level").value = el("level").value = Math.min(1, peak * 2.4);
       };
     });
     recording = session;
-    el("level").value = 0;
-    el("timer").textContent = "00:00";
+    el("lab-level").value = el("level").value = 0;
+    el("lab-timer").textContent = el("timer").textContent = "00:00";
     session.clock = setInterval(() => {
       const elapsed = Math.floor((performance.now() - session.started) / 1000);
-      el("timer").textContent = String(Math.floor(elapsed / 60)).padStart(2, "0") + ":" + String(elapsed % 60).padStart(2, "0");
+      el("lab-timer").textContent = el("timer").textContent = String(Math.floor(elapsed / 60)).padStart(2, "0") + ":" + String(elapsed % 60).padStart(2, "0");
     }, 250);
     session.limit = setTimeout(stopRecording, 59000);
     setPhase("recording");
+    if (!labMode) el("record").scrollIntoView({block:"nearest"});
     status(expected === "14_negative" ? "حرف عادی بزن یا صدای محیط را ضبط کن." :
       expected ? "حالا بگو " + commandName(expected) : "حالا فرمان را بگو.");
   } catch (error) {
@@ -202,7 +250,7 @@ async function startRecording(expected = null) {
     if (context) await context.close().catch(() => {});
     selectedCommand = null;
     setPhase("ready");
-    el("active-microphone").textContent = "";
+    if (!labMode) el("active-microphone").textContent = "";
     status(error.name === "OverconstrainedError" || error.name === "NotFoundError"
       ? "میکروفون انتخاب‌شده پیدا نشد. ورودی دیگری انتخاب کن."
       : "میکروفون در دسترس نیست. اجازهٔ دسترسی آن را در مرورگر بررسی کن.", true);
@@ -231,14 +279,17 @@ async function stopRecording() {
     const pcm = encodePcm(samples);
     if (labMode) {
       setPhase("ready");
-      useLab(pcm, el("active-microphone").textContent || "ضبط آزمایشگاه");
+      useLab(pcm, session.inputLabel || "ضبط آزمایشگاه", session.settings);
       return;
     }
     lastTest = pcm;
+    lastMicSettings = session.settings;
     showRecording(pcm);
     const next = await predictPcm(pcm, session.expected, session.participant, "microphone");
     selectedCommand = null;
     render(next);
+    if (window.innerWidth <= 760) el("result-heading").scrollIntoView({block:"start"});
+    else if (!session.expected) el("feedback").scrollIntoView({block:"nearest"});
     status(session.expected ? "نتیجهٔ تست خودکار ثبت شد." : "برای شروع آزمون بعدی، نتیجه را تأیید کن.");
   } catch (error) {
     selectedCommand = null;
@@ -317,7 +368,9 @@ function predictPcm(pcm, expected, participant, source) {
   const headers = { "Content-Type": "application/octet-stream", "X-Sample-Rate": String(MODEL_RATE),
                     "X-Audio-Source": source };
   if (expected) headers["X-Expected-Command"] = expected;
-  if (expected && participant) headers["X-Study-Participant"] = participant;
+  if (participant) headers["X-Study-Participant"] = participant;
+  if (el("device").value) headers["X-Device"] = el("device").value;
+  if (el("with-filters").checked) headers["X-Profile"] = selectedFilters();
   return request("/api/predict", { method: "POST", headers, body: pcm });
 }
 
@@ -388,7 +441,13 @@ async function testFile(event) {
     if (!pcm.byteLength || pcm.byteLength > 60 * MODEL_RATE * 2) {
       throw new Error("مدت فایل باید بیشتر از صفر و حداکثر ۶۰ ثانیه باشد.");
     }
-    render(await predictPcm(pcm, expected, participant, "wav"));
+    const next = await predictPcm(pcm, expected, participant, "wav");
+    lastTest = pcm;
+    lastMicSettings = null;
+    el("active-microphone").textContent = "";
+    showRecording(pcm);
+    render(next);
+    if (window.innerWidth <= 760) el("result-heading").scrollIntoView({block:"start"});
     message.textContent = "نتیجهٔ فایل در تاریخچه و گزارش ثبت شد.";
   } catch (error) {
     try { render(await request("/api/state")); } catch { setPhase("ready"); }
@@ -397,30 +456,27 @@ async function testFile(event) {
   }
 }
 
-async function sendFeedback(correct, actual = null) {
-  if (!current?.pending || phase !== "feedback") return;
+async function sendFeedback(event) {
+  event.preventDefault();
+  if (!current?.pending || phase !== "feedback" || !el("actual").value) return;
   setPhase("saving");
-  for (const button of el("feedback").querySelectorAll("button")) button.disabled = true;
   try {
     const next = await request("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: current.pending.id, time: current.pending.time, correct, actual }),
+      body: JSON.stringify({ id: current.pending.id, time: current.pending.time, actual: el("actual").value }),
     });
-    correction = false;
     render(next);
-    status("برای آزمون بعدی آماده است.");
+    status("بازخورد ثبت شد.");
   } catch (error) {
     try { render(await request("/api/state")); } catch { setPhase("feedback"); }
     status(error.message, true);
-  } finally {
-    for (const button of el("feedback").querySelectorAll("button")) button.disabled = false;
   }
 }
 
 async function resetHistory() {
-  if (!current?.stats.total || !["ready", "feedback"].includes(phase)) return;
-  if (!confirm("همهٔ نتایج این مدل، آزمون‌های اخیر و داده‌های گزارش CSV پاک شوند؟")) return;
+  if (!current?.total || !["ready", "feedback"].includes(phase)) return;
+  if (!confirm("همهٔ آزمون‌های این مدل اصلی، از جمله مقایسه‌های قدیمی، پاک شوند؟ این کار برگشت‌پذیر نیست.")) return;
   const previous = phase;
   const message = el("history-message");
   message.textContent = "";
@@ -428,16 +484,21 @@ async function resetHistory() {
   setPhase("saving");
   try {
     const next = await request("/api/reset-history", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ confirm: true }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }),
     });
-    correction = false;
     clearRecordingPreview();
+    lastTest = labPcm = lastMicSettings = null;
+    el("active-microphone").textContent = "";
+    el("capture-details").hidden = true;
+    clearResults();
+    el("lab-source").textContent = "فایل یا صدای جدیدی انتخاب کن.";
+    labMessage("");
+    el("audio-file").value = "";
+    el("file-name").textContent = "فایلی انتخاب نشده";
     status("");
     el("file-message").textContent = "";
     render(next);
-    message.textContent = "سابقه و آمار این مدل صفر شد.";
+    message.textContent = "سابقه و آمار صفر شد.";
   } catch (error) {
     try { render(await request("/api/state")); } catch { setPhase(previous); }
     message.classList.add("error");
@@ -451,29 +512,20 @@ el("audio-file").addEventListener("change", () => {
 });
 el("file-test").addEventListener("submit", testFile);
 el("record").addEventListener("click", () => phase === "recording" ? stopRecording() : startRecording());
-el("correct").addEventListener("click", () => sendFeedback(true));
-el("incorrect").addEventListener("click", () => {
-  correction = true;
-  el("actual").value = "";
-  render(current);
-  el("actual").focus();
-});
-el("correction").addEventListener("submit", (event) => {
-  event.preventDefault();
-  sendFeedback(false, el("actual").value || null);
-});
+el("feedback").addEventListener("submit", sendFeedback);
+
 addEventListener("pagehide", (event) => {
   if (recording) closeRecorder(recording);
   if (recordingUrl && !event.persisted) URL.revokeObjectURL(recordingUrl);
 });
 
+setPhase("loading");
 try {
   const data = await request("/api/state");
-  el("actual").append(new Option("انتخاب نشده", ""));
+  status("");
   for (const label of data.labels) {
     el("actual").append(new Option(commandName(label), label));
     el("file-command").append(new Option(commandName(label), label));
-    if (label === "14_negative" && !data.comparison_available) continue;
     const choice = document.createElement("button");
     choice.type = "button";
     choice.className = "secondary";
@@ -499,23 +551,29 @@ const results = el("lab-results");
 let generation = 0;
 function labMessage(text) { el("lab-info").textContent = text; }
 function pauseAudio() { document.querySelectorAll("audio").forEach(a => a.pause()); }
-function switchView(open) {
+function switchView(view) {
+  if (!current) return;
   pauseAudio();
-  labMode = open;
-  document.querySelector("main").hidden = open;
-  el("lab").hidden = !open;
-  el("test-tab").setAttribute("aria-pressed", String(!open));
-  el("lab-tab").setAttribute("aria-pressed", String(open));
-  setPhase(open ? "ready" : current?.pending ? "feedback" : "ready");
+  labMode = view === "lab";
+  for (const name of ["test", "lab", "report"]) {
+    el(name).hidden = name !== view;
+    el(name + "-tab").setAttribute("aria-pressed", String(name === view));
+  }
+  setPhase(labMode ? "ready" : current.pending ? "feedback" : "ready");
+  if (view === "report") reports.open(current);
 }
-el("lab-tab").onclick = () => switchView(true);
-el("test-tab").onclick = () => switchView(false);
+for (const name of ["test", "lab", "report"]) el(name + "-tab").onclick = () => switchView(name);
+el("open-lab").onclick = () => {
+  switchView("lab");
+  useLab(lastTest, "آخرین ورودی آزمون", lastMicSettings);
+  el("lab").scrollIntoView({block:"start"});
+};
 el("lab-record").onclick = () => {
   pauseAudio();
   if (recording) stopRecording();
   else startRecording();
 };
-el("lab-last").onclick = () => useLab(lastTest, "آخرین ضبط آزمون");
+el("lab-last").onclick = () => useLab(lastTest, "آخرین ورودی آزمون", lastMicSettings);
 el("lab-pick").onclick = () => el("lab-file").click();
 el("lab-file").onchange = async event => {
   const file = event.target.files[0];
@@ -528,36 +586,53 @@ el("lab-file").onchange = async event => {
   } catch (e) { labMessage(e.message); }
   finally { setPhase("ready"); }
 };
-function useLab(pcm, name) {
+function useLab(pcm, name, settings) {
   if (!pcm.byteLength || pcm.byteLength > MODEL_RATE*120 || pcm.byteLength%2) {
     labMessage("یک فایل WAV سالم تا ۶۰ ثانیه انتخاب کن.");
     return;
+  }
+  el("capture-details").hidden = !settings;
+  if (settings) {
+    const onOff = value => value == null ? "نامشخص" : value ? "روشن" : "خاموش";
+    el("capture-values").textContent = [
+      "نرخ ورودی " + (settings.sampleRate ? number.format(settings.sampleRate) + " هرتز" : "نامشخص"),
+      "تعداد کانال " + (settings.channelCount ?? "نامشخص"),
+      "نرخ مرورگر " + number.format(settings.contextRate) + " هرتز",
+      "تنظیم خودکار بلندی " + onOff(settings.autoGainControl),
+      "حذف اکو " + onOff(settings.echoCancellation),
+      "کاهش نویز " + onOff(settings.noiseSuppression)
+    ].join(" · ");
   }
   labPcm = pcm;
   el("lab-source").textContent = name;
   compare();
 }
-el("filters").onchange = compare;
-async function compare() {
-  if (!labPcm) return;
-  const version = ++generation;
-  const filters = [...document.querySelectorAll("#filters input:checked")].map(x => x.value);
+el("filters").onchange = () => { updateProfile(); compare(); };
+function clearResults() {
+  generation++;
   results.querySelectorAll("audio").forEach(a => { a.pause(); URL.revokeObjectURL(a.src); });
   results.replaceChildren();
   results.hidden = true;
+}
+
+async function compare() {
+  if (!labPcm) return;
+  clearResults();
+  const version = generation;
+  const filters = selectedFilters().replaceAll("-", " ");
   labMessage("در حال مقایسه…");
   try {
     const data = await request("/api/lab", {method:"POST", body:labPcm,
-      headers:{"Content-Type":"application/octet-stream","X-Filters":filters.join(" ")}});
+      headers:{"Content-Type":"application/octet-stream","X-Filters":filters}});
     if (version !== generation) return;
     const after = Uint8Array.from(atob(data.audio), c => c.charCodeAt(0)).buffer;
-    results.append(soundCard("صدای خام", labPcm, data.before, "#425c87"),
-                   soundCard("پس از پردازش", after, data.after, "#00796c"));
+    results.append(soundCard("صدای خام", labPcm, data.before, "#425c87", data.spectra[0]),
+                   soundCard("پس از پردازش", after, data.after, "#00796c", data.spectra[1]));
     results.hidden = false;
-    labMessage(filters.length ? "دو صدا را پخش کن و نتیجهٔ هر مدل را مقایسه کن." : "همهٔ فیلترها خاموش‌اند.");
+    labMessage(selectedFilters() ? "دو صدا را پخش کن و نتیجهٔ هر مدل را مقایسه کن." : "همهٔ فیلترها خاموش‌اند.");
   } catch (e) { if (version === generation) labMessage(e.message); }
 }
-function soundCard(title, pcm, models, color) {
+function soundCard(title, pcm, models, color, spectrum) {
   const card = document.createElement("article");
   card.className = "panel";
   function add(tag, text) {
@@ -593,15 +668,31 @@ function soundCard(title, pcm, models, color) {
   const db = v => v ? (20*Math.log10(v)).toFixed(1) : "−∞";
   add("p", (x.length/MODEL_RATE).toFixed(2)+" s  ·  RMS "+db(Math.sqrt(sum/x.length))+
       "  ·  Peak "+db(peak)+" dBFS").dir = "ltr";
-  if (clips) add("small", number.format(clips)+" نمونه در حد نهایی دامنه");
+  add("small", number.format(clips)+" نمونه در حد نهایی دامنه").className = clips ? "bad" : "muted";
   const player = add("audio", "");
   player.controls = true;
   player.src = wavURL(pcm);
   player.onplay = () => document.querySelectorAll("audio").forEach(a => { if (a !== player) a.pause(); });
-  for (const m of models) {
-    add("p", m.name).className = "muted";
-    add("strong", m.reason === "quiet" ? "صدای بسیار ضعیف" :
-      (m.uncertain ? "رد شد · " : "") + commandName(m.candidate) + " · " + percent.format(m.confidence));
+  const save = add("a", "ذخیرهٔ WAV");
+  save.href = player.src;
+  save.download = title === "صدای خام" ? "raw.wav" : "filtered.wav";
+  save.className = "report-link";
+  add("p", "طیف فرکانسی · از ۰ تا ۸ کیلوهرتز، زمان از چپ به راست").className = "muted";
+  const plot = add("canvas", "");
+  plot.setAttribute("aria-label", "طیف فرکانسی " + title);
+  const pixels = atob(spectrum);
+  plot.height = 64;
+  plot.width = pixels.length / plot.height;
+  const context = plot.getContext("2d");
+  const img = context.createImageData(plot.width, plot.height);
+  for (let i=0; i<pixels.length; i++) {
+    const v = pixels.charCodeAt(i) / 255;
+    img.data[4*i] = 15 + Math.max(0, v-.5)*480;
+    img.data[4*i+1] = 35 + v*216;
+    img.data[4*i+2] = 56 + 110*Math.sin(Math.PI*v);
+    img.data[4*i+3] = 255;
   }
+  context.putImageData(img, 0, 0);
+  for (const key of keys) resultCard(card, key, models[key]);
   return card;
 }

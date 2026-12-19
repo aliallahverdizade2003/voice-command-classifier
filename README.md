@@ -2,7 +2,7 @@
 
 پروژهٔ پایان‌نامهٔ کارشناسی برای تشخیص ۱۴ فرمان صوتی سونوگرافی با شبکهٔ Adaptive PCEN + GRU + CNN و یک کلاس بدون فرمان.
 
-[دانلود اپ برای آزمون محلی](https://github.com/aliallahverdizade2003/voice-command-classifier/releases/latest/download/voice-command-app.zip) · [راهنمای اجرا](./app/README.md)
+[دانلود اپ برای آزمون محلی](https://github.com/aliallahverdizade2003/voice-command-classifier/releases/latest/download/voice-command-app.zip) · [راهنمای اجرا](./app/README.md) · [دانلود سه ماتریس مرجع](https://raw.githubusercontent.com/aliallahverdizade2003/voice-command-classifier/main/reports/reference-matrices.zip)
 
 هر ضبط با سه مدل اصلی، ریزآموزی جفت‌ها و کانولوشن زمانی سنجیده می‌شود. در تب آزمایشگاه صدا می‌توانید فیلترها را مقایسه کنید. تب گزارش‌ها سه ماتریس خطا و خروجی PNG و CSV دارد.
 

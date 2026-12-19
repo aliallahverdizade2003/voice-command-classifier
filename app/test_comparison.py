@@ -109,6 +109,44 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(app.ApiError):
             app.filter_pcm(pcm, {"unknown"})
 
+    def test_speech_preserves_quiet_and_low_contrast_inputs(self):
+        for pcm in (bytes(2), bytes(RATE * 2), np.full(RATE, 1200, dtype="<i2").tobytes()):
+            self.assertEqual(pcm, app.filter_pcm(pcm, {"speech"}))
+            self.assertNotEqual(app.speech.diagnostics(pcm)["status"], "active")
+        with self.assertRaises(app.ApiError):
+            app.filter_pcm(bytes(640), {"speech", "rms"})
+
+    def test_speech_level_does_not_depend_on_quiet_padding(self):
+        n = np.arange(RATE)
+        burst = (900 * np.sin(2*np.pi*440*n/RATE)).astype("<i2")
+        signals = []
+        for margin in (RATE // 2, RATE):
+            pcm = np.pad(burst, margin).tobytes()
+            processed = app.filter_pcm(pcm, {"speech"})
+            y = np.frombuffer(processed, dtype="<i2") / 32768
+            self.assertAlmostEqual(len(y) / RATE, 1.6, delta=.04)
+            self.assertLessEqual(np.max(abs(y)), .901)
+            self.assertAlmostEqual(app.speech.diagnostics(processed)["active_db"], -20, delta=.2)
+            signals.append(y)
+        np.testing.assert_array_equal(*signals)
+
+    def test_batch_uses_same_predictions_and_only_returns_features_on_request(self):
+        x = np.arange(RATE)
+        pcm = (1800*np.sin(2*np.pi*330*x/RATE)).astype("<i2").tobytes()
+        lab = app.lab_analysis(pcm, {"speech"}, self.models)
+        plain = app.lab_analysis(pcm, {"speech"}, self.models, batch=True)
+        comparison = app.lab_analysis(pcm, {"speech"}, self.models, batch=True, templates=True)
+        self.assertNotIn("frames", lab)
+        self.assertNotIn("frames", plain)
+        self.assertNotIn("audio", comparison)
+        self.assertEqual(len(comparison["frames"][0]), 13)
+        for stage in ("before", "after"):
+            self.assertEqual(lab[stage], plain[stage])
+            self.assertEqual(lab[stage], comparison[stage])
+        self.assertIsNone(app.speech.cepstra(bytes(RATE*2)))
+        self.assertIsNone(app.speech.cepstra(pcm*7))
+        json.dumps(comparison, allow_nan=False)
+
     def test_all_reference_profiles_and_models(self):
         reference = app.reference_report(self.models)
         self.assertEqual(set(reference), {"raw", *bench.PROFILES})

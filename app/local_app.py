@@ -41,6 +41,7 @@ from dataset import LABELS, NEGATIVE, RATE
 from network import Experiment, fixed_waveform, mel_transform
 from classifiers import LEGACY_ARCH, create_model
 import bench
+import speech
 
 
 MAX_SECONDS = 60
@@ -51,6 +52,7 @@ MIC_LOW_FREQUENCY_FRACTION = .15
 WEB_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/ui.js": ("ui.js", "text/javascript; charset=utf-8"),
+    "/batch.js": ("batch.js", "text/javascript; charset=utf-8"),
     "/reports.js": ("reports.js", "text/javascript; charset=utf-8"),
     "/capture.js": ("capture.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
@@ -326,11 +328,13 @@ def predict_all(models, pcm, rate=RATE, microphone=False):
 
 def filter_pcm(pcm, filters):
     """Fixed order, one final PCM quantization. No change to the original recording."""
-    if not pcm or len(pcm) % 2 or not filters.issubset(bench.FILTERS):
+    if not pcm or len(pcm) % 2 or (filters != {"speech"} and not filters.issubset(bench.FILTERS)):
         raise ApiError(HTTPStatus.BAD_REQUEST, "ورودی آزمایش معتبر نیست.")
     x = np.frombuffer(pcm, dtype="<i2").astype(np.float64) / 32768
+    if filters == {"speech"}:
+        x, _ = speech.condition(x)
     if "hp" in filters and len(x) > 15:
-        x = signal.sosfiltfilt(signal.butter(2, 70, fs=RATE, btype="highpass", output="sos"), x)
+        x = signal.sosfiltfilt(speech.HIGH_PASS, x)
     if "trim" in filters:
         # Keep 300 ms of context around the first and last active 20 ms frames.
         frames = np.pad(x, (0, -len(x) % 320)).reshape(-1, 320)
@@ -368,12 +372,19 @@ def spectrum(pcm):
     return base64.b64encode(pixels[::-1].tobytes()).decode("ascii")
 
 
-def lab_analysis(pcm, filters, models):
+def lab_analysis(pcm, filters, models, *, batch=False, templates=False):
     processed = filter_pcm(pcm, filters)
     before = predict_all(models, pcm)
     after = predict_all(models, processed) if processed != pcm else before
-    return dict(audio=base64.b64encode(processed).decode("ascii"), before=before, after=after,
-                spectra=[spectrum(pcm), spectrum(processed)])
+    result = dict(before=before, after=after, diagnostics=speech.diagnostics(pcm))
+    if batch:
+        result.update(levels=signal_levels(pcm), processed_levels=signal_levels(processed))
+        if templates:
+            result["frames"] = speech.cepstra(pcm)
+    else:
+        result.update(audio=base64.b64encode(processed).decode("ascii"),
+                      spectra=[spectrum(pcm), spectrum(processed)])
+    return result
 
 
 def reference_report(models):
@@ -459,10 +470,12 @@ class LocalHandler(BaseHTTPRequestHandler):
         try:
             self.check_origin(post=True)
             match urlsplit(self.path).path:
-                case "/api/lab":
+                case "/api/lab" | "/api/batch":
                     pcm = self.body("application/octet-stream", MAX_SECONDS * RATE * 2)
                     filters = set(self.headers.get("X-Filters", "").split())
-                    self.send_json(lab_analysis(pcm, filters, self.models))
+                    self.send_json(lab_analysis(pcm, filters, self.models,
+                                                batch=urlsplit(self.path).path == "/api/batch",
+                                                templates=self.headers.get("X-Compare-Repeats") == "1"))
                     return
                 case "/api/predict":
                     try:

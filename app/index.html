@@ -142,6 +142,15 @@
           <summary>تنظیمات گزارش‌شدهٔ میکروفون</summary>
           <p class="muted" id="capture-values"></p>
         </details>
+        <div class="fields">
+          <label for="process-mode">روش پردازش
+            <select id="process-mode">
+              <option value="manual">فیلترهای دستی</option>
+              <option value="speech">سطح گفتار (آزمایشی)</option>
+            </select>
+          </label>
+        </div>
+        <p id="speech-guide" class="muted" hidden>بالاگذر ۷۰ هرتز، نگه‌داشتن ۳۰۰ میلی‌ثانیه در هر طرف و تنظیم بلندی بخش فعال تا ‎−۲۰ dBFS. اگر بخش فعال مشخص نباشد، صدا دست‌نخورده می‌ماند.</p>
         <div id="filters">
           <label><input type="checkbox" value="hp"> بالاگذر ۷۰ هرتز</label>
           <label><input type="checkbox" value="trim"> کوتاه کردن سکوت دو طرف</label>
@@ -149,8 +158,25 @@
         </div>
         <p id="lab-info" role="status" class="muted">با تغییر فیلترها، مقایسه خودکار به‌روز می‌شود.</p>
       </div>
+      <details class="panel batch" id="batch">
+        <summary>آزمون گروهی فایل‌های WAV</summary>
+        <p class="muted">تا ۶۰ فایل را با هم انتخاب کن. نام فایل باید شامل فرمان و شمارهٔ تکرار باشد، مثل <bdi>Color Doppler 1.wav</bdi>. نام «صدای محیط» هم پذیرفته می‌شود. هیچ صدایی در سابقه ذخیره نمی‌شود.</p>
+        <input type="file" id="batch-files" accept=".wav" multiple hidden>
+        <div class="buttons">
+          <button class="secondary" id="batch-pick">انتخاب چند فایل</button>
+          <label class="toggle"><input id="compare-repeats" type="checkbox"> بررسی شباهت تکرارها با MFCC و DTW</label>
+        </div>
+        <p class="muted" id="batch-note" role="status">نام فرمان‌ها فقط برای ارزیابی است.</p>
+        <div class="buttons">
+          <button class="primary" id="batch-run" disabled>مقایسهٔ قبل و بعد</button>
+          <button class="secondary" id="batch-download" hidden>دانلود CSV</button>
+          <button class="secondary" id="batch-clear" hidden>پاک کردن فهرست</button>
+        </div>
+        <div id="batch-result"></div>
+      </details>
+      <p class="muted" id="lab-diagnostics" hidden></p>
       <div id="lab-results" hidden></div>
-      <p class="muted">صدای خام، ورودی تک‌کانالهٔ ۱۶ کیلوهرتز قبل از فیلتر اپ است. بلندی هدف ‎−۳۰ dBFS و سقف تقویت ۲۰ دسی‌بل است. درصدها اطمینان مدل به هر گزینه‌اند.</p>
+      <p class="muted">صدای خام، ورودی تک‌کانالهٔ ۱۶ کیلوهرتز قبل از فیلتر اپ است. بلندی هدف در حالت RMS دستی ‎−۳۰ dBFS است. سقف تقویت هر دو روش ۲۰ دسی‌بل است. درصدها اطمینان مدل به هر گزینه‌اند.</p>
     </section>
     <section id="report" hidden>
       <div class="panel">

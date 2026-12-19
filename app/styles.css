@@ -236,3 +236,14 @@ input[type=checkbox] { accent-color:var(--accent); vertical-align:middle; }
   #report-summary th:first-child { width:32%; }
   #report-summary td { direction:rtl; }
 }
+
+#process-mode { max-width:320px; }
+#lab .fields { width:min(320px,100%); }
+#lab-diagnostics { background:#e2eeed; padding:10px 14px; border-radius:12px; margin:15px 0; }
+.batch { margin-top:15px; }
+.batch summary { cursor:pointer; font-weight:700; color:var(--accent-hover); }
+.batch .toggle { margin:0; }
+.batch .table-wrap { margin-top:12px; }
+.batch td, .batch th { font-size:.8rem; }
+.batch small { display:block; line-height:1.75; }
+#batch-result details { margin-top:12px; }

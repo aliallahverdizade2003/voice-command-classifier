@@ -1,4 +1,4 @@
-const filterLabels = {hp: "بالاگذر", trim: "کوتاه کردن سکوت", rms: "تنظیم بلندی"};
+const filterLabels = {speech: "سطح گفتار", hp: "بالاگذر", trim: "کوتاه کردن سکوت", rms: "تنظیم بلندی"};
 export const profileName = value => value.split("-").map(key => filterLabels[key]).join(" + ");
 
 function add(parent, tag, text, className = "") {
@@ -225,7 +225,7 @@ export function createReports({el, number, percent, commandName, request, keys})
     for (const id of localFields) el("report-"+id).parentNode.hidden = isRef;
     const previous = profile.value;
     profile.replaceChildren(new Option(isRef ? "پیش‌فرض فایل (خام)" : "پیش‌فرض اپ", isRef ? "raw" : ""));
-    const options = isRef ? ["hp","trim","hp-trim","rms","hp-rms","trim-rms","hp-trim-rms"] : current.profiles;
+    const options = isRef ? ["hp","trim","hp-trim","rms","hp-rms","trim-rms","hp-trim-rms","speech"] : current.profiles;
     options.forEach(k => profile.add(new Option(profileName(k), k)));
     if (!reset && options.includes(previous)) profile.value = previous;
     refresh();

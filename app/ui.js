@@ -1,3 +1,4 @@
+import {createBatch} from "./batch.js";
 import {createReports, profileName} from "./reports.js";
 
 const el = (id) => document.getElementById(id);
@@ -39,7 +40,8 @@ const keys = ["baseline", "paired", "temporal"];
 const negative = "14_negative";
 const reports = createReports({el, number, percent, commandName, request, keys});
 const deviceName = value => Array.from(el("device").options).find(o => o.value === value)?.text || "";
-const selectedFilters = () => [...document.querySelectorAll("#filters input:checked")].map(x => x.value).join("-");
+const selectedFilters = () => el("process-mode").value === "speech" ? "speech" :
+  [...document.querySelectorAll("#filters input:checked")].map(x => x.value).join("-");
 
 function updateProfile() {
   const profile = selectedFilters();
@@ -61,6 +63,11 @@ function setPhase(value) {
   el("lab-pick").disabled = busy;
   el("lab-last").disabled = busy || !lastTest;
   el("open-lab").disabled = busy;
+  el("process-mode").disabled = busy;
+  el("batch-pick").disabled = busy;
+  el("batch-run").disabled = busy || !batch.hasFiles();
+  el("batch-clear").disabled = busy;
+  el("compare-repeats").disabled = busy;
   document.querySelectorAll("#filters input").forEach(x => x.disabled = busy);
   if (labMode && value === "starting") {
     labMessage("در انتظار میکروفون…");
@@ -491,6 +498,7 @@ async function resetHistory() {
     el("active-microphone").textContent = "";
     el("capture-details").hidden = true;
     clearResults();
+    batch.clear();
     el("lab-source").textContent = "فایل یا صدای جدیدی انتخاب کن.";
     labMessage("");
     el("audio-file").value = "";
@@ -518,6 +526,10 @@ addEventListener("pagehide", (event) => {
   if (recording) closeRecorder(recording);
   if (recordingUrl && !event.persisted) URL.revokeObjectURL(recordingUrl);
 });
+
+const batch = createBatch({el, commandName, decision, keys, number, request, setPhase,
+                           models: () => current.models, labels: () => current.labels,
+                           decodeWav, selectedFilters, profileName, pauseAudio});
 
 setPhase("loading");
 try {
@@ -607,12 +619,21 @@ function useLab(pcm, name, settings) {
   el("lab-source").textContent = name;
   compare();
 }
-el("filters").onchange = () => { updateProfile(); compare(); };
+function applyMode() {
+  const speech = el("process-mode").value === "speech";
+  el("filters").hidden = speech;
+  el("speech-guide").hidden = !speech;
+  updateProfile();
+  batch.invalidate();
+  compare();
+}
+el("process-mode").onchange = el("filters").onchange = applyMode;
 function clearResults() {
   generation++;
   results.querySelectorAll("audio").forEach(a => { a.pause(); URL.revokeObjectURL(a.src); });
   results.replaceChildren();
   results.hidden = true;
+  el("lab-diagnostics").hidden = true;
 }
 
 async function compare() {
@@ -625,6 +646,7 @@ async function compare() {
     const data = await request("/api/lab", {method:"POST", body:labPcm,
       headers:{"Content-Type":"application/octet-stream","X-Filters":filters}});
     if (version !== generation) return;
+    renderDiagnostic(data.diagnostics, filters === "speech");
     const after = Uint8Array.from(atob(data.audio), c => c.charCodeAt(0)).buffer;
     results.append(soundCard("صدای خام", labPcm, data.before, "#425c87", data.spectra[0]),
                    soundCard("پس از پردازش", after, data.after, "#00796c", data.spectra[1]));
@@ -632,6 +654,22 @@ async function compare() {
     labMessage(selectedFilters() ? "دو صدا را پخش کن و نتیجهٔ هر مدل را مقایسه کن." : "همهٔ فیلترها خاموش‌اند.");
   } catch (e) { if (version === generation) labMessage(e.message); }
 }
+function renderDiagnostic(d, speech) {
+  const line = el("lab-diagnostics");
+  const parts = [];
+  if (d.status === "active") {
+    parts.push("زمان فعال " + number.format(d.active_s) + " ثانیه", "بلندی فعال " + d.active_db + " dBFS");
+    if (speech) parts.push("تغییر بهره " + d.gain_db + " dB", "بازهٔ حفظ‌شده " + d.start_s + " تا " + d.end_s + " ثانیه");
+  } else {
+    parts.push(d.status === "quiet" ? "صدای خیلی ضعیف" : "بخش فعال واضح پیدا نشد");
+    if (speech) parts.push("صدای خام حفظ شد");
+  }
+  if (d.high_db !== null) parts.push("سهم انرژی بالای ۴ کیلوهرتز " + d.high_db + " dB");
+  parts.push("نمونه‌های صفر " + percent.format(d.zero_fraction));
+  line.textContent = parts.join(" · ");
+  line.hidden = false;
+}
+
 function soundCard(title, pcm, models, color, spectrum) {
   const card = document.createElement("article");
   card.className = "panel";

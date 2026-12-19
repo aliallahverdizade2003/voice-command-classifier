@@ -8,7 +8,7 @@ KEYS = ("baseline", "paired", "temporal")
 DEVICES = ("laptop", "headset", "phone", "other")
 FILTERS = ("hp", "trim", "rms")
 PROFILES = tuple("-".join(key for i, key in enumerate(FILTERS) if mask & (1 << i))
-                 for mask in range(1, 1 << len(FILTERS)))
+                 for mask in range(1, 1 << len(FILTERS))) + ("speech",)
 
 
 def empty_matrices():

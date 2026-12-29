@@ -3,4 +3,7 @@ datasets/Ultrasound_Voice_Dataset/**/*.mp3 binary
 datasets/Ultrasound_Voice_Dataset/**/*.wav binary
 datasets/hey_nova/manifest.csv text eol=lf
 datasets/hey_nova/**/*.mp3 binary
+datasets/hey_nova_41/**/*.wav binary
+datasets/hey_nova_41/*.csv text eol=lf
+app/test-nova.wav binary
 *.pth binary

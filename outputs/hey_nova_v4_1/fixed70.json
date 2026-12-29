@@ -1,0 +1,66 @@
+{
+  "original": {
+    "train_replay": {
+      "tp": 33,
+      "fn": 7,
+      "tn": 61,
+      "fp": 0
+    },
+    "isolated_held": {
+      "tp": 4,
+      "fn": 6,
+      "tn": 12,
+      "fp": 2
+    },
+    "streaming_held": {
+      "tp": 5,
+      "fn": 5,
+      "fp": 2,
+      "tn": 12
+    },
+    "fresh": {
+      "tp": 29,
+      "fn": 71,
+      "fp": 14,
+      "tn": 86
+    },
+    "commands": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 17,
+      "tn": 95
+    }
+  },
+  "mixed": {
+    "train_replay": {
+      "tp": 40,
+      "fn": 0,
+      "tn": 61,
+      "fp": 0
+    },
+    "isolated_held": {
+      "tp": 9,
+      "fn": 1,
+      "tn": 14,
+      "fp": 0
+    },
+    "streaming_held": {
+      "tp": 9,
+      "fn": 1,
+      "fp": 0,
+      "tn": 14
+    },
+    "fresh": {
+      "tp": 100,
+      "fn": 0,
+      "fp": 10,
+      "tn": 90
+    },
+    "commands": {
+      "tp": 0,
+      "fn": 0,
+      "fp": 9,
+      "tn": 103
+    }
+  }
+}

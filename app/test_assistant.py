@@ -99,6 +99,28 @@ class StreamingTests(unittest.TestCase):
 
 
 class ServiceTests(unittest.TestCase):
+    def test_selected_model_and_calibration(self):
+        from assistant import HERE, PROJECT, json_digest
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from hey_nova import TemporalWake, HeyNova, WakeDetector
+        folder = PROJECT / "outputs/hey_nova_v4_1"
+        selected = json.loads((folder / "selected.json").read_text())
+        torch.set_num_threads(1)
+        with tempfile.TemporaryDirectory() as tmp, patch("assistant.HERE", Path(tmp)):
+            service = Runtime()
+            self.assertEqual(service.wake_id, selected["sha256"][:16])
+            self.assertIsInstance(service.wake.model, TemporalWake if selected["model"]=="mixed" else HeyNova)
+            session = service.process("/api/start", None, None, "{}")
+            self.assertEqual(service.sessions[session["key"]][1].wake_threshold, selected["threshold"])
+            self.assertIsInstance(WakeDetector(folder / "original.pth").model, HeyNova)
+            original = folder / "original.pth"
+            (Path(tmp) / "hey_nova_model.pth").write_bytes(original.read_bytes())
+            custom = Runtime()
+            self.assertEqual(custom.wake_name, "custom")
+            self.assertEqual(custom.wake_id, json_digest(original)[:16])
+
     def test_sessions_and_cleanup(self):
         torch.set_num_threads(2)
         service = Runtime()

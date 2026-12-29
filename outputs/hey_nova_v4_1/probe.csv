@@ -1,0 +1,321 @@
+file,split,id,label,phrase
+valid-128-0.wav,valid,128,0,Hey Nora
+valid-128-1.wav,valid,128,1,Hey Nova
+valid-635-0.wav,valid,635,0,Hey Nola
+valid-635-1.wav,valid,635,1,"Hey, Nova"
+valid-883-0.wav,valid,883,0,Hey Nina
+valid-883-1.wav,valid,883,1,Hey Nova!
+valid-277-0.wav,valid,277,0,Hey Soda
+valid-277-1.wav,valid,277,1,Hey Nova
+valid-18-0.wav,valid,18,0,Hi Nova
+valid-18-1.wav,valid,18,1,"Hey, Nova"
+valid-637-0.wav,valid,637,0,OK Nova
+valid-637-1.wav,valid,637,1,Hey Nova!
+valid-295-0.wav,valid,295,0,Hey
+valid-295-1.wav,valid,295,1,Hey Nova
+valid-80-0.wav,valid,80,0,Nova
+valid-80-1.wav,valid,80,1,"Hey, Nova"
+valid-268-0.wav,valid,268,0,Super Nova
+valid-268-1.wav,valid,268,1,Hey Nova!
+valid-623-0.wav,valid,623,0,Hey Noah
+valid-623-1.wav,valid,623,1,Hey Nova
+valid-661-0.wav,valid,661,0,Hey Sara
+valid-661-1.wav,valid,661,1,"Hey, Nova"
+valid-420-0.wav,valid,420,0,Hey doctor
+valid-420-1.wav,valid,420,1,Hey Nova!
+valid-192-0.wav,valid,192,0,Never
+valid-192-1.wav,valid,192,1,Hey Nova
+valid-184-0.wav,valid,184,0,Hello
+valid-184-1.wav,valid,184,1,"Hey, Nova"
+valid-155-0.wav,valid,155,0,Hey there
+valid-155-1.wav,valid,155,1,Hey Nova!
+valid-146-0.wav,valid,146,0,"No, wait"
+valid-146-1.wav,valid,146,1,Hey Nova
+valid-429-0.wav,valid,429,0,Play it over
+valid-429-1.wav,valid,429,1,"Hey, Nova"
+valid-49-0.wav,valid,49,0,Hey Google
+valid-49-1.wav,valid,49,1,Hey Nova!
+valid-294-0.wav,valid,294,0,Increase gain
+valid-294-1.wav,valid,294,1,Hey Nova
+valid-820-0.wav,valid,820,0,Freeze
+valid-820-1.wav,valid,820,1,"Hey, Nova"
+valid-214-0.wav,valid,214,0,Hey Nora
+valid-214-1.wav,valid,214,1,Hey Nova!
+valid-774-0.wav,valid,774,0,Hey Nola
+valid-774-1.wav,valid,774,1,Hey Nova
+valid-369-0.wav,valid,369,0,Hey Nina
+valid-369-1.wav,valid,369,1,"Hey, Nova"
+valid-632-0.wav,valid,632,0,Hey Soda
+valid-632-1.wav,valid,632,1,Hey Nova!
+valid-409-0.wav,valid,409,0,Hi Nova
+valid-409-1.wav,valid,409,1,Hey Nova
+valid-89-0.wav,valid,89,0,OK Nova
+valid-89-1.wav,valid,89,1,"Hey, Nova"
+valid-497-0.wav,valid,497,0,Hey
+valid-497-1.wav,valid,497,1,Hey Nova!
+valid-136-0.wav,valid,136,0,Nova
+valid-136-1.wav,valid,136,1,Hey Nova
+valid-515-0.wav,valid,515,0,Super Nova
+valid-515-1.wav,valid,515,1,"Hey, Nova"
+valid-805-0.wav,valid,805,0,Hey Noah
+valid-805-1.wav,valid,805,1,Hey Nova!
+valid-887-0.wav,valid,887,0,Hey Sara
+valid-887-1.wav,valid,887,1,Hey Nova
+valid-660-0.wav,valid,660,0,Hey doctor
+valid-660-1.wav,valid,660,1,"Hey, Nova"
+valid-667-0.wav,valid,667,0,Never
+valid-667-1.wav,valid,667,1,Hey Nova!
+valid-873-0.wav,valid,873,0,Hello
+valid-873-1.wav,valid,873,1,Hey Nova
+valid-163-0.wav,valid,163,0,Hey there
+valid-163-1.wav,valid,163,1,"Hey, Nova"
+valid-772-0.wav,valid,772,0,"No, wait"
+valid-772-1.wav,valid,772,1,Hey Nova!
+valid-769-0.wav,valid,769,0,Play it over
+valid-769-1.wav,valid,769,1,Hey Nova
+valid-362-0.wav,valid,362,0,Hey Google
+valid-362-1.wav,valid,362,1,"Hey, Nova"
+valid-507-0.wav,valid,507,0,Increase gain
+valid-507-1.wav,valid,507,1,Hey Nova!
+valid-4-0.wav,valid,4,0,Freeze
+valid-4-1.wav,valid,4,1,Hey Nova
+valid-697-0.wav,valid,697,0,Hey Nora
+valid-697-1.wav,valid,697,1,"Hey, Nova"
+valid-892-0.wav,valid,892,0,Hey Nola
+valid-892-1.wav,valid,892,1,Hey Nova!
+valid-422-0.wav,valid,422,0,Hey Nina
+valid-422-1.wav,valid,422,1,Hey Nova
+valid-891-0.wav,valid,891,0,Hey Soda
+valid-891-1.wav,valid,891,1,"Hey, Nova"
+valid-528-0.wav,valid,528,0,Hi Nova
+valid-528-1.wav,valid,528,1,Hey Nova!
+valid-592-0.wav,valid,592,0,OK Nova
+valid-592-1.wav,valid,592,1,Hey Nova
+valid-378-0.wav,valid,378,0,Hey
+valid-378-1.wav,valid,378,1,"Hey, Nova"
+valid-375-0.wav,valid,375,0,Nova
+valid-375-1.wav,valid,375,1,Hey Nova!
+valid-115-0.wav,valid,115,0,Super Nova
+valid-115-1.wav,valid,115,1,Hey Nova
+valid-83-0.wav,valid,83,0,Hey Noah
+valid-83-1.wav,valid,83,1,"Hey, Nova"
+valid-811-0.wav,valid,811,0,Hey Sara
+valid-811-1.wav,valid,811,1,Hey Nova!
+valid-258-0.wav,valid,258,0,Hey doctor
+valid-258-1.wav,valid,258,1,Hey Nova
+valid-321-0.wav,valid,321,0,Never
+valid-321-1.wav,valid,321,1,"Hey, Nova"
+valid-786-0.wav,valid,786,0,Hello
+valid-786-1.wav,valid,786,1,Hey Nova!
+valid-694-0.wav,valid,694,0,Hey there
+valid-694-1.wav,valid,694,1,Hey Nova
+valid-438-0.wav,valid,438,0,"No, wait"
+valid-438-1.wav,valid,438,1,"Hey, Nova"
+valid-416-0.wav,valid,416,0,Play it over
+valid-416-1.wav,valid,416,1,Hey Nova!
+valid-492-0.wav,valid,492,0,Hey Google
+valid-492-1.wav,valid,492,1,Hey Nova
+valid-229-0.wav,valid,229,0,Increase gain
+valid-229-1.wav,valid,229,1,"Hey, Nova"
+valid-602-0.wav,valid,602,0,Freeze
+valid-602-1.wav,valid,602,1,Hey Nova!
+test-272-0.wav,test,272,0,Hey Nora
+test-272-1.wav,test,272,1,Hey Nova
+test-473-0.wav,test,473,0,Hey Nola
+test-473-1.wav,test,473,1,"Hey, Nova"
+test-123-0.wav,test,123,0,Hey Nina
+test-123-1.wav,test,123,1,Hey Nova!
+test-223-0.wav,test,223,0,Hey Soda
+test-223-1.wav,test,223,1,Hey Nova
+test-835-0.wav,test,835,0,Hi Nova
+test-835-1.wav,test,835,1,"Hey, Nova"
+test-491-0.wav,test,491,0,OK Nova
+test-491-1.wav,test,491,1,Hey Nova!
+test-857-0.wav,test,857,0,Hey
+test-857-1.wav,test,857,1,Hey Nova
+test-227-0.wav,test,227,0,Nova
+test-227-1.wav,test,227,1,"Hey, Nova"
+test-293-0.wav,test,293,0,Super Nova
+test-293-1.wav,test,293,1,Hey Nova!
+test-354-0.wav,test,354,0,Hey Noah
+test-354-1.wav,test,354,1,Hey Nova
+test-40-0.wav,test,40,0,Hey Sara
+test-40-1.wav,test,40,1,"Hey, Nova"
+test-73-0.wav,test,73,0,Hey doctor
+test-73-1.wav,test,73,1,Hey Nova!
+test-36-0.wav,test,36,0,Never
+test-36-1.wav,test,36,1,Hey Nova
+test-752-0.wav,test,752,0,Hello
+test-752-1.wav,test,752,1,"Hey, Nova"
+test-335-0.wav,test,335,0,Hey there
+test-335-1.wav,test,335,1,Hey Nova!
+test-778-0.wav,test,778,0,"No, wait"
+test-778-1.wav,test,778,1,Hey Nova
+test-606-0.wav,test,606,0,Play it over
+test-606-1.wav,test,606,1,"Hey, Nova"
+test-202-0.wav,test,202,0,Hey Google
+test-202-1.wav,test,202,1,Hey Nova!
+test-257-0.wav,test,257,0,Increase gain
+test-257-1.wav,test,257,1,Hey Nova
+test-483-0.wav,test,483,0,Freeze
+test-483-1.wav,test,483,1,"Hey, Nova"
+test-662-0.wav,test,662,0,Hey Nora
+test-662-1.wav,test,662,1,Hey Nova!
+test-791-0.wav,test,791,0,Hey Nola
+test-791-1.wav,test,791,1,Hey Nova
+test-147-0.wav,test,147,0,Hey Nina
+test-147-1.wav,test,147,1,"Hey, Nova"
+test-97-0.wav,test,97,0,Hey Soda
+test-97-1.wav,test,97,1,Hey Nova!
+test-125-0.wav,test,125,0,Hi Nova
+test-125-1.wav,test,125,1,Hey Nova
+test-67-0.wav,test,67,0,OK Nova
+test-67-1.wav,test,67,1,"Hey, Nova"
+test-21-0.wav,test,21,0,Hey
+test-21-1.wav,test,21,1,Hey Nova!
+test-388-0.wav,test,388,0,Nova
+test-388-1.wav,test,388,1,Hey Nova
+test-63-0.wav,test,63,0,Super Nova
+test-63-1.wav,test,63,1,"Hey, Nova"
+test-642-0.wav,test,642,0,Hey Noah
+test-642-1.wav,test,642,1,Hey Nova!
+test-495-0.wav,test,495,0,Hey Sara
+test-495-1.wav,test,495,1,Hey Nova
+test-741-0.wav,test,741,0,Hey doctor
+test-741-1.wav,test,741,1,"Hey, Nova"
+test-428-0.wav,test,428,0,Never
+test-428-1.wav,test,428,1,Hey Nova!
+test-672-0.wav,test,672,0,Hello
+test-672-1.wav,test,672,1,Hey Nova
+test-620-0.wav,test,620,0,Hey there
+test-620-1.wav,test,620,1,"Hey, Nova"
+test-61-0.wav,test,61,0,"No, wait"
+test-61-1.wav,test,61,1,Hey Nova!
+test-13-0.wav,test,13,0,Play it over
+test-13-1.wav,test,13,1,Hey Nova
+test-326-0.wav,test,326,0,Hey Google
+test-326-1.wav,test,326,1,"Hey, Nova"
+test-356-0.wav,test,356,0,Increase gain
+test-356-1.wav,test,356,1,Hey Nova!
+test-204-0.wav,test,204,0,Freeze
+test-204-1.wav,test,204,1,Hey Nova
+test-186-0.wav,test,186,0,Hey Nora
+test-186-1.wav,test,186,1,"Hey, Nova"
+test-231-0.wav,test,231,0,Hey Nola
+test-231-1.wav,test,231,1,Hey Nova!
+test-424-0.wav,test,424,0,Hey Nina
+test-424-1.wav,test,424,1,Hey Nova
+test-470-0.wav,test,470,0,Hey Soda
+test-470-1.wav,test,470,1,"Hey, Nova"
+test-179-0.wav,test,179,0,Hi Nova
+test-179-1.wav,test,179,1,Hey Nova!
+test-763-0.wav,test,763,0,OK Nova
+test-763-1.wav,test,763,1,Hey Nova
+test-855-0.wav,test,855,0,Hey
+test-855-1.wav,test,855,1,"Hey, Nova"
+test-742-0.wav,test,742,0,Nova
+test-742-1.wav,test,742,1,Hey Nova!
+test-166-0.wav,test,166,0,Super Nova
+test-166-1.wav,test,166,1,Hey Nova
+test-254-0.wav,test,254,0,Hey Noah
+test-254-1.wav,test,254,1,"Hey, Nova"
+test-366-0.wav,test,366,0,Hey Sara
+test-366-1.wav,test,366,1,Hey Nova!
+test-439-0.wav,test,439,0,Hey doctor
+test-439-1.wav,test,439,1,Hey Nova
+test-460-0.wav,test,460,0,Never
+test-460-1.wav,test,460,1,"Hey, Nova"
+test-259-0.wav,test,259,0,Hello
+test-259-1.wav,test,259,1,Hey Nova!
+test-728-0.wav,test,728,0,Hey there
+test-728-1.wav,test,728,1,Hey Nova
+test-545-0.wav,test,545,0,"No, wait"
+test-545-1.wav,test,545,1,"Hey, Nova"
+test-0-0.wav,test,0,0,Play it over
+test-0-1.wav,test,0,1,Hey Nova!
+test-546-0.wav,test,546,0,Hey Google
+test-546-1.wav,test,546,1,Hey Nova
+test-273-0.wav,test,273,0,Increase gain
+test-273-1.wav,test,273,1,"Hey, Nova"
+test-154-0.wav,test,154,0,Freeze
+test-154-1.wav,test,154,1,Hey Nova!
+test-102-0.wav,test,102,0,Hey Nora
+test-102-1.wav,test,102,1,Hey Nova
+test-344-0.wav,test,344,0,Hey Nola
+test-344-1.wav,test,344,1,"Hey, Nova"
+test-237-0.wav,test,237,0,Hey Nina
+test-237-1.wav,test,237,1,Hey Nova!
+test-376-0.wav,test,376,0,Hey Soda
+test-376-1.wav,test,376,1,Hey Nova
+test-520-0.wav,test,520,0,Hi Nova
+test-520-1.wav,test,520,1,"Hey, Nova"
+test-260-0.wav,test,260,0,OK Nova
+test-260-1.wav,test,260,1,Hey Nova!
+test-220-0.wav,test,220,0,Hey
+test-220-1.wav,test,220,1,Hey Nova
+test-716-0.wav,test,716,0,Nova
+test-716-1.wav,test,716,1,"Hey, Nova"
+test-35-0.wav,test,35,0,Super Nova
+test-35-1.wav,test,35,1,Hey Nova!
+test-217-0.wav,test,217,0,Hey Noah
+test-217-1.wav,test,217,1,Hey Nova
+test-323-0.wav,test,323,0,Hey Sara
+test-323-1.wav,test,323,1,"Hey, Nova"
+test-784-0.wav,test,784,0,Hey doctor
+test-784-1.wav,test,784,1,Hey Nova!
+test-558-0.wav,test,558,0,Never
+test-558-1.wav,test,558,1,Hey Nova
+test-885-0.wav,test,885,0,Hello
+test-885-1.wav,test,885,1,"Hey, Nova"
+test-713-0.wav,test,713,0,Hey there
+test-713-1.wav,test,713,1,Hey Nova!
+test-804-0.wav,test,804,0,"No, wait"
+test-804-1.wav,test,804,1,Hey Nova
+test-33-0.wav,test,33,0,Play it over
+test-33-1.wav,test,33,1,"Hey, Nova"
+test-690-0.wav,test,690,0,Hey Google
+test-690-1.wav,test,690,1,Hey Nova!
+test-308-0.wav,test,308,0,Increase gain
+test-308-1.wav,test,308,1,Hey Nova
+test-193-0.wav,test,193,0,Freeze
+test-193-1.wav,test,193,1,"Hey, Nova"
+test-622-0.wav,test,622,0,Hey Nora
+test-622-1.wav,test,622,1,Hey Nova!
+test-654-0.wav,test,654,0,Hey Nola
+test-654-1.wav,test,654,1,Hey Nova
+test-414-0.wav,test,414,0,Hey Nina
+test-414-1.wav,test,414,1,"Hey, Nova"
+test-698-0.wav,test,698,0,Hey Soda
+test-698-1.wav,test,698,1,Hey Nova!
+test-101-0.wav,test,101,0,Hi Nova
+test-101-1.wav,test,101,1,Hey Nova
+test-312-0.wav,test,312,0,OK Nova
+test-312-1.wav,test,312,1,"Hey, Nova"
+test-112-0.wav,test,112,0,Hey
+test-112-1.wav,test,112,1,Hey Nova!
+test-72-0.wav,test,72,0,Nova
+test-72-1.wav,test,72,1,Hey Nova
+test-480-0.wav,test,480,0,Super Nova
+test-480-1.wav,test,480,1,"Hey, Nova"
+test-878-0.wav,test,878,0,Hey Noah
+test-878-1.wav,test,878,1,Hey Nova!
+test-501-0.wav,test,501,0,Hey Sara
+test-501-1.wav,test,501,1,Hey Nova
+test-720-0.wav,test,720,0,Hey doctor
+test-720-1.wav,test,720,1,"Hey, Nova"
+test-479-0.wav,test,479,0,Never
+test-479-1.wav,test,479,1,Hey Nova!
+test-200-0.wav,test,200,0,Hello
+test-200-1.wav,test,200,1,Hey Nova
+test-411-0.wav,test,411,0,Hey there
+test-411-1.wav,test,411,1,"Hey, Nova"
+test-43-0.wav,test,43,0,"No, wait"
+test-43-1.wav,test,43,1,Hey Nova!
+test-680-0.wav,test,680,0,Play it over
+test-680-1.wav,test,680,1,Hey Nova
+test-781-0.wav,test,781,0,Hey Google
+test-781-1.wav,test,781,1,"Hey, Nova"
+test-621-0.wav,test,621,0,Increase gain
+test-621-1.wav,test,621,1,Hey Nova!
+test-530-0.wav,test,530,0,Freeze
+test-530-1.wav,test,530,1,Hey Nova

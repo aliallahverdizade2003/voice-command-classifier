@@ -36,8 +36,21 @@ class Runtime:
                 if json_digest(HERE / name) != digest:
                     raise ValueError(f"V4 package checksum mismatch: {name}")
         path = HERE / "hey_nova_model.pth"
-        self.demo = not path.is_file()
-        self.wake = WakeDetector(HERE / "nova_demo.pth" if self.demo else path)
+        if path.is_file():
+            self.wake_name = "custom"
+            self.wake_threshold = .70
+        else:
+            folder = HERE / "wake" if packaged else PROJECT / "outputs/hey_nova_v4_1"
+            choice = json.loads((folder / "selected.json").read_text(encoding="utf-8"))
+            self.wake_name = choice["model"]
+            if self.wake_name not in ("original", "mixed"):
+                raise ValueError("Unknown wake model")
+            self.wake_threshold = choice["threshold"]
+            path = folder / (self.wake_name + ".pth")
+            if json_digest(path) != choice["sha256"]:
+                raise ValueError("Wake checkpoint and calibration do not match")
+        self.wake_id = json_digest(path)[:16]
+        self.wake = WakeDetector(path)
         self.model = FarPredictor(HERE / "v32" if packaged else
                                   PROJECT / "outputs/temporal_commands_v3_2/model")
         self.sessions = {}
@@ -58,6 +71,7 @@ class Runtime:
                 options = json.loads(body)
                 if not isinstance(options, dict) or set(options) - {"mode","wake","command","timeout"}:
                     raise ValueError("Invalid options")
+                options.setdefault("wake", self.wake_threshold)
                 key = secrets.token_urlsafe(24)
                 self.sessions[key] = time.monotonic(), Session(self.wake, self.model, **options)
                 return dict(key=key)
@@ -90,7 +104,9 @@ class Handler(LocalHandler):
             self.check_origin()
             path = urlsplit(self.path).path
             if path == "/api/info":
-                return self.send_json(dict(demo=self.server.runtime.demo, commands=COMMANDS))
+                runtime = self.server.runtime
+                return self.send_json(dict(wake_model=runtime.wake_name, wake_id=runtime.wake_id,
+                                           wake_threshold=runtime.wake_threshold, commands=COMMANDS))
             if path not in STATIC:
                 raise ApiError(404, "یافت نشد.")
             name, mime = STATIC[path]
@@ -135,7 +151,7 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(1)
     runtime = Runtime()
-    print("V4.0 | Hey Nova", "synthetic demo" if runtime.demo else "custom weights", "| V3.2")
+    print(f"V4.1 | Hey Nova {runtime.wake_name} {runtime.wake_threshold:.0%} | V3.2")
     if args.self_test:
         for name, _ in STATIC.values():
             assert (HERE / name).stat().st_size

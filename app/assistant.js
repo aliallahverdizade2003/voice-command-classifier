@@ -256,7 +256,15 @@ request("info").then(info=>{
     en.textContent=name;box.append(en,translations[i]);$("commands").append(box);
   }
   $("connection").textContent="پردازش محلی";
-  $("version").textContent=info.demo ? "Hey Nova آزمایشی · آموزش با صدای مصنوعی" : "Hey Nova · وزن شخصی";
-  $("version").classList.toggle("demo",info.demo);
+  defaults.wake=Math.round(info.wake_threshold*100);
+  defaults.wakeId=info.wake_id;
+  // Only reset a previous threshold when the underlying wake model changes.
+  if(settings.wakeId!==info.wake_id){
+    settings.wake=defaults.wake;
+    settings.wakeId=info.wake_id;
+    save();
+  }
+  const modelNames={mixed:"مدل ترکیبی",original:"مدل اولیه",custom:"وزن شخصی"};
+  $("version").textContent="Hey Nova · "+modelNames[info.wake_model]+" · فرمان‌های V3.2";
   ready=true;render();
 }).catch(()=>{message("ارتباط با سرور برقرار نشد. صفحه را دوباره باز کن.");$("connection").textContent="قطع ارتباط";});

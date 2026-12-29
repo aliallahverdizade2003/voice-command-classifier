@@ -1,0 +1,18 @@
+Running training on device: cpu
+Epoch [1/15] - Loss: 0.7176 - Accuracy: 55.84%
+Epoch [2/15] - Loss: 0.6583 - Accuracy: 62.34%
+Epoch [3/15] - Loss: 0.5923 - Accuracy: 68.83%
+Epoch [4/15] - Loss: 0.6345 - Accuracy: 58.44%
+Epoch [5/15] - Loss: 0.5579 - Accuracy: 70.13%
+Epoch [6/15] - Loss: 0.5032 - Accuracy: 77.92%
+Epoch [7/15] - Loss: 0.4968 - Accuracy: 81.82%
+Epoch [8/15] - Loss: 0.4091 - Accuracy: 85.71%
+Epoch [9/15] - Loss: 0.4114 - Accuracy: 83.12%
+Epoch [10/15] - Loss: 0.3295 - Accuracy: 88.31%
+Epoch [11/15] - Loss: 0.3222 - Accuracy: 90.91%
+Epoch [12/15] - Loss: 0.2780 - Accuracy: 93.51%
+Epoch [13/15] - Loss: 0.1959 - Accuracy: 96.10%
+Epoch [14/15] - Loss: 0.1863 - Accuracy: 98.70%
+Epoch [15/15] - Loss: 0.2138 - Accuracy: 92.21%
+
+Model training completed successfully!

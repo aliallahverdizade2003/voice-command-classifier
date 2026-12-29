@@ -1,0 +1,39 @@
+{
+  "threshold": 0.99,
+  "original_full_replay": {
+    "tp": 2,
+    "fn": 38,
+    "fp": 0,
+    "tn": 61
+  },
+  "original_held": {
+    "tp": 0,
+    "fn": 10,
+    "fp": 0,
+    "tn": 14
+  },
+  "fresh": {
+    "tp": 4,
+    "fn": 96,
+    "fp": 1,
+    "tn": 99
+  },
+  "commands": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 7,
+    "tn": 105
+  },
+  "other": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 1,
+    "tn": 28
+  },
+  "joined": {
+    "total": 100,
+    "exact": 0,
+    "no_wake": 100,
+    "false_command_on_wake_alone": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "platform": "Windows",
+  "torch": "2.8.0+cpu",
+  "threads": 1,
+  "windows": 200,
+  "original": {
+    "parameters": 50258,
+    "median_ms": 7.93,
+    "p95_ms": 11.98
+  },
+  "mixed": {
+    "parameters": 108674,
+    "median_ms": 2.18,
+    "p95_ms": 4.0
+  }
+}

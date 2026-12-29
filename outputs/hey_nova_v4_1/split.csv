@@ -1,0 +1,102 @@
+path,speaker_proxy,evaluation_split
+"negative/ElevenLabs_2026-08-04T07_12_10_Antonio - Natural, Balanced and Calm_pvc_sp95_s96_sb98_se0_b_m2.mp3",Antonio,fit
+negative/OK_nova_Adam_03.mp3,Adam,held
+negative/OK_nova_Anant_01.mp3,Anant,fit
+negative/OK_nova_Damiaan_02.mp3,Damiaan,held
+negative/OK_nova_Juliet_04.mp3,Juliet,fit
+negative/OK_nova_Wilf_05.mp3,Wilf,fit
+negative/hello_Carla_02.mp3,Carla,fit
+negative/hello_David_04.mp3,David,fit
+negative/hello_Monika Sogam_05.mp3,Monika Sogam,held
+negative/hello_Nathaniel_06.mp3,Nathaniel,fit
+negative/hello_Victoria_01.mp3,Victoria,held
+negative/hello_Yara_03.mp3,Yara,fit
+negative/hey_Davis_04.mp3,Davis,fit
+negative/hey_Kang Nandar_01.mp3,Kang Nandar,fit
+negative/hey_Mario_05.mp3,Mario,fit
+negative/hey_Ricardo_02.mp3,Ricardo,fit
+negative/hey_Sudhir_03.mp3,Sudhir,fit
+negative/hey_nina_Jonathan_05.mp3,Jonathan,fit
+negative/hey_nina_Lax_03.mp3,Lax,held
+negative/hey_nina_Martin Osborne_04.mp3,Martin Osborne,fit
+negative/hey_nina_Rudy_01.mp3,Rudy,held
+negative/hey_nina_Yudo_02.mp3,Yudo,fit
+negative/hey_nola_Chintu_05.mp3,Chintu,fit
+negative/hey_nola_Chris - Charismatic_04.mp3,Chris - Charismatic,fit
+negative/hey_nola_German Narration_03.mp3,German Narration,fit
+negative/hey_nola_Miles_02.mp3,Miles,fit
+negative/hey_nola_Paul K_01.mp3,Paul K,held
+negative/hey_sara_Charles_04.mp3,Charles,fit
+negative/hey_sara_Christina_05.mp3,Christina,fit
+negative/hey_sara_Juliano Magalhães_01.mp3,Juliano Magalhães,fit
+negative/hey_sara_Laura_03.mp3,Laura,fit
+negative/hey_sara_Monika Sogam_02.mp3,Monika Sogam,held
+negative/hey_soda_Callie_03.mp3,Callie,fit
+negative/hey_soda_Hale_05.mp3,Hale,fit
+negative/hey_soda_Haytham_04.mp3,Haytham,fit
+negative/hey_soda_Javi Rojas_02.mp3,Javi Rojas,fit
+negative/hey_soda_Matheus Moretti_01.mp3,Matheus Moretti,fit
+negative/hi_nova_Ana Alice_05.mp3,Ana Alice,held
+negative/hi_nova_Calen Voss_04.mp3,Calen Voss,fit
+negative/hi_nova_Jaime_02.mp3,Jaime,fit
+negative/hi_nova_Nayva_03.mp3,Nayva,fit
+negative/hi_nova_Tomasz_01.mp3,Tomasz,fit
+negative/never_Bunty_06.mp3,Bunty,held
+negative/never_Burt Reynolds™_01.mp3,Burt Reynolds™,fit
+negative/never_Christian Plasa_03.mp3,Christian Plasa,fit
+negative/never_Dr Chris_09.mp3,Dr Chris,fit
+negative/never_Edward_05.mp3,Edward,fit
+negative/never_Han_08.mp3,Han,fit
+negative/never_Ignacio_02.mp3,Ignacio,held
+negative/never_Miiko_04.mp3,Miiko,fit
+negative/never_Tessa_07.mp3,Tessa,fit
+negative/nova_Irene_05.mp3,Irene,fit
+negative/nova_Jerry B._02.mp3,Jerry B.,held
+negative/nova_Larry_04.mp3,Larry,fit
+negative/nova_Shrey_03.mp3,Shrey,held
+negative/nova_Sia_01.mp3,Sia,fit
+negative/super_nova_Adam_05.mp3,Adam,held
+negative/super_nova_Ayça_04.mp3,Ayça,fit
+negative/super_nova_Carolina_01.mp3,Carolina,fit
+negative/super_nova_Laksh_02.mp3,Laksh,fit
+negative/super_nova_Nicolas_03.mp3,Nicolas,fit
+positive/hey_nova_Adam_02.mp3,Adam,held
+positive/hey_nova_Anika_06.mp3,Anika,fit
+positive/hey_nova_Anvi_33.mp3,Anvi,fit
+positive/hey_nova_Arthur_08.mp3,Arthur,fit
+positive/hey_nova_Belle B_30.mp3,Belle B,fit
+positive/hey_nova_Bosco_31.mp3,Bosco,fit
+positive/hey_nova_Brian CM_27.mp3,Brian CM,fit
+positive/hey_nova_Brian S_10.mp3,Brian S,fit
+positive/hey_nova_Bunty_25.mp3,Bunty,held
+positive/hey_nova_Carla_38.mp3,Carla,fit
+positive/hey_nova_Contemplative Joe_32.mp3,Contemplative Joe,held
+positive/hey_nova_Dan_03.mp3,Dan,fit
+positive/hey_nova_Elise-01.mp3,Elise,fit
+positive/hey_nova_Eve_11.mp3,Eve,fit
+positive/hey_nova_Farah_37.mp3,Farah,held
+positive/hey_nova_Gerardo_14.mp3,Gerardo,fit
+positive/hey_nova_Hope_39.mp3,Hope,fit
+positive/hey_nova_John_28.mp3,John,held
+positive/hey_nova_Jon_05.mp3,Jon,held
+positive/hey_nova_Kanika_15.mp3,Kanika,fit
+positive/hey_nova_Korina_pvc_sp_40.mp3,Korina_pvc_sp,fit
+positive/hey_nova_Lauren_36.mp3,Lauren,held
+positive/hey_nova_Leo Antonio_24.mp3,Leo Antonio,fit
+positive/hey_nova_Martina_29.mp3,Martina,fit
+positive/hey_nova_Morgan_04.mp3,Morgan,held
+positive/hey_nova_Peter Baker_17.mp3,Peter Baker,fit
+positive/hey_nova_Peter Baker_18.mp3,Peter Baker,fit
+positive/hey_nova_Sadie07.mp3,Sadie,fit
+positive/hey_nova_Sara_16.mp3,Sara,fit
+positive/hey_nova_Serafina_21.mp3,Serafina,fit
+positive/hey_nova_Serafina_23.mp3,Serafina,fit
+positive/hey_nova_Shivank S_20.mp3,Shivank S,fit
+positive/hey_nova_Steven_26.mp3,Steven,fit
+positive/hey_nova_Tia Mirza_35.mp3,Tia Mirza,fit
+positive/hey_nova_Valeria_34.mp3,Valeria,fit
+positive/hey_nova_Victoria_19.mp3,Victoria,held
+positive/hey_nova_Viraj_12.mp3,Viraj,fit
+positive/hey_nova_William_13.mp3,William,fit
+positive/hey_nova_William_22.mp3,William,fit
+positive/hey_nova_Zara_09.mp3,Zara,held

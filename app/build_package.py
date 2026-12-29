@@ -38,9 +38,18 @@ def v4_files():
     files = {name: HERE / name for name in (
         "assistant.py", "streaming.py", "assistant.html", "assistant.css", "assistant.js",
         "sonocommand-icon.png", "local_app.py", "bench.py", "speech.py", "personal.py",
-        "capture.js", "start.sh", "start-windows.cmd", "install_deps.py", "nova_demo.pth",
+        "capture.js", "start.sh", "start-windows.cmd", "install_deps.py", "test-nova.wav",
         "fonts/Vazir-Regular.woff2", "fonts/Vazir-Bold.woff2", "fonts/OFL.txt")}
     files["README.md"] = HERE / "V4.md"
+    wake = PROJECT / "outputs/hey_nova_v4_1"
+    files["wake/selected.json"] = wake / "selected.json"
+    choice = json.loads((wake / "selected.json").read_text(encoding="utf-8"))
+    if choice["model"] not in ("original", "mixed"):
+        raise ValueError("Unknown wake model")
+    checkpoint = wake / (choice["model"] + ".pth")
+    if sha(checkpoint) != choice["sha256"]:
+        raise ValueError("V4.1 checkpoint failed calibration checksum")
+    files["wake/" + checkpoint.name] = checkpoint
     for module in ("network", "dataset", "classifiers", "temporal_views", "hey_nova",
                    "field_runtime", "far_field"):
         files[f"engine/{module}.py"] = METHOD / f"{module}.py"

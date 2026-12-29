@@ -1,0 +1,5 @@
+/audio/*
+!/audio/*.wav
+!/audio/probe41/
+/audio/probe41/*
+!/audio/probe41/*.wav

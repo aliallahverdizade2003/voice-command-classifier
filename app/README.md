@@ -1,4 +1,10 @@
-# آزمون فرمان صوتی روی لپ‌تاپ
+# دستیار صوتی نوا
+
+در نسخهٔ ۴، اجرای `start-windows.cmd` از این پوشه دستیار Hey Nova و فرمان‌های V3.2 را باز می‌کند. [راهنمای راه‌اندازی و محدودیت‌های نسخهٔ ۴](V4.md) را ببینید.
+
+## ابزار مقایسهٔ قدیمی
+
+ادامهٔ این فایل دربارهٔ نسخهٔ قبلی است. برای دسترسی در مخزن از `start-windows.cmd --legacy` استفاده کنید.
 
 [دانلود آخرین بستهٔ ZIP](https://github.com/aliallahverdizade2003/voice-command-classifier/releases/latest/download/voice-command-app.zip)
 

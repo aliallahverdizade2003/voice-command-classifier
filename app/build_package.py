@@ -33,9 +33,49 @@ def write_member(archive, name, data, executable=False):
     archive.writestr(record, data, compress_type=ZIP_DEFLATED, compresslevel=8)
 
 
+def v4_files():
+    model = PROJECT / "outputs/temporal_commands_v3_2/model"
+    files = {name: HERE / name for name in (
+        "assistant.py", "streaming.py", "assistant.html", "assistant.css", "assistant.js",
+        "sonocommand-icon.png", "local_app.py", "bench.py", "speech.py", "personal.py",
+        "capture.js", "start.sh", "start-windows.cmd", "install_deps.py", "nova_demo.pth",
+        "fonts/Vazir-Regular.woff2", "fonts/Vazir-Bold.woff2", "fonts/OFL.txt")}
+    files["README.md"] = HERE / "V4.md"
+    for module in ("network", "dataset", "classifiers", "temporal_views", "hey_nova",
+                   "field_runtime", "far_field"):
+        files[f"engine/{module}.py"] = METHOD / f"{module}.py"
+    for name in ("routing.json", "base/routing.json"):
+        files["v32/" + name] = model / name
+    for group in ("base/clean", "base/noisy", "far"):
+        for name in ("best_model.pth", "best_config.json"):
+            files[f"v32/{group}/{name}"] = model / group / name
+    return files
+
+
+def build_v4(output, version):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    pending = output.with_suffix(".tmp")
+    hashes = {}
+    with ZipFile(pending, "w") as archive:
+        for name, path in v4_files().items():
+            data = path.read_bytes()
+            if name.endswith(".cmd"):
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            hashes[name] = sha256(data).hexdigest()
+            write_member(archive, name, data, executable=name == "start.sh")
+        write_member(archive, "v4.json", json.dumps(dict(version=version, hashes=hashes)).encode())
+    with ZipFile(pending) as archive:
+        if archive.testzip() is not None:
+            raise OSError("Generated ZIP failed its CRC check.")
+    pending.replace(output)
+    print(f"{version} | {output} | {sha(output)}")
+
+
 def build(output, version):
     if not re.fullmatch(r"voice-app-v[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Version must have format voice-app-vX.Y.Z.")
+    if version.startswith("voice-app-v4."):
+        return build_v4(output, version)
     checkpoint = OUTPUTS / "best_model.pth"
     config = OUTPUTS / "best_config.json"
     comparisons = {

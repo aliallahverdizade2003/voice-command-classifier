@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دستیار صوتی نوا | SonoCommand</title>
+  <link rel="icon" href="/sonocommand-icon.png">
+  <link rel="stylesheet" href="/assistant.css">
+  <script defer src="/assistant.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand" dir="ltr"><img src="/sonocommand-icon.png" alt="">SonoCommand <small>V4.0</small></div>
+  <nav aria-label="صفحات اصلی">
+    <button data-tab="assistant" aria-current="page">دستیار</button>
+    <button data-tab="lab">آزمایشگاه</button>
+    <button data-tab="settings">تنظیمات</button>
+  </nav>
+  <span id="connection">در حال اتصال…</span>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1 id="title">دستیار صوتی نوا</h1><span id="version"></span></div>
+  <p id="error" role="alert" hidden></p>
+  <section id="workspace">
+    <div id="lab" hidden>
+      <label>مسیر آزمایش
+        <select id="mode">
+          <option value="assistant">زنجیرهٔ کامل</option>
+          <option value="wake">فقط Hey Nova</option>
+          <option value="commands">فقط فرمان‌های V3.2</option>
+        </select>
+      </label>
+      <button id="openFile" class="secondary">انتخاب فایل WAV</button>
+      <input id="file" type="file" accept=".wav,audio/wav" hidden>
+      <span id="fileStatus">فایل تا ۶۰ ثانیه یا ورودی زندهٔ میکروفون</span>
+    </div>
+    <div class="layout">
+      <div>
+        <section class="monitor" id="monitor">
+          <div class="strip"><span id="status">متوقف</span><bdi id="timer">—</bdi></div>
+          <canvas id="wave" aria-label="سطح زندهٔ صدای ورودی"></canvas>
+          <h2 id="prompt" aria-live="polite">برای شروع آماده‌ام</h2>
+          <p id="hint">میکروفون را روشن کن و بگو «Hey Nova»</p>
+          <button id="start" disabled>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>
+            <span>شروع شنیدن</span>
+          </button>
+          <div class="strip bottom"><span>امتیاز بیدارباش <bdi id="score">—</bdi></span><bdi>16 kHz · MONO</bdi></div>
+        </section>
+        <section class="last card">
+          <div><h3>آخرین فرمان پذیرفته‌شده</h3><strong id="last" dir="ltr">—</strong><span id="translation"></span></div>
+          <div class="confidence"><h3>اطمینان مدل</h3><strong id="confidence">—</strong><progress id="bar" max="1" value="0"></progress></div>
+        </section>
+      </div>
+      <section class="card log">
+        <div class="loghead"><h2>رویدادها</h2><button class="link" id="clear" disabled>پاک کردن</button></div>
+        <div id="empty">
+          <svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><path d="M14 22v4m5-9v14m5-18v22m5-18v14m5-9v4"/></svg>
+          <h3>هنوز رویدادی ثبت نشده</h3><p>نتیجهٔ تشخیص و زمان هر رویداد اینجا نمایش داده می‌شود.</p>
+        </div>
+        <ol id="events" aria-live="polite"></ol>
+      </section>
+    </div>
+    <details class="card"><summary>۱۴ فرمان قابل تشخیص</summary><div id="commands"></div></details>
+  </section>
+  <section id="settings" class="card" hidden>
+    <h2>ورودی صدا</h2>
+    <div class="row"><label for="device">میکروفون</label><select id="device"><option value="">پیش‌فرض سیستم</option></select></div>
+    <div class="row"><label for="chime">اعلان صوتی هنگام بیدارباش</label><input id="chime" type="checkbox" checked></div>
+    <h2>تشخیص و مهلت جلسه</h2>
+    <p>با بالاتر بردن آستانه، مدل برای پذیرش به اطمینان بیشتری نیاز دارد.</p>
+    <div class="row"><label for="wake">آستانهٔ Hey Nova</label><input id="wake" type="range" min="50" max="99" value="92"><output for="wake"></output></div>
+    <div class="row"><label for="command">آستانهٔ فرمان</label><input id="command" type="range" min="50" max="99" value="70"><output for="command"></output></div>
+    <div class="row"><label for="timeout">مهلت پس از بیدارباش یا فرمان معتبر</label><input id="timeout" type="range" min="2" max="20" value="5"><output for="timeout"></output></div>
+    <button id="defaults" class="secondary">تنظیمات پیش‌فرض</button>
+    <p>تنظیمات در همین مرورگر ذخیره می‌شوند. تغییر صفحه شنیدن را متوقف می‌کند.</p>
+  </section>
+  <footer>پردازش روی همین دستگاه انجام می‌شود. صدا ذخیره نمی‌شود و فرمانی به دستگاه پزشکی ارسال نمی‌شود.</footer>
+</main>
+</body></html>

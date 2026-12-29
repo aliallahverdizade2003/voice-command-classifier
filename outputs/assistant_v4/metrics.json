@@ -1,0 +1,204 @@
+{
+  "mark_positive": {
+    "total": 12,
+    "triggered": 12,
+    "files": [
+      "Mark-0--1.wav",
+      "Mark-0--3.wav",
+      "Mark-0-1.wav",
+      "Mark-0-3.wav",
+      "Mark-1--1.wav",
+      "Mark-1--3.wav",
+      "Mark-1-1.wav",
+      "Mark-1-3.wav",
+      "Mark-2--1.wav",
+      "Mark-2--3.wav",
+      "Mark-2-1.wav",
+      "Mark-2-3.wav"
+    ]
+  },
+  "mark_negative": {
+    "total": 76,
+    "triggered": 1,
+    "files": [
+      "Mark-7-3.wav"
+    ]
+  },
+  "piper_positive": {
+    "total": 40,
+    "triggered": 38,
+    "files": [
+      "Holdout-0-187.wav",
+      "Holdout-0-276.wav",
+      "Holdout-0-292.wav",
+      "Holdout-0-3.wav",
+      "Holdout-0-313.wav",
+      "Holdout-0-331.wav",
+      "Holdout-0-373.wav",
+      "Holdout-0-387.wav",
+      "Holdout-0-392.wav",
+      "Holdout-0-506.wav",
+      "Holdout-0-526.wav",
+      "Holdout-0-564.wav",
+      "Holdout-0-58.wav",
+      "Holdout-0-594.wav",
+      "Holdout-0-64.wav",
+      "Holdout-0-648.wav",
+      "Holdout-0-771.wav",
+      "Holdout-0-79.wav",
+      "Holdout-0-829.wav",
+      "Holdout-0-859.wav",
+      "Holdout-0-898.wav",
+      "Holdout-0-91.wav",
+      "Holdout-1-132.wav",
+      "Holdout-1-464.wav",
+      "Holdout-1-519.wav",
+      "Holdout-1-583.wav",
+      "Holdout-1-719.wav",
+      "Holdout-2-170.wav",
+      "Holdout-2-278.wav",
+      "Holdout-2-446.wav",
+      "Holdout-2-493.wav",
+      "Holdout-2-653.wav",
+      "Holdout-2-686.wav",
+      "Holdout-2-711.wav",
+      "Holdout-2-729.wav",
+      "Holdout-2-736.wav",
+      "Holdout-2-748.wav",
+      "Holdout-2-96.wav"
+    ]
+  },
+  "piper_negative": {
+    "total": 40,
+    "triggered": 4,
+    "files": [
+      "Holdout-6-373.wav",
+      "Holdout-7-729.wav",
+      "Holdout-7-771.wav",
+      "Holdout-7-898.wav"
+    ]
+  },
+  "commands": {
+    "total": 112,
+    "false_wakes": [
+      "09_color_doppler/Color Doppler_real_111.wav"
+    ],
+    "correct": 98,
+    "no_accept": 12,
+    "direct": 103,
+    "median_ms": 4.7,
+    "elapsed": 22.44
+  },
+  "Mark-0--1": [
+    {
+      "kind": "wake",
+      "at": 1.36,
+      "confidence": 0.9423247575759888,
+      "ms": 6.8
+    },
+    {
+      "kind": "command",
+      "at": 3.56,
+      "reason": null,
+      "command": "04_increase_gain",
+      "candidate": "04_increase_gain",
+      "confidence": 0.9949532151222229,
+      "route": "clean",
+      "ms": 4.2,
+      "gap_ms": 600
+    },
+    {
+      "kind": "command",
+      "at": 5.26,
+      "reason": null,
+      "command": "06_freeze",
+      "candidate": "06_freeze",
+      "confidence": 0.8580987453460693,
+      "route": "clean",
+      "ms": 4.0,
+      "gap_ms": 600
+    },
+    {
+      "kind": "timeout",
+      "at": 10.26
+    }
+  ],
+  "David-0--1": [
+    {
+      "kind": "wake",
+      "at": 1.36,
+      "confidence": 0.9298974871635437,
+      "ms": 7.0
+    },
+    {
+      "kind": "command",
+      "at": 3.6,
+      "reason": null,
+      "command": "04_increase_gain",
+      "candidate": "04_increase_gain",
+      "confidence": 0.99208003282547,
+      "route": "clean",
+      "ms": 4.3,
+      "gap_ms": 600
+    },
+    {
+      "kind": "command",
+      "at": 5.3,
+      "reason": null,
+      "command": "06_freeze",
+      "candidate": "06_freeze",
+      "confidence": 0.8653214573860168,
+      "route": "clean",
+      "ms": 5.0,
+      "gap_ms": 600
+    },
+    {
+      "kind": "timeout",
+      "at": 10.3
+    }
+  ],
+  "Zira-0--1": [
+    {
+      "kind": "wake",
+      "at": 1.36,
+      "confidence": 0.976965069770813,
+      "ms": 8.8
+    },
+    {
+      "kind": "command",
+      "at": 3.68,
+      "reason": null,
+      "command": "04_increase_gain",
+      "candidate": "04_increase_gain",
+      "confidence": 0.9775580167770386,
+      "route": "clean",
+      "ms": 4.7,
+      "gap_ms": 600
+    },
+    {
+      "kind": "command",
+      "at": 5.38,
+      "reason": null,
+      "command": "06_freeze",
+      "candidate": "06_freeze",
+      "confidence": 0.8659893274307251,
+      "route": "clean",
+      "ms": 4.4,
+      "gap_ms": 600
+    },
+    {
+      "kind": "timeout",
+      "at": 10.38
+    }
+  ],
+  "joined": {
+    "total": 40,
+    "exact": 34,
+    "no_wake": 6,
+    "wake_alone_false_commands": 0
+  },
+  "negative_check": {
+    "total": 29,
+    "triggered": 0
+  }
+}

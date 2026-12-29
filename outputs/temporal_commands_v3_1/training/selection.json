@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "source_sha256": "9d92a3c9b365c2960e5d77fc30e3bc2a220de37c63e60217c5a0e7b4757aa7f4",
+  "field_sha256": "5e96c63c4627a22c6156b49ac0956ed4169e9834415ad23ee6b5071cdf900c7e",
+  "manifest_sha256": "c6635e9473bdaa8c3d813861411703137a80366d6e54e4c77c02d802d28f7dcb",
+  "train_unique": 1824,
+  "rendered": 4576,
+  "selected": {
+    "epoch": 3,
+    "temperature": 1.15,
+    "correct": 135,
+    "wrong": 6,
+    "false_accepts": 0,
+    "score": 123,
+    "train_loss": 0.5560788846203497
+  },
+  "validation_commands": 172,
+  "validation_negatives": 90
+}

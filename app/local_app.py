@@ -28,6 +28,8 @@ PROJECT = HERE.parent
 PACKAGED = (HERE / "model/network.py").is_file()
 MODEL_DIR = HERE / "model" if PACKAGED else PROJECT / "outputs/current_network_v2/model"
 MODULE_DIR = MODEL_DIR if PACKAGED else PROJECT / "methods/current-network"
+if (HERE / "engine").is_dir():
+    MODULE_DIR = HERE / "engine"
 PAIRED_OUTPUT = PROJECT / "outputs/paired_commands_v1"
 TEMPORAL_OUTPUT = PROJECT / "outputs/temporal_commands_v2/model"
 COMPARISON_PATHS = {
@@ -147,6 +149,15 @@ class Predictor:
                 raise ValueError("The installed temporal inference code failed its checksum.")
             model_digest += views_hash
         self.model_id = hashlib.sha256(model_digest.encode()).hexdigest()[:16]
+        # Git may expand LF to CRLF on Windows. Keep historical IDs and raw package checks.
+        sources = [settings, MODULE_DIR / "network.py", MODULE_DIR / "dataset.py"]
+        if self.architecture != LEGACY_ARCH:
+            sources.append(MODULE_DIR / "classifiers.py")
+        if self.offsets:
+            sources.append(MODULE_DIR / "temporal_views.py")
+        canonical = self.checkpoint_hash + "".join(
+            hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for path in sources)
+        self.reference_id = hashlib.sha256(canonical.encode()).hexdigest()[:16]
         if tuple(model_state["class_names"]) != LABELS or model_state["sample_rate"] != RATE:
             raise ValueError("The checkpoint format or class order differs from the app.")
         checkpoint_config = model_state["config"]
@@ -407,7 +418,8 @@ def reference_report(models):
     if not path.is_file():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["ids"] != {k: m.model_id for k, m in models.items()} or tuple(data["labels"]) != LABELS:
+    ids = {k: getattr(m, "reference_id", m.model_id) for k, m in models.items()}
+    if data["ids"] not in (ids, {k: m.model_id for k, m in models.items()}) or tuple(data["labels"]) != LABELS:
         return None
     return data["profiles"]
 
@@ -598,7 +610,7 @@ def main():
         bench.score(matrices, NEGATIVE, lab["before"])
         assert all(bench.summary(matrix)["total"] == 1 for matrix in matrices.values())
         assert reference_report(models), "Reference matrices do not match installed models"
-        print("Checked all three models", model_info(models))
+        print("Checked all three models", json.dumps(model_info(models)))
         return
     database = data_path() / "trials.sqlite3"
     initialize_stats(database)
@@ -615,4 +627,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--legacy" in sys.argv or PACKAGED or "--comparison" in sys.argv:
+        if "--legacy" in sys.argv:
+            sys.argv.remove("--legacy")
+        main()
+    else:
+        sys.modules["local_app"] = sys.modules[__name__]
+        from assistant import main as assistant_main
+        assistant_main()

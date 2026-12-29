@@ -1,0 +1,48 @@
+{
+  "seed": 42,
+  "source_checkpoint_sha256": "399e281f8762eab31aef466668d6c162cec70dfc4d301c490a97eb5681f11436",
+  "manifest_sha256": "c6635e9473bdaa8c3d813861411703137a80366d6e54e4c77c02d802d28f7dcb",
+  "train_count": 1824,
+  "reserved_negative_ids": [
+    "14_negative/Negative_91.mp3",
+    "14_negative/Negative_25.mp3",
+    "14_negative/Negative_98.mp3",
+    "14_negative/Negative_50.mp3",
+    "14_negative/Negative_42.mp3",
+    "14_negative/Negative_20.mp3",
+    "14_negative/Negative_80.mp3",
+    "14_negative/Negative_30.mp3",
+    "14_negative/Negative_53.mp3",
+    "14_negative/Negative_66.mp3",
+    "14_negative/Negative_3.mp3",
+    "14_negative/Negative_83.mp3",
+    "14_negative/Negative_7.mp3",
+    "14_negative/Negative_100.mp3",
+    "14_negative/Negative_28.mp3",
+    "14_negative/Negative_12.mp3"
+  ],
+  "validation_counts": {
+    "clean": 112,
+    "mix4": 112,
+    "single": 112,
+    "colored": 112,
+    "negative": 64
+  },
+  "criterion": "Sum(correct - 2 * wrong accepts), double weight on clean.",
+  "selected": {
+    "epoch": 6,
+    "temperature": 1.4432179564014862,
+    "clean_correct": 100,
+    "clean_wrong": 5,
+    "mix4_correct": 38,
+    "mix4_wrong": 9,
+    "single_correct": 45,
+    "single_wrong": 9,
+    "colored_correct": 86,
+    "colored_wrong": 6,
+    "negative_correct": 63,
+    "negative_wrong": 1,
+    "score": 362,
+    "train_loss": 0.7173965377662018
+  }
+}

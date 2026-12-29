@@ -8,11 +8,11 @@ name: Publish voice command app
       - "methods/current-network/network.py"
       - "methods/current-network/classifiers.py"
       - "methods/current-network/temporal_views.py"
-      - "outputs/temporal_commands_v2/model/**"
+      - "methods/current-network/hey_nova.py"
+      - "methods/current-network/field_runtime.py"
+      - "methods/current-network/far_field.py"
+      - "outputs/temporal_commands_v3_2/model/**"
       - "methods/current-network/dataset.py"
-      - "outputs/current_network_v2/model/**"
-      - "outputs/paired_commands_v1/evaluation/app_comparison_config.json"
-      - "outputs/paired_commands_v1/training/experiments/paired_commands/best.pth"
       - ".github/workflows/publish-voice-app.yml"
   workflow_dispatch:
   workflow_call:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Build and verify the downloadable bundle
         env:
-          APP_VERSION: voice-app-v1.0.${{ github.run_id }}
+          APP_VERSION: voice-app-v4.0.${{ github.run_id }}
         run: |
           set -euo pipefail
           bundle="$RUNNER_TEMP/voice-command-app.zip"
@@ -47,11 +47,11 @@ jobs:
           cd "$RUNNER_TEMP/app-check/voice-command-app"
           python install_deps.py
           python local_app.py --self-test
-          python local_app.py --self-test --comparison paired
+          test -f v4.json
 
       - name: Publish the bundle as a GitHub Release
         env:
-          APP_VERSION: voice-app-v1.0.${{ github.run_id }}
+          APP_VERSION: voice-app-v4.0.${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -60,6 +60,6 @@ jobs:
           if ! gh release view "$APP_VERSION" >/dev/null 2>&1; then
             gh release create "$APP_VERSION" "$bundle" --target "$target" --latest \
               --title "Voice Command App ${APP_VERSION#voice-app-v}" \
-              --notes "Local microphone testing app with the model and calibration from this revision. Extract the ZIP and use the included launcher."
+              --notes "Local V4 test app with experimental Hey Nova weights and V3.2 commands. See datasets/hey_nova for current limitations. Extract the ZIP and use the included launcher."
           fi
           gh release view "$APP_VERSION" --json assets --jq '.assets[].name' | grep -Fx voice-command-app.zip

@@ -1,0 +1,68 @@
+{
+  "weights": "nova_demo.pth",
+  "sha256": "493f57136589d1734c8db3bc823b91ef0ccd87979a007ca5c9b7728882d6f1a6",
+  "files": 101,
+  "unique_pcm": 100,
+  "duplicate_groups": [
+    [
+      "positive/hey_nova_Peter Baker_17.mp3",
+      "positive/hey_nova_Peter Baker_18.mp3"
+    ]
+  ],
+  "clip_70": {
+    "tp": 12,
+    "fn": 28,
+    "tn": 60,
+    "fp": 1
+  },
+  "stream": {
+    "tp": 4,
+    "fn": 36,
+    "tn": 61,
+    "fp": 0
+  },
+  "stream_unique": {
+    "tp": 4,
+    "fn": 35,
+    "tn": 61,
+    "fp": 0
+  },
+  "stream_errors": [
+    "positive/hey_nova_Anika_06.mp3",
+    "positive/hey_nova_Anvi_33.mp3",
+    "positive/hey_nova_Arthur_08.mp3",
+    "positive/hey_nova_Belle B_30.mp3",
+    "positive/hey_nova_Bosco_31.mp3",
+    "positive/hey_nova_Brian CM_27.mp3",
+    "positive/hey_nova_Brian S_10.mp3",
+    "positive/hey_nova_Bunty_25.mp3",
+    "positive/hey_nova_Carla_38.mp3",
+    "positive/hey_nova_Contemplative Joe_32.mp3",
+    "positive/hey_nova_Elise-01.mp3",
+    "positive/hey_nova_Eve_11.mp3",
+    "positive/hey_nova_Gerardo_14.mp3",
+    "positive/hey_nova_Hope_39.mp3",
+    "positive/hey_nova_John_28.mp3",
+    "positive/hey_nova_Jon_05.mp3",
+    "positive/hey_nova_Kanika_15.mp3",
+    "positive/hey_nova_Korina_pvc_sp_40.mp3",
+    "positive/hey_nova_Lauren_36.mp3",
+    "positive/hey_nova_Leo Antonio_24.mp3",
+    "positive/hey_nova_Martina_29.mp3",
+    "positive/hey_nova_Morgan_04.mp3",
+    "positive/hey_nova_Peter Baker_17.mp3",
+    "positive/hey_nova_Peter Baker_18.mp3",
+    "positive/hey_nova_Sadie07.mp3",
+    "positive/hey_nova_Sara_16.mp3",
+    "positive/hey_nova_Serafina_21.mp3",
+    "positive/hey_nova_Shivank S_20.mp3",
+    "positive/hey_nova_Steven_26.mp3",
+    "positive/hey_nova_Tia Mirza_35.mp3",
+    "positive/hey_nova_Valeria_34.mp3",
+    "positive/hey_nova_Victoria_19.mp3",
+    "positive/hey_nova_Viraj_12.mp3",
+    "positive/hey_nova_William_13.mp3",
+    "positive/hey_nova_William_22.mp3",
+    "positive/hey_nova_Zara_09.mp3"
+  ]
+}

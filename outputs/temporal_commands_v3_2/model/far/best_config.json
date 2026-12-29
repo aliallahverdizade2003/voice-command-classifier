@@ -1,0 +1,16 @@
+{
+  "checkpoint_sha256": "a1fb82f782fac542212b2de0fac931c35a7713077bc8601722e76aac577f5dd7",
+  "architecture": "EnhancedTemporalAttention",
+  "best_epoch": 7,
+  "frontend": "spectral_mask_learnable_pcen",
+  "temporal_attention": true,
+  "mel_offsets": [
+    0,
+    -5,
+    5
+  ],
+  "calibration": {
+    "threshold": 0.7,
+    "temperature": 1.1
+  }
+}
